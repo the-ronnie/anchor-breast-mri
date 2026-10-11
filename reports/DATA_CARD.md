@@ -1,0 +1,72 @@
+# Data card: I-SPY 2 development cohort (v1, frozen 12 Oct 2026)
+
+## Sources
+
+| Item | Source |
+|---|---|
+| Clinical labels | TCIA `ISPY2-Imaging-Cohort-1-Clinical-Data.xlsx` (sheet `ISPY2_n985_TCIA_clinical`) |
+| Columns | `Patient_ID, Arm, HR, HER2, MP (MammaPrint), pCR, Age_at_Screening, Race, menopausal_status, ethnicity` |
+| Published MRI features | TCIA `Multi-feature-MRI-NACT-Data.xlsx` (384 patients, Li et al. 2020): FTV per visit (`VOLUME_TUM_BLU_V10..V40`), sphericity, longest diameter, BPE, and % changes |
+| Images | IDC collections `ispy2` (719 patients) and `acrin_6698` (266 of its 385 patients are in Imaging Cohort 1; the other 119 have no clinical row) |
+| Patient ID link | IDC `PatientID` numeric suffix (`ISPY2-123456`, `ACRIN-6698-123456`) = clinical `Patient_ID`. The two collections share no patients |
+
+## Label
+
+`pCR` = 1 if no residual invasive cancer in breast and axillary nodes (ypT0/is ypN0, the I-SPY 2 trial definition). The project's positive class is **y = 1 − pCR (residual disease)**. pCR is non-missing for all 985 patients. **[confirm wording in the TCIA data dictionary, runbook C5]**
+
+## Cohort flow
+
+| Step | Patients |
+|---|---|
+| Imaging Cohort 1 clinical sheet | 985 |
+| Found in IDC (`ispy2` 719 + `acrin_6698` 266) | 985 |
+| With a T3 (pre-surgery) study | 870 |
+| **With VOLSER analysis masks at both T0 and T3, pCR known → eligible** | **865** |
+
+## Eligible cohort by subtype
+
+| Subtype | n | pCR rate |
+|---|---|---|
+| HR+/HER2− | 340 | 17.4% |
+| HR+/HER2+ | 139 | 37.4% |
+| HR−/HER2+ | 73 | 67.1% |
+| Triple-negative | 313 | 42.8% |
+| All | 865 | ≈ 34% |
+
+## Split v1
+
+`splits/ispy2_split_v1.csv`, seed 2026, stratified by subtype × pCR. Five CV folds inside train.
+
+| Split | n | Residual disease | pCR rate |
+|---|---|---|---|
+| train | 517 | 342 | 33.8% |
+| cal | 173 | 114 | 34.1% |
+| test | 175 | 115 | 34.3% |
+
+The calibration split has 114 residual-disease patients. That is enough for conformal risk control (needs ≥ 19 at α = 5%) and for the high-probability version (needs ≥ 59 at α = δ = 0.05).
+
+Per-subtype calibration strata are small for HR−/HER2+ (15 patients) and HR+/HER2+ (27 patients). Mondrian calibration therefore falls back to the pooled threshold for strata with fewer than 40 positives.
+
+## External cohorts (labels locked until Tier 4)
+
+| Cohort | Status |
+|---|---|
+| I-SPY 1 (`ispy1`, 222 patients; 188 with all 4 visits) | Each visit has raw DCE, PE1/SER maps and a `PE Segmentation thresh=70` SEG. Visits are ordered by `StudyDate` (dates shifted to the 1980s). Outcome file stored read-only in `~/anchor/data/locked/` on Ada, **not opened** |
+| Breast-MRI-NACT-Pilot (64 patients) | Outcome file `SharedClinicalAndRFS.xls` stored in the same locked folder |
+
+## Early sanity check (published features, 384 patients, unadjusted)
+
+| Feature (% change T0 → T3 unless noted) | AUC for pCR |
+|---|---|
+| Longest diameter | 0.74 |
+| FTV T0 → T2 | 0.71 |
+| FTV T0 → T3 | 0.64 |
+| FTV at T3 | 0.63 |
+| BPE | 0.57 |
+
+These are lower than the published ~0.76–0.81. Expected reasons:
+
+- the published models are multi-feature and subtype-specific;
+- percent change floors at −100%, which creates heavy ties.
+
+This is the first thing to resolve at the Tier 1 gate (B1/B2).

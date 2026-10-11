@@ -1,0 +1,9 @@
+data/
+preds/*.csv
+logs/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.claude/
+reports/pilot/
