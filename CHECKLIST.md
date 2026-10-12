@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
+Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026, 09:30. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -19,7 +19,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 - [x] B1 IDC inventory (I-SPY 2: T0 717 / T3 634 studies; derived T0 + T3 series ≈ 200 GB)
 - [x] B2 Pilot: 20 patients / 159 series / 6.1 GB in 14.5 min (7.2 MB/s) → full T0 + T3 ≈ 265 GB, ≈ 10.5 h single-stream
 - [x] B3 Clinical labels: 985 patients, pCR complete, 32.2% pCR
-- [x] B4 MAMA-MIA linkage: **864 / 865 eligible patients (99.9%)** have an expert T0 mask; pCR labels agree 100%. Info files and nnU-Net weights downloaded; expert-mask download still running (Synapse account `ekansh0301`)
+- [x] B4 MAMA-MIA linkage: **864 / 865 eligible patients (99.9%)** have an expert T0 mask; pCR labels agree 100%. Info files, nnU-Net weights and all 1,215 I-SPY/NACT expert masks downloaded (`/share1/.../anchor/mamamia`; working copy in `~/anchor/data/mamamia_share`)
 - [x] B5 I-SPY 1 visit structure: 188 / 222 patients with 4 visits; PE/SER maps and FTV SEG present
 - [x] B6 Cohort overlap: `ispy2` and `acrin_6698` share no patients; 985 in Imaging Cohort 1
 
@@ -35,7 +35,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 **Method smoke tests**
 
 - [x] D1 nnU-Net (held-out fold, first post-contrast phase, z-scored, 1 mm): 7–18 s per volume; 87–100% of prediction inside the UCSF VOI; Dice vs UCSF FTV 0.48–0.78 (one diffuse case 0.19)
-- [~] D2 ANTs SyN T0 → T3 runs in 30–77 s per patient on CPU; bed-overlap quality re-measured in the Tier 1 first batch (pilot overlap used misaligned expert masks). Han et al. code not yet tried
+- [x] D2 ANTs SyNRA (early phase, Mattes): 30–110 s / patient; warped-VOI Dice median 0.71; residual T3 FTV inside bed 53% vs 29% without registration. Han et al. code → extension X3
 - [x] D3 96³ × 3 channels, fp16: batch 8 = 4.1 GB, 1.05 s/step; batch 12 = 5.9 GB (GTX 1080 Ti) → fits 11 GB easily
 - [x] D4 Conformal risk control and Neyman–Pearson thresholds: unit tests pass
 - [x] D5 Bootstrap CI, DeLong, Clopper–Pearson: unit tests pass
@@ -61,7 +61,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 
 - [~] T1.1 **Running (12 Oct, feature v2):** per-patient pipeline (`anchor.pipeline`), 4 GPU shards (jobs 17501–17504). Download → FTV/VOI decode → expert mask → features → SyN registration → bed → nnU-Net → 96³ crop (~8.5 MB/patient in `/home2`). ≈ 5 min/patient/shard → ETA ≈ 18–20 h
 - [ ] T1.2 Final CONSORT diagram and data card v1.1
-- [~] T1.4 Features computed in the pipeline: FTV (exact UCSF decode), Feret LD, sphericity, kinetics (SER / washout), BPE proxy, % change
+- [~] T1.4 **Feature v2** (12 Oct): FTV exact (ρ = 1.000 vs published); LD on largest component (ρ ≈ 0.52 vs published, same scale); sphericity (overall, ρ ≈ 0.8); PE / SER from DCE phases; BPE proxy (does **not** replicate published BPE → also report B2-published). v1 features from the first 237 patients are being recomputed
 - [~] T1.5 B0 clinical-only **done (prelim)**: train-CV AUROC 0.70, cal 0.70. B1 FTV on published features (subset): train-CV 0.57–0.68, cal 0.66–0.80. **Gap open:** FTV alone is below the published 0.76, while longest diameter alone gives 0.76. Recheck with our own FTV on all 865 patients
 - [~] T1.6 B2 multi-feature + subtype on published features **done (prelim)**: train-CV 0.75, cal 0.82. **Matches published 0.81.** Redo on all 865 patients with our features
 - [~] T1.7 `anchor.features.radiomics_lite` (NumPy first-order + 3D GLCM on PE / SER from crops; 120 features) written and tested; runs after the pipeline. PyRadiomics dropped (no cp312 wheel)
@@ -74,14 +74,14 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 - [ ] T2.1 Probability calibration on the cal split
 - [~] T2.2 `scripts/tier2_rule_out.py` written and tested on prelim B2b: α = 10% CRC → mean FNR 0.096, yield 23% of all / 52% of pCR (cal halves)
 - [ ] T2.3 100 re-splits of cal + test: variance of yield and FNR
-- [~] T2.4 nnU-Net at T0 and T3 inside the pipeline (T1/T2 optional later). Early signal (n = 21): T0 Dice vs expert 0.91, but at T3 nnU-Net is non-empty in 89% of pCR cases
+- [~] T2.4 nnU-Net at T0 and T3 inside the pipeline (T1/T2 → extension X1). **Interim (n = 187, train + cal):** T0 Dice vs expert 0.88; at T3 nnU-Net non-empty in **93% of pCR** patients; T3 Dice vs UCSF FTV ≈ 0.006
 - [~] T2.5 B4 wired into `scripts/baselines_tier1.py`
 - [ ] T2.6 Mid-term write-up / slides
 - [ ] **Gate:** certified FNR ≤ 10% holds on the I-SPY 2 test split with yield > 0
 
 ## Tier 3: ANCHOR model (N2)
 
-- [~] T3.1 ANTs SyNRA on early phase (mattes): warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity (first 24). Running in the pipeline
+- [~] T3.1 ANTs SyNRA on early phase (Mattes), 1.5 mm for images > 10M voxels: warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity. Running in the pipeline
 - [~] T3.2 Bed features computed in the pipeline; bed radiomics in radiomics_lite
 - [~] T3.3 `anchor.models.deep --model b5_t3` written (needs a free GPU to test)
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
