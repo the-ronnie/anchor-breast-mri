@@ -45,7 +45,7 @@
 \begin{columns}[T,onlytextwidth]
 \column{0.47\textwidth}
 \head{Clinical problem}
-{\small About \hl{1 in 3} patients have \emph{no cancer left} after chemotherapy, yet \alert{all} still have surgery. Can MRI tell who can safely skip it?\par}
+{\small Many patients have \emph{no cancer left} after chemotherapy (18\% overall, \hl{30--50\%} in triple-negative and HER2+), yet \alert{all} still have surgery. Can MRI tell who could safely skip it?\par}
 \column{0.50\textwidth}
 \head{Input data}
 {\small \hl{I-SPY 2}: 865 patients, MRI \emph{before} (T0) and \emph{after} (T3) chemotherapy + surgical outcome. \hl{MAMA-MIA}: expert tumour masks. \hl{I-SPY 1} (222): external test.\par}
@@ -62,17 +62,17 @@
   \node[box=16mm, minimum height=9mm] (t0) at (8,6) {T0 MRI +\\expert mask};
   \node[box=16mm, minimum height=9mm] (t3) at (8,-6) {T3 MRI};
   % tumour bed
-  \node[key=19mm, minimum height=20mm] (bed) at (32,0) {Register T0$\to$T3\\[2pt]Carry tumour\\mask forward\\(+5\,mm)\\[2pt]= \textbf{tumour bed}};
+  \node[box=19mm, minimum height=20mm] (bed) at (32,0) {Register T0$\to$T3\\[2pt]Carry tumour\\mask forward\\(+5\,mm)\\[2pt]= \textbf{tumour bed}};
   % three branches
   \node[box=31mm, minimum height=7mm] (b1) at (63,9.5) {\textbf{Volume \& kinetics}\\size, shape, enhancement};
-  \node[key=31mm, minimum height=7mm] (b2) at (63,0)  {\textbf{Tumour-bed radiomics}\\texture at T0, T3 + change};
+  \node[box=31mm, minimum height=7mm] (b2) at (63,0)  {\textbf{Tumour-bed radiomics}\\texture at T0, T3 + change};
   \node[key=31mm, minimum height=7mm] (b3) at (63,-9.5) {\textbf{Siamese 3D CNN}\\T0 + T3 crops + bed mask};
   % fusion
-  \node[key=16mm, minimum height=20mm] (fus) at (93,0) {Late fusion\\+ subtype\\[2pt]$\downarrow$\\calibrated risk};
+  \node[box=16mm, minimum height=20mm] (fus) at (93,0) {Late fusion\\+ subtype\\[2pt]$\downarrow$\\calibrated risk};
   % decision
   \node[key=24mm, minimum height=11mm] (dec) at (120,5) {Threshold with a\\guaranteed miss rate\\+ 5-model ensemble};
   \node[align=left, anchor=north, font=\scriptsize] (out) at (120,-1.5)
-     {\good{Low risk:} skip surgery?\\\textcolor{anchorred}{\textbf{High risk:}} surgery\\\textcolor{gray}{\textbf{Models disagree:}} defer};
+     {\good{Low risk:} biopsy work-up\\\textcolor{anchorred}{\textbf{High risk:}} surgery\\\textcolor{gray}{\textbf{Unsure:}} defer};
   % arrows
   \draw[arr] (t0.east) -- (bed.west |- t0.east);
   \draw[arr] (t3.east) -- (bed.west |- t3.east);
@@ -95,15 +95,15 @@
     \draw[gray!30] ({34+(\v-0.5)*75},-0.5) -- ({34+(\v-0.5)*75},18.5);
     \node[gray, font=\tiny] at ({34+(\v-0.5)*75},-2.3) {\v};}
   \foreach \y/\lab/\val/\col in {
-      16/Clinical data only/0.70/gray!55,
-      11/Tumour volume after chemo$^*$/0.65/gray!55,
-      6/\textbf{Our tumour-bed feature}$^*$/0.71/anchorteal,
-      1/Published MRI model + subtype/0.82/anchorblue} {
+      16/Clinical data only/0.704/gray!55,
+      11/Tumour volume after chemo$^*$/0.652/gray!55,
+      6/\textbf{Our tumour-bed feature}$^*$/0.705/anchorteal,
+      1/Published MRI model + subtype/0.818/anchorblue} {
     \node[anchor=east, align=right] at (33,\y) {\lab};
     \fill[\col] (34,\y-1.7) rectangle ({34+(\val-0.5)*75},\y+1.7);
     \node[anchor=west, font=\scriptsize\bfseries] at ({34+(\val-0.5)*75},\y) {\val};}
 \end{tikzpicture}\par
-{\scriptsize Published model reproduced (paper: 0.81). Our tumour-bed feature alone beats volume and clinical data. $^*$Interim, first 187 patients.\par}
+{\scriptsize Models: calibration set (published model: 0.75 in cross-validation; paper reports 0.81). $^*$Single features, interim, first 187 patients. The tumour-bed feature beats tumour volume (0.705 vs 0.652).\par}
 
 \vspace{7pt}
 \head{First decision test: who could skip surgery?}
@@ -111,14 +111,14 @@
   \node[draw=gray!60, fill=anchorgray, rounded corners=3pt, minimum width=27mm, minimum height=11mm, align=center] (c)
        {{\large\bfseries 32\%}\\\scriptsize clinical data only};
   \node[draw=anchorteal, very thick, fill=anchorteal!12, rounded corners=3pt, minimum width=27mm, minimum height=11mm, align=center, right=7mm of c] (m)
-       {{\large\bfseries\color{anchorteal}52\%}\\\scriptsize with MRI features};
+       {{\large\bfseries\color{anchorteal}52\%}\\\scriptsize published MRI model};
   \draw[-{Stealth[length=2mm]}, very thick, anchorteal] (c) -- (m);
 \end{tikzpicture}\par
-{\scriptsize Share of tumour-free patients who could skip surgery, with missed cancers capped at 10\% (observed: 9.6\%).\par}
+{\scriptsize Share of tumour-free patients cleared, with missed cancers capped at 10\% (observed 9.3\% and 9.6\%; 200 half-splits of the calibration set).\par}
 
 \column{0.43\textwidth}
 \head{Segmenters fail after chemotherapy}
-{\footnotesize The pretrained segmenter works before treatment (Dice \hl{0.88}), but after chemotherapy it \alert{marks tumour in 93\%} of patients who had none. So we model the tumour bed instead.\par}
+{\footnotesize The pretrained segmenter works before treatment (Dice \hl{0.88}), but after chemotherapy it \alert{marks tumour in 93\%} of patients who had none (first 187 patients). So we model the tumour bed instead.\par}
 \vspace{4pt}
 \centering
 \includegraphics[width=\linewidth]{fig/n3_pcr_example.png}\par
@@ -136,27 +136,24 @@
 \head{Planned experiments}
 {\footnotesize
 \renewcommand{\arraystretch}{1.25}
-\begin{tabular}{@{}L{0.35\textwidth}L{0.24\textwidth}L{0.25\textwidth}l@{}}
+\begin{tabular}{@{}L{0.38\textwidth}L{0.28\textwidth}L{0.28\textwidth}@{}}
 \toprule
-\textbf{Experiment} & \textbf{What we measure} & \textbf{Question it answers} & \textbf{Owner} \\
+\textbf{Experiment} & \textbf{What we measure} & \textbf{Question it answers} \\
 \midrule
 1.\ Baselines on all 865 patients with our own features &
 AUROC (95\% CI), overall and per subtype &
-Is our reference bar solid? & Rohan \\
+Is our reference bar solid? \\
 2.\ Decision test at 5\% and 10\% miss-rate caps, 100 re-splits &
 Patients spared, observed miss rate &
-How many could safely skip surgery? & Rohan \\
+How many could safely skip surgery? \\
 3.\ Segmenter-failure study on the full cohort &
 False detections in tumour-free patients &
-How badly do segmenters fail after chemo? & Ekansh \\
+How badly do segmenters fail after chemo? \\
 4.\ Siamese 3D CNN, with vs without the tumour-bed mask &
 AUROC (5-fold CV) &
-Does focusing on the tumour bed help? & Ekansh \\
+Does focusing on the tumour bed help? \\
 \bottomrule
 \end{tabular}\par}
-
-\vspace{6pt}
-{\footnotesize\textbf{Also:} share progress with MNJ.\par}
 \end{frame}
 
 \end{document}
