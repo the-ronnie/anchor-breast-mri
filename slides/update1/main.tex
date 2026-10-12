@@ -39,40 +39,47 @@
 \maketitle
 
 % ================================================================ 1
-\begin{frame}{Project proposal}
+\begin{frame}{Project proposal: ANCHOR}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
+\column{0.47\textwidth}
 \head{Clinical problem}
-\begin{tight}\small
-  \item About \hl{1 in 3} patients have \emph{no tumour left} after chemotherapy, yet \alert{all} of them still have surgery.
-  \item \textbf{Goal:} use MRI to identify patients who could skip surgery, with a \hl{guaranteed limit on missed cancers} (e.g.\ 10\%).
-\end{tight}
-
-\column{0.48\textwidth}
+{\small About \hl{1 in 3} patients have \emph{no cancer left} after chemotherapy, yet \alert{all} still have surgery. Can MRI tell who can safely skip it?\par}
+\column{0.50\textwidth}
 \head{Input data}
-\begin{tight}\small
-  \item \hl{I-SPY 2}: 865 patients with MRI \emph{before} and \emph{after} chemotherapy, and the surgical outcome.
-  \item \hl{MAMA-MIA}: expert tumour outlines and a pretrained tumour segmenter.
-  \item \hl{I-SPY 1} (222 patients) kept for external testing.
-\end{tight}
+{\small \hl{I-SPY 2}: 865 patients, MRI \emph{before} (T0) and \emph{after} (T3) chemotherapy + surgical outcome. \hl{MAMA-MIA}: expert tumour masks. \hl{I-SPY 1} (222): external test.\par}
 \end{columns}
 
-\vspace{4pt}
-\head{Initial pipeline}
+\vspace{2pt}
+\head{Pipeline \normalfont\footnotesize(\textcolor{anchorteal}{\textbf{green boxes}} = new in our project)}
 \centering
-\begin{tikzpicture}[font=\footnotesize, node distance=5mm]
-  \node[box=19mm] (mri) {MRI before\\and after\\chemotherapy};
-  \node[key=24mm, right=of mri] (bed) {Align the scans and\\find the original\\tumour site};
-  \node[box=24mm, right=of bed] (feat) {Measure change\\$\to$ risk of\\remaining cancer};
-  \node[key=24mm, right=of feat] (thr) {Safety threshold\\with a guaranteed\\miss rate};
-  \node[right=5mm of thr, align=left] (out) {\good{Skip surgery}\\[5pt]\textcolor{anchorred}{\textbf{Surgery}}};
-  \draw[arr] (mri) -- (bed); \draw[arr] (bed) -- (feat);
-  \draw[arr] (feat) -- (thr); \draw[arr] (thr) -- (out);
+\begin{tikzpicture}[font=\scriptsize, x=1mm, y=1mm]
+  % stage labels
+  \foreach \x/\t in {8/Input, 32/Locate tumour site, 63/Measure change (3 branches), 93/Combine, 120/Decide}
+    \node[font=\scriptsize\bfseries, text=anchorblue!70] at (\x,15.5) {\t};
+  % input
+  \node[box=16mm, minimum height=9mm] (t0) at (8,6) {T0 MRI +\\expert mask};
+  \node[box=16mm, minimum height=9mm] (t3) at (8,-6) {T3 MRI};
+  % tumour bed
+  \node[key=19mm, minimum height=20mm] (bed) at (32,0) {Register T0$\to$T3\\[2pt]Carry tumour\\mask forward\\(+5\,mm)\\[2pt]= \textbf{tumour bed}};
+  % three branches
+  \node[box=31mm, minimum height=7mm] (b1) at (63,9.5) {\textbf{Volume \& kinetics}\\size, shape, enhancement};
+  \node[key=31mm, minimum height=7mm] (b2) at (63,0)  {\textbf{Tumour-bed radiomics}\\texture at T0, T3 + change};
+  \node[key=31mm, minimum height=7mm] (b3) at (63,-9.5) {\textbf{Siamese 3D CNN}\\T0 + T3 crops + bed mask};
+  % fusion
+  \node[key=16mm, minimum height=20mm] (fus) at (93,0) {Late fusion\\+ subtype\\[2pt]$\downarrow$\\calibrated risk};
+  % decision
+  \node[key=24mm, minimum height=11mm] (dec) at (120,5) {Threshold with a\\guaranteed miss rate\\+ 5-model ensemble};
+  \node[align=left, anchor=north, font=\scriptsize] (out) at (120,-1.5)
+     {\good{Low risk:} skip surgery?\\\textcolor{anchorred}{\textbf{High risk:}} surgery\\\textcolor{gray}{\textbf{Models disagree:}} defer};
+  % arrows
+  \draw[arr] (t0.east) -- (bed.west |- t0.east);
+  \draw[arr] (t3.east) -- (bed.west |- t3.east);
+  \foreach \b in {b1,b2,b3} {\draw[arr] (bed.east) -- (\b.west); \draw[arr] (\b.east) -- (fus.west);}
+  \draw[arr] (fus.east) -- (dec.west);
+  % audit row
+  \node[draw=anchorteal, very thick, dashed, rounded corners=3pt, inner sep=3pt, inner xsep=6pt, align=center]
+     (aud) at (65,-19.5) {\textbf{Checks:}\; Do tumour segmenters still work after chemo? \;\textbullet\; External test on I-SPY 1 \;\textbullet\; Subgroup audit};
 \end{tikzpicture}
-
-\vspace{6pt}
-\raggedright\small
-\textbf{What is new:} we report \emph{how many patients can safely skip surgery}, not just accuracy.
 \end{frame}
 
 % ================================================================ 2
@@ -87,13 +94,13 @@ Model & AUROC \\
 \midrule
 Clinical data only & 0.70 \\
 Published MRI features + subtype & \textbf{0.82} \\
-Our tumour-site feature, alone$^*$ & 0.71 \\
+Our tumour-bed feature, alone$^*$ & 0.71 \\
 \bottomrule
 \end{tabular}\par}
 {\scriptsize Published model reproduced (paper reports 0.81). $^*$First 187 patients.\par}
 
 \vspace{10pt}
-\head{Who can skip surgery?}
+\head{First decision test: who could skip surgery?}
 {\small With missed cancers capped at 10\% (observed: 9.6\%):\par\vspace{4pt}
 \begin{tabular}{@{}lc@{}}
 \toprule
@@ -122,16 +129,16 @@ With MRI features & \good{52\%} \\
 \head{Pipeline improvements}
 \begin{tight}\small
   \item Finish processing all 865 patients (running now on the Ada GPU cluster).
-  \item Add texture features from the tumour site.
+  \item Compute tumour-bed radiomics (texture) for every patient.
   \item Fix one feature that does not yet match the published version.
 \end{tight}
 
 \column{0.50\textwidth}
 \head{Planned experiments}
 \begin{tight}\small
-  \item Rerun all baselines on the full cohort with our own features.
+  \item Rerun all baselines on the full cohort with our own features, including a segmenter-based one.
   \item Test the safety threshold at 5\% and 10\% miss rates, overall and per cancer subtype.
-  \item Train the 3D CNN on before/after scans of the tumour site.
+  \item Train the Siamese 3D CNN on before/after tumour-bed crops, then fuse the three branches.
 \end{tight}
 
 \vspace{8pt}
