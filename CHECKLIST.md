@@ -30,7 +30,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 - [x] C3 80% uni-lateral cropped, 20% bi-lateral; one loader handles both
 - [x] C4 Cohort flow: 985 → 870 with T3 → **865 eligible** (T0 + T3 masks, pCR known)
 - [~] C5 pCR definition (ypT0/is ypN0) recorded in the data card; confirm wording in the TCIA data dictionary
-- [~] C6 Overlays generated for 6 patients; regenerate with corrected expert-mask alignment as part of the Tier 1 first batch
+- [x] C6 Pipeline QC overlays (40 patients, `reports/qc/`): registration aligns anatomy; bed covers prior tumour site; residual FTV mostly inside the bed; nnU-Net over-segments at T3
 
 **Method smoke tests**
 
@@ -59,33 +59,33 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 
 ## Tier 1: Data pipeline and classical baselines
 
-- [ ] T1.1 Full T0 + T3 download (batched, ~100 patients/job) → cropped NIfTI tarballs on `/share1`
+- [~] T1.1 **Running (12 Oct, feature v2):** per-patient pipeline (`anchor.pipeline`), 4 GPU shards (jobs 17501–17504). Download → FTV/VOI decode → expert mask → features → SyN registration → bed → nnU-Net → 96³ crop (~8.5 MB/patient in `/home2`). ≈ 5 min/patient/shard → ETA ≈ 18–20 h
 - [ ] T1.2 Final CONSORT diagram and data card v1.1
-- [ ] T1.4 Volumetric features at T0 / T3 / Δ (FTV, longest diameter, sphericity, BPE)
+- [~] T1.4 Features computed in the pipeline: FTV (exact UCSF decode), Feret LD, sphericity, kinetics (SER / washout), BPE proxy, % change
 - [~] T1.5 B0 clinical-only **done (prelim)**: train-CV AUROC 0.70, cal 0.70. B1 FTV on published features (subset): train-CV 0.57–0.68, cal 0.66–0.80. **Gap open:** FTV alone is below the published 0.76, while longest diameter alone gives 0.76. Recheck with our own FTV on all 865 patients
 - [~] T1.6 B2 multi-feature + subtype on published features **done (prelim)**: train-CV 0.75, cal 0.82. **Matches published 0.81.** Redo on all 865 patients with our features
-- [ ] T1.7 Radiomics features (PyRadiomics, PE-early + SER, T0 / T3 / Δ)
-- [ ] T1.8 B3 radiomics models
+- [~] T1.7 `anchor.features.radiomics_lite` (NumPy first-order + 3D GLCM on PE / SER from crops; 120 features) written and tested; runs after the pipeline. PyRadiomics dropped (no cp312 wheel)
+- [~] T1.8 B3 (L1 logistic) wired into `scripts/baselines_tier1.py`
 - [x] T1.9 Evaluation harness `anchor.eval.report` (train/cal metrics + conformal thresholds from cal)
 - [ ] **Gate:** B1 within ±0.05 of published; B2 runs end to end
 
 ## Tier 2: Certified rule-out (N1) + segmentation shift (N3). Minimum bar
 
 - [ ] T2.1 Probability calibration on the cal split
-- [ ] T2.2 Conformal risk control (plain + Mondrian) at α = 5% / 10%; high-probability version; yield-vs-α curves
+- [~] T2.2 `scripts/tier2_rule_out.py` written and tested on prelim B2b: α = 10% CRC → mean FNR 0.096, yield 23% of all / 52% of pCR (cal halves)
 - [ ] T2.3 100 re-splits of cal + test: variance of yield and FNR
-- [ ] T2.4 Segmentation-shift study: nnU-Net on all four visits vs UCSF masks
-- [ ] T2.5 B4 (original pitch: nnU-Net on T3 → features)
+- [~] T2.4 nnU-Net at T0 and T3 inside the pipeline (T1/T2 optional later). Early signal (n = 21): T0 Dice vs expert 0.91, but at T3 nnU-Net is non-empty in 89% of pCR cases
+- [~] T2.5 B4 wired into `scripts/baselines_tier1.py`
 - [ ] T2.6 Mid-term write-up / slides
 - [ ] **Gate:** certified FNR ≤ 10% holds on the I-SPY 2 test split with yield > 0
 
 ## Tier 3: ANCHOR model (N2)
 
-- [ ] T3.1 T0 → T3 registration (tumour-preserving; ANTs fallback) + QC
-- [ ] T3.2 Tumour-bed features (residual enhancement, SER histogram, bed radiomics)
-- [ ] T3.3 B5 deep T3-only 3D ResNet-18
+- [~] T3.1 ANTs SyNRA on early phase (mattes): warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity (first 24). Running in the pipeline
+- [~] T3.2 Bed features computed in the pipeline; bed radiomics in radiomics_lite
+- [~] T3.3 `anchor.models.deep --model b5_t3` written (needs a free GPU to test)
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
-- [ ] T3.5 Siamese T0/T3 model with bed-prior channel; 5-seed ensemble
+- [~] T3.5 `anchor.models.deep --model anchor` (+ nobed / t3only ablations) written
 - [ ] T3.6 Late fusion → calibration → conformal layer
 - [ ] T3.7 Ablations (bed prior, Δ, subtype, deep vs tabular, Youden vs conformal, registration, mask source)
 - [ ] T3.8 Freeze the model (tagged commit)
@@ -101,14 +101,28 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026.
 - [ ] T4.6 (Optional) Breast-MRI-NACT-Pilot
 - [ ] **Gate:** all final numbers computed
 
-## Tier 5: Stretch (optional)
+## Tier 5: Extensions (if time; details in PROJECT_PLAN.md)
 
-- [ ] T5.1 Demo app
-- [ ] T5.2 DWI / ADC add-on (ACRIN 6698)
-- [ ] T5.3 Kinetic habitat maps
-- [ ] T5.4 Voxel-level explanations
-- [ ] T5.5 MNJ cohort, if approved
-- [ ] T5.6 Workshop paper draft
+**A. Strengthen the core**
+- [ ] X1 4-timepoint segmentation shift (T1, T2)
+- [ ] X2 B6 foundation-encoder baseline (weights via laptop)
+- [ ] X3 Tumour-preserving registration vs ANTs
+- [ ] X4 Bed-margin / registration-quality sensitivity
+- [ ] X5 Guarantee robustness (weighted conformal; vendor / site)
+- [ ] X6 Second external test: Breast-MRI-NACT-Pilot
+
+**B. New evidence**
+- [ ] X7 Early-decision variant (T0 + T2)
+- [ ] X8 DWI / ADC add-on (ACRIN-6698)
+- [ ] X9 Kinetic habitat maps
+- [ ] X10 Self-supervised encoder pretraining
+
+**C. Presentation and impact**
+- [ ] X11 Demo app
+- [ ] X12 Clinical-impact table (per 100 patients)
+- [ ] X13 Voxel attribution overlays
+- [ ] X14 MNJ cohort (if data)
+- [ ] X15 Workshop paper draft
 
 ## Writing track
 

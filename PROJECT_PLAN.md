@@ -21,7 +21,7 @@ flowchart LR
   T2 --> T3["Tier 3<br/>ANCHOR model (N2)<br/>+ deep baselines, ablations"]
   T2 --> T4["Tier 4<br/>External validation<br/>and audit (N4)"]
   T3 --> T4
-  T4 --> T5["Tier 5<br/>Stretch: DWI, habitats,<br/>demo, MNJ, paper"]
+  T4 --> T5["Tier 5<br/>Extensions X1–X15<br/>(if time)"]
   W["Writing track: runs alongside every tier"] -.-> T4
 ```
 
@@ -34,7 +34,7 @@ Tier 4 depends on Tier 2 and only *optionally* on Tier 3. If ANCHOR slips, exter
 | 2 | First certified rule-out results; B4; segmentation-shift study | 10 | 10–20 | Minimum, internal only (external from Tier 4) |
 | 3 | ANCHOR: tumour-bed prior, Siamese deep model, B5–B6, ablations | 18 | 40–80 | Good, if ANCHOR beats B2 |
 | 4 | One-shot I-SPY 1 test, Mondrian guarantee, subgroup audit, decision curves | 8 | ≈ 5 | Minimum / Good completed |
-| 5 | Stretch goals | as time allows | 10–20 | Excellent |
+| 5 | Extensions X1–X15 (if time) | as time allows | 20–60 | Excellent |
 | — | Writing track (data card, CONSORT, figures, report, talk) | 10 | 0 | — |
 | | **Total (excluding stretch)** | **≈ 68 pd** | **≈ 60–110** | |
 
@@ -249,18 +249,49 @@ Keep T3.1, T3.2 and T3.6: tumour-bed features alone are enough to test H2.
 
 ---
 
-## Tier 5: Stretch goals (pick by value per effort)
+## Tier 5: Extensions (do if time; pick by value per effort)
 
-Entry: Tier 4 exit and at least ~1 week left. Each item is independent.
+**Entry.** Tier 4 exit, or any time a GPU/CPU slot is idle and the core tiers are not blocked.
+Each item is independent. Items in group A make the core claims stronger; B adds new evidence; C is presentation and impact.
 
-| ID | Item | Owner | pd | Value |
+**Data logistics, measured 12 Oct.**
+- The laptop gets < 0.7 MB/s from IDC and has 15 GB free, so bulk DICOM always downloads on Ada (4–7 MB/s per stream).
+- The laptop is used only for Hugging Face / Zenodo model weights, which then go to Ada with `ssh ada 'cat > file' < file`.
+- Extra Ada download streams (CPU-only jobs) and IDC's GCS mirror are tried first to speed up X1–X3.
+
+### A. Strengthen the core claims
+
+| ID | Extension | Why it makes the project stronger | Data / compute | pd |
 |---|---|---|---|---|
-| T5.1 | Demo: upload T0/T3 NIfTI → bed overlay + three-way decision (Gradio) | E | 2 | High for the talk |
-| T5.2 | DWI/ADC add-on on the ACRIN-6698 subset | E | 3 | Medium; ADC helps triple-negative disease |
-| T5.3 | Kinetic habitat maps (washout / plateau / persistent fractions, T0→T3) | E | 2 | Medium |
-| T5.4 | Counterfactual / voxel-attribution explanation on T3 | E | 2 | Low–medium |
-| T5.5 | MNJ cohort run, if ethics approval and data arrive | E+R | 3–5 | High clinical value |
-| T5.6 | Workshop paper draft (MICCAI / ISBI breast or uncertainty workshop) | E+R | 4 | High |
+| X1 | **4-timepoint segmentation shift (N3+)**: nnU-Net at T1 and T2 as well (I-SPY 2 + ACRIN-6698) | Shows *how* the segmenter degrades during treatment, not only at the end; a stronger N3 figure | +~200 GB download (Ada, batched); ~10 GPU-h | 3 |
+| X2 | **B6 foundation-encoder baseline** (Pillar-0 or MST/DINOv2) | Answers "would a foundation model have solved it?", which reviewers ask | Weights via laptop HF/Zenodo → Ada; ~5 GPU-h | 2 |
+| X3 | **Tumour-preserving registration** (Han et al. 2026 code) vs ANTs SyNRA | Tests whether better registration improves the bed prior (N2); closes a known weak spot (median 53% of residual FTV inside the bed) | CPU / GPU, existing data | 2 |
+| X4 | **Bed-margin and registration-quality sensitivity**: margin 0 / 5 / 10 mm; results stratified by `reg_qc_voi_dice` | Shows the N2 effect is not a tuning artefact | Existing features | 1 |
+| X5 | **Guarantee robustness**: weighted (covariate-shift) conformal, and FNR by scanner vendor / field strength / site | The guarantee is the headline; shows where it holds and where it breaks | Existing preds | 1.5 |
+| X6 | **Second external test: Breast-MRI-NACT-Pilot** (64 patients, 19.8 GB) | Two external cohorts instead of one | Ada download; frozen pipeline | 2 |
+
+### B. New evidence
+
+| ID | Extension | Value | Data / compute | pd |
+|---|---|---|---|---|
+| X7 | **Early-decision variant**: ANCHOR on T0 + T2 (mid-treatment), the same rule-out framing | Could identify likely responders before the last cycle; directly comparable to the trajectory papers | Needs T2 download (shared with X1) | 3 |
+| X8 | **DWI / ADC add-on** on the ACRIN-6698 subset (266 cohort patients with DWI) | ADC adds signal in triple-negative disease (Li 2019); tests multiparametric rule-out | DWI series download (~0.8 TB total; fetch T3 only) | 3 |
+| X9 | **Kinetic habitat maps** (washout / plateau / persistent clusters in the bed, T0 → T3) | Interpretable imaging biomarker; cheap from existing crops | Existing crops | 2 |
+| X10 | **Self-supervised pretraining** of the 3D encoder on unlabeled crops (all visits) | May lift the deep model above the tabular model | ~20 GPU-h | 3 |
+
+### C. Presentation and impact
+
+| ID | Extension | Value | pd |
+|---|---|---|---|
+| X11 | **Demo app**: upload T0/T3 NIfTI → bed overlay + three-way decision (Gradio) | Strong for the talk and the MNJ partner | 2 |
+| X12 | **Clinical-impact table**: per 100 patients, surgeries avoidable vs residual cancers missed, by subtype and α | Translates the result into the surgeon's decision | 0.5 |
+| X13 | **Voxel attribution / counterfactual overlays** on T3 | Explainability figure for the report | 2 |
+| X14 | **MNJ cohort run** (if ethics approval and data arrive) | Indian prospective-style validation; high clinical value | 3–5 |
+| X15 | **Workshop paper draft** (MICCAI / ISBI breast or uncertainty workshop) | External recognition | 4 |
+
+**Suggested order if time appears:** X4 → X12 → X5 → X2 → X3 → X1 → X6 → X11 → X7 → X9 → X8 → X10 → X13 → X15, plus X14 whenever MNJ data arrives.
+
+The cheapest items (X4, X12, X5) reuse existing outputs and take about 1 day together. X1/X7/X8 share one extra download pass, so do them together if at all.
 
 ---
 
