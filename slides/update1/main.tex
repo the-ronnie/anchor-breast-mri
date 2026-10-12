@@ -1,5 +1,5 @@
 % Project update 1 (due Mon 12 Oct 2026, 11:00). Build: latexmk -pdf main.tex
-\documentclass[aspectratio=169,9pt]{beamer}
+\documentclass[aspectratio=169,10pt]{beamer}
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
 \usepackage{booktabs}
 \usepackage{xcolor}
@@ -13,29 +13,25 @@
 \setbeamercolor{frametitle}{bg=anchorblue}
 \setbeamercolor{progress bar}{fg=anchorteal}
 \setbeamercolor{alerted text}{fg=anchorred}
-\setbeamerfont{frametitle}{size=\normalsize}
 \setbeamertemplate{itemize item}{\scriptsize$\blacktriangleright$}
 \setlength{\leftmargini}{1.0em}
 
 \tikzset{
-  box/.style={draw=anchorblue, fill=anchorgray, rounded corners=2pt, align=center,
-              inner sep=2pt, minimum height=8mm, text width=#1},
-  box/.default=18mm,
+  box/.style={draw=anchorblue, fill=anchorgray, rounded corners=3pt, align=center,
+              inner sep=3pt, minimum height=11mm, text width=#1},
+  box/.default=20mm,
   key/.style={box=#1, fill=anchorteal!15, draw=anchorteal, very thick},
-  aud/.style={box=#1, fill=anchorred!8, draw=anchorred},
-  arr/.style={-{Stealth[length=1.6mm]}, thick, anchorblue},
-  tag/.style={font=\tiny\bfseries, text=white, fill=#1, rounded corners=1pt, inner sep=1.2pt}}
+  arr/.style={-{Stealth[length=2mm]}, thick, anchorblue}}
 
 \newcommand{\hl}[1]{\textcolor{anchorblue}{\textbf{#1}}}
 \newcommand{\good}[1]{\textcolor{anchorteal}{\textbf{#1}}}
-\newcommand{\head}[1]{{\color{anchorblue}\small\bfseries #1}\par\vspace{1pt}}
-\newenvironment{tight}{\begin{itemize}\setlength{\itemsep}{1.5pt}}{\end{itemize}}
+\newcommand{\head}[1]{{\color{anchorblue}\bfseries #1}\par\vspace{2pt}}
+\newenvironment{tight}{\begin{itemize}\setlength{\itemsep}{3pt}}{\end{itemize}}
 
-\title{ANCHOR: When Can Surgery Be Safely Avoided?}
-\subtitle{Certified MRI rule-out of residual breast cancer after neoadjuvant chemotherapy}
+\title{When Can Surgery Be Safely Avoided?}
+\subtitle{MRI-based assessment of response to chemotherapy in breast cancer}
 \author{Rohan Agarwal \and Ekansh Goyal}
-\institute{Topics in AI for Healthcare, IIIT Hyderabad \textbullet{} with MNJ Institute of Oncology\\
-\emph{Capstone: MRI-based assessment of chemo response}}
+\institute{Topics in AI for Healthcare, IIIT Hyderabad \textbullet{} with MNJ Institute of Oncology}
 \date{Project update 1 \textbullet{} 12 October 2026}
 
 \begin{document}
@@ -43,145 +39,105 @@
 \maketitle
 
 % ================================================================ 1
-\begin{frame}{1 \; Final proposal: problem, data and pipeline}
+\begin{frame}{Project proposal}
 \begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}
+\column{0.48\textwidth}
 \head{Clinical problem}
-\begin{tight}\footnotesize
-  \item After neoadjuvant chemotherapy (NAC), about \hl{1 in 3} patients have \emph{no residual tumour} (pCR, $\approx$34\% in I-SPY 2), yet \alert{all} still undergo surgery.
-  \item Omitting surgery is safe only if missed residual disease is \emph{rare and bounded}. A good AUROC does not bound it.
-  \item \textbf{Our question:} for which patients can post-NAC MRI say ``no residual disease'' with a \hl{guaranteed miss rate FNR $\le\alpha$} (e.g.\ 5--10\%)?
+\begin{tight}\small
+  \item About \hl{1 in 3} patients have \emph{no tumour left} after chemotherapy, yet \alert{all} of them still have surgery.
+  \item \textbf{Goal:} use MRI to identify patients who could skip surgery, with a \hl{guaranteed limit on missed cancers} (e.g.\ 10\%).
 \end{tight}
 
-\column{0.50\textwidth}
+\column{0.48\textwidth}
 \head{Input data}
-\begin{tight}\footnotesize
-  \item \hl{I-SPY 2} (TCIA / IDC): 985 patients, of whom \hl{865 are eligible}. Each has DCE-MRI at \textbf{T0} (pre-NAC) and \textbf{T3} (pre-surgery), UCSF tumour masks, HR/HER2 status, age, MammaPrint, treatment arm and the \textbf{pCR label} (34\% pCR).
-  \item \hl{MAMA-MIA}: expert T0 tumour masks and a pretrained nnU-Net (864 of 865 patients linked).
-  \item Locked split: 517 train / 173 calibration / 175 test. \textbf{External test:} \hl{I-SPY 1} (222 patients).
+\begin{tight}\small
+  \item \hl{I-SPY 2}: 865 patients with MRI \emph{before} and \emph{after} chemotherapy, and the surgical outcome.
+  \item \hl{MAMA-MIA}: expert tumour outlines and a pretrained tumour segmenter.
+  \item \hl{I-SPY 1} (222 patients) kept for external testing.
 \end{tight}
 \end{columns}
 
-\vspace{0pt}
-\head{Pipeline \normalfont\footnotesize(rough; N1--N4 mark the novel parts)}
+\vspace{4pt}
+\head{Initial pipeline}
 \centering
-\begin{tikzpicture}[font=\scriptsize, node distance=4mm and 4mm]
-  \node[box=15mm] (t0) {T0 DCE-MRI\\+ expert mask};
-  \node[box=15mm, below=2.5mm of t0] (t3) {T3 DCE-MRI\\(pre-surgery)};
-  \node[key=20mm, anchor=west] (bed) at ($(t0.east)!0.5!(t3.east)+(5mm,0)$)
-       {\textbf{Tumour bed}: SyN\\registration T0$\to$T3,\\mask warped +5\,mm};
-  \node[box=22mm, anchor=west] (tab) at ($(bed.east)+(5mm,5.2mm)$) {Bed / volume features,\\radiomics, clinical};
-  \node[box=22mm, anchor=west] (cnn) at ($(bed.east)+(5mm,-5.2mm)$) {Siamese 3D CNN\\on T0 / T3 bed crops};
-  \node[box=16mm, anchor=west] (risk) at ($(tab.east)!0.5!(cnn.east)+(5mm,0)$) {Calibrated risk\\score};
-  \node[key=19mm, right=of risk] (crc) {\textbf{Conformal risk}\\\textbf{control}: threshold\\fitted on cal set};
-  \node[right=4mm of crc, align=left, font=\scriptsize] (out)
-       {\good{Rule out:}\\\good{consider}\\\good{no surgery}\\[2pt]\textcolor{anchorred}{\textbf{Else:} surgery}};
-  \node[aud=36mm, minimum height=6mm, below=3mm of t3.south west, anchor=north west] (nn)
-       {nnU-Net on T3: does a pre-NAC\\segmenter still work after NAC?};
-  \node[draw=anchorblue, dashed, rounded corners=2pt, inner sep=3pt, anchor=west] (ext) at ($(nn.east)+(18mm,0)$)
-       {Frozen pipeline $\to$ one-shot external test on I-SPY 1 + subgroup audit};
-  \draw[arr] (t0.east) -- (bed); \draw[arr] (t3.east) -- (bed);
-  \draw[arr] (bed) -- (tab.west); \draw[arr] (bed) -- (cnn.west);
-  \draw[arr] (tab.east) -- (risk); \draw[arr] (cnn.east) -- (risk);
-  \draw[arr] (risk) -- (crc); \draw[arr] (crc) -- (out);
-  \draw[arr, anchorred] (t3.south) -- (t3.south |- nn.north);
-  \node[tag=anchorteal, anchor=south] at (bed.north) {N2};
-  \node[tag=anchorteal, anchor=south] at (crc.north) {N1};
-  \node[tag=anchorred, anchor=south east] at (nn.north east) {N3};
-  \node[tag=anchorblue, anchor=south east] at (ext.north east) {N4};
+\begin{tikzpicture}[font=\footnotesize, node distance=5mm]
+  \node[box=19mm] (mri) {MRI before\\and after\\chemotherapy};
+  \node[key=24mm, right=of mri] (bed) {Align the scans and\\find the original\\tumour site};
+  \node[box=24mm, right=of bed] (feat) {Measure change\\$\to$ risk of\\remaining cancer};
+  \node[key=24mm, right=of feat] (thr) {Safety threshold\\with a guaranteed\\miss rate};
+  \node[right=5mm of thr, align=left] (out) {\good{Skip surgery}\\[5pt]\textcolor{anchorred}{\textbf{Surgery}}};
+  \draw[arr] (mri) -- (bed); \draw[arr] (bed) -- (feat);
+  \draw[arr] (feat) -- (thr); \draw[arr] (thr) -- (out);
 \end{tikzpicture}
 
-\vspace{1pt}
-{\scriptsize\textbf{N1} surgery-sparing yield at a guaranteed FNR $\le\alpha$ \textbullet{}
-\textbf{N2} change measured \emph{where the tumour was} \textbullet{}
-\textbf{N3} segmenters after chemo \textbullet{} \textbf{N4} external test\par}
+\vspace{6pt}
+\raggedright\small
+\textbf{What is new:} we report \emph{how many patients can safely skip surgery}, not just accuracy.
 \end{frame}
 
 % ================================================================ 2
-\begin{frame}{2 \; Baseline experiments and analysis \footnotesize(train / cal only; test split locked)}
+\begin{frame}{Baseline experiments \normalsize(early results, test set not yet used)}
 \begin{columns}[T,onlytextwidth]
-\column{0.54\textwidth}
-\head{Pre-flight checks (Tier 0): all passed}
-{\scriptsize Our tumour volume (FTV) \good{reproduces published UCSF FTV exactly} ($\rho=1.000$). Registration puts \hl{53\%} of residual T3 tumour inside the bed (29\% without).\par}
-
-\vspace{3pt}
-\head{Baselines: AUROC for residual disease}
-{\scriptsize
-\begin{tabular}{@{}lccc@{}}
+\column{0.50\textwidth}
+\head{Predicting remaining cancer (AUROC)}
+{\small
+\begin{tabular}{@{}lc@{}}
 \toprule
-Model & $n$ tr / cal & CV & Cal \\
+Model & AUROC \\
 \midrule
-B0 clinical (subtype, age, MP, arm) & 517 / 173 & 0.70 & 0.70 \\
-B1 FTV at T3 + \% change + subtype$^\dagger$ & 217 / 92 & 0.68 & 0.80 \\
-B2 multi-feature + subtype$^\dagger$ & 217 / 92 & \textbf{0.75} & \textbf{0.82} \\
-\midrule
-\multicolumn{4}{@{}l}{\emph{Our pipeline, single features (interim, $n=187$, CV + cal)}} \\
-\quad FTV at T3 & & \multicolumn{2}{c}{0.65} \\
-\quad \hl{Residual FTV inside tumour bed (N2)} & & \multicolumn{2}{c}{\hl{0.71}, best} \\
+Clinical data only & 0.70 \\
+Published MRI features + subtype & \textbf{0.82} \\
+Our tumour-site feature, alone$^*$ & 0.71 \\
 \bottomrule
 \end{tabular}\par}
-{\tiny $^\dagger$On published Li et al.\ (2020) features. B2 reproduces their reported 0.81.\par}
+{\scriptsize Published model reproduced (paper reports 0.81). $^*$First 187 patients.\par}
 
+\vspace{10pt}
+\head{Who can skip surgery?}
+{\small With missed cancers capped at 10\% (observed: 9.6\%):\par\vspace{4pt}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Model & Tumour-free patients spared \\
+\midrule
+Clinical data only & 32\% \\
+With MRI features & \good{52\%} \\
+\bottomrule
+\end{tabular}\par}
+
+\column{0.46\textwidth}
+\head{Tumour segmenters fail after chemotherapy}
+{\small Works well before treatment (Dice 0.88), but after chemotherapy it \alert{marks tumour in 93\%} of patients who had none.\par}
 \vspace{4pt}
-\head{Certified rule-out (N1): first result}
-{\scriptsize CRC at $\alpha=10\%$, mean of 200 random half-splits of the cal set.\par\vspace{1pt}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Risk model & Mean FNR & Spared (all) & Spared (pCR) \\
-\midrule
-B0 clinical & 0.093 & 17\% & 32\% \\
-B2 imaging + subtype & 0.096 & \good{23\%} & \good{52\%} \\
-\bottomrule
-\end{tabular}\par}
-{\tiny FNR stays at $\alpha$ as guaranteed. Adding imaging frees half of all pCR patients from surgery.\par}
-
-\column{0.43\textwidth}
-\head{Segmentation shift (N3), interim $n=187$}
-\begin{tight}\scriptsize
-  \item The MAMA-MIA nnU-Net works well before treatment: Dice \hl{0.88} vs expert at T0.
-  \item After chemotherapy it \alert{finds ``tumour'' in 93\% of pCR patients} at T3. Dice vs UCSF FTV is 0.006.
-  \item Off-the-shelf segmentation \alert{cannot} serve as a rule-out tool, which motivates N1 and N2.
-\end{tight}
-\vspace{2pt}
 \centering
 \includegraphics[width=\linewidth]{fig/n3_pcr_example.png}\par
 \raggedright
-{\tiny A pCR patient (training split). Left: tumour at T0 (green, warped to T3). Right: T3 scan with the tumour bed (yellow). The \textcolor{anchorred}{nnU-Net (red)} marks tumour that pathology showed was gone.\par}
+{\scriptsize Tumour-free patient. Left: before chemotherapy (tumour in green). Right: after; the segmenter (\textcolor{anchorred}{red}) still marks tumour.\par}
 \end{columns}
 \end{frame}
 
 % ================================================================ 3
-\begin{frame}{3 \; Plan for the next week}
+\begin{frame}{Plan for next week}
 \begin{columns}[T,onlytextwidth]
-\column{0.48\textwidth}
-\head{Where we are}
-\begin{tight}\footnotesize
-  \item The full-cohort pipeline is \hl{running on Ada} (4 GPUs). For all 865 patients it downloads, decodes masks, registers T0$\to$T3, builds the tumour bed, runs nnU-Net at T0 / T3, and saves 96$^3$ bed crops for the CNN.
-  \item Code is written for the conformal layer, the evaluation harness (bootstrap CI, DeLong, Clopper--Pearson), baselines B0--B4 and the Siamese 3D CNN.
-\end{tight}
-
-\vspace{4pt}
+\column{0.46\textwidth}
 \head{Pipeline improvements}
-\begin{tight}\footnotesize
-  \item Finish the 865-patient run; rerun failed cases; add bed radiomics (first-order + GLCM texture).
-  \item Our background-enhancement (BPE) feature does not match the published one yet. We will either fix it or keep published B2 as the reference bar.
+\begin{tight}\small
+  \item Finish processing all 865 patients (running now on the Ada GPU cluster).
+  \item Add texture features from the tumour site.
+  \item Fix one feature that does not yet match the published version.
 \end{tight}
 
-\column{0.48\textwidth}
-\head{Planned experiments and analysis}
-\begin{tight}\footnotesize
-  \item \textbf{Baselines on all 865} using \emph{our} features (B0--B4). Check: B1 within $\pm0.05$ of the published value.
-  \item \textbf{Rule-out (N1):} calibrate, then compare plain, per-subtype (Mondrian) and Neyman--Pearson thresholds at $\alpha=5\%, 10\%$. Use 100 re-splits for FNR and yield variance.
-  \item \textbf{Segmentation shift (N3):} full table by subtype and pCR status.
-  \item \textbf{Start ANCHOR (N2):} train the Siamese 3D ResNet-18 on bed crops. Ablations: no bed, T3 only.
-  \item One-shot test-split check at each gate (logged).
+\column{0.50\textwidth}
+\head{Planned experiments}
+\begin{tight}\small
+  \item Rerun all baselines on the full cohort with our own features.
+  \item Test the safety threshold at 5\% and 10\% miss rates, overall and per cancer subtype.
+  \item Train the 3D CNN on before/after scans of the tumour site.
 \end{tight}
 
-\vspace{4pt}
-\head{Other next steps}
-\begin{tight}\footnotesize
-  \item Update MNJ; confirm the pCR definition (ypT0/is ypN0).
-  \item \textbf{Main risk:} imaging may not beat clinical + volume. N1 and N3 hold either way.
+\vspace{8pt}
+\head{Other steps}
+\begin{tight}\small
+  \item Share progress with MNJ.
 \end{tight}
 \end{columns}
 \end{frame}
