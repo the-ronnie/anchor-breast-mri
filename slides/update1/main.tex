@@ -2,6 +2,8 @@
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
 \usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc}
@@ -83,70 +85,78 @@
 \end{frame}
 
 % ================================================================ 2
-\begin{frame}{Baseline experiments \normalsize(early results, test set not yet used)}
+\begin{frame}{Baseline experiments \normalsize(early results on train / calibration data; test set locked)}
 \begin{columns}[T,onlytextwidth]
-\column{0.50\textwidth}
+\column{0.53\textwidth}
 \head{Predicting remaining cancer (AUROC)}
-{\small
-\begin{tabular}{@{}lc@{}}
-\toprule
-Model & AUROC \\
-\midrule
-Clinical data only & 0.70 \\
-Published MRI features + subtype & \textbf{0.82} \\
-Our tumour-bed feature, alone$^*$ & 0.71 \\
-\bottomrule
-\end{tabular}\par}
-{\scriptsize Published model reproduced (paper reports 0.81). $^*$First 187 patients.\par}
+\begin{tikzpicture}[x=1mm, y=1mm, font=\footnotesize]
+  % AUROC 0.5 -> 0.9 mapped to x = 34 -> 64 mm
+  \foreach \v in {0.5,0.6,0.7,0.8,0.9} {
+    \draw[gray!30] ({34+(\v-0.5)*75},-0.5) -- ({34+(\v-0.5)*75},18.5);
+    \node[gray, font=\tiny] at ({34+(\v-0.5)*75},-2.3) {\v};}
+  \foreach \y/\lab/\val/\col in {
+      16/Clinical data only/0.70/gray!55,
+      11/Tumour volume after chemo$^*$/0.65/gray!55,
+      6/\textbf{Our tumour-bed feature}$^*$/0.71/anchorteal,
+      1/Published MRI model + subtype/0.82/anchorblue} {
+    \node[anchor=east, align=right] at (33,\y) {\lab};
+    \fill[\col] (34,\y-1.7) rectangle ({34+(\val-0.5)*75},\y+1.7);
+    \node[anchor=west, font=\scriptsize\bfseries] at ({34+(\val-0.5)*75},\y) {\val};}
+\end{tikzpicture}\par
+{\scriptsize Published model reproduced (paper: 0.81). Our tumour-bed feature alone beats volume and clinical data. $^*$Interim, first 187 patients.\par}
 
-\vspace{10pt}
+\vspace{7pt}
 \head{First decision test: who could skip surgery?}
-{\small With missed cancers capped at 10\% (observed: 9.6\%):\par\vspace{4pt}
-\begin{tabular}{@{}lc@{}}
-\toprule
-Model & Tumour-free patients spared \\
-\midrule
-Clinical data only & 32\% \\
-With MRI features & \good{52\%} \\
-\bottomrule
-\end{tabular}\par}
+\begin{tikzpicture}[font=\small]
+  \node[draw=gray!60, fill=anchorgray, rounded corners=3pt, minimum width=27mm, minimum height=11mm, align=center] (c)
+       {{\large\bfseries 32\%}\\\scriptsize clinical data only};
+  \node[draw=anchorteal, very thick, fill=anchorteal!12, rounded corners=3pt, minimum width=27mm, minimum height=11mm, align=center, right=7mm of c] (m)
+       {{\large\bfseries\color{anchorteal}52\%}\\\scriptsize with MRI features};
+  \draw[-{Stealth[length=2mm]}, very thick, anchorteal] (c) -- (m);
+\end{tikzpicture}\par
+{\scriptsize Share of tumour-free patients who could skip surgery, with missed cancers capped at 10\% (observed: 9.6\%).\par}
 
-\column{0.46\textwidth}
-\head{Tumour segmenters fail after chemotherapy}
-{\small Works well before treatment (Dice 0.88), but after chemotherapy it \alert{marks tumour in 93\%} of patients who had none.\par}
+\column{0.43\textwidth}
+\head{Segmenters fail after chemotherapy}
+{\footnotesize The pretrained segmenter works before treatment (Dice \hl{0.88}), but after chemotherapy it \alert{marks tumour in 93\%} of patients who had none. So we model the tumour bed instead.\par}
 \vspace{4pt}
 \centering
 \includegraphics[width=\linewidth]{fig/n3_pcr_example.png}\par
 \raggedright
-{\scriptsize Tumour-free patient. Left: before chemotherapy (tumour in green). Right: after; the segmenter (\textcolor{anchorred}{red}) still marks tumour.\par}
+{\scriptsize A tumour-free patient. Left: before chemotherapy (tumour in green). Right: after; yellow is the tumour bed, and the segmenter (\textcolor{anchorred}{red}) still marks tumour.\par}
 \end{columns}
 \end{frame}
 
 % ================================================================ 3
 \begin{frame}{Plan for next week}
-\begin{columns}[T,onlytextwidth]
-\column{0.46\textwidth}
 \head{Pipeline improvements}
-\begin{tight}\small
-  \item Finish processing all 865 patients (running now on the Ada GPU cluster).
-  \item Compute tumour-bed radiomics (texture) for every patient.
-  \item Fix one feature that does not yet match the published version.
-\end{tight}
-
-\column{0.50\textwidth}
-\head{Planned experiments}
-\begin{tight}\small
-  \item Rerun all baselines on the full cohort with our own features, including a segmenter-based one.
-  \item Test the safety threshold at 5\% and 10\% miss rates, overall and per cancer subtype.
-  \item Train the Siamese 3D CNN on before/after tumour-bed crops, then fuse the three branches.
-\end{tight}
+{\footnotesize Finish all 865 patients (running on Ada) \;\textbullet\; Tumour-bed radiomics for everyone \;\textbullet\; Fix one mismatched feature\par}
 
 \vspace{8pt}
-\head{Other steps}
-\begin{tight}\small
-  \item Share progress with MNJ.
-\end{tight}
-\end{columns}
+\head{Planned experiments}
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}L{0.35\textwidth}L{0.24\textwidth}L{0.25\textwidth}l@{}}
+\toprule
+\textbf{Experiment} & \textbf{What we measure} & \textbf{Question it answers} & \textbf{Owner} \\
+\midrule
+1.\ Baselines on all 865 patients with our own features &
+AUROC (95\% CI), overall and per subtype &
+Is our reference bar solid? & Rohan \\
+2.\ Decision test at 5\% and 10\% miss-rate caps, 100 re-splits &
+Patients spared, observed miss rate &
+How many could safely skip surgery? & Rohan \\
+3.\ Segmenter-failure study on the full cohort &
+False detections in tumour-free patients &
+How badly do segmenters fail after chemo? & Ekansh \\
+4.\ Siamese 3D CNN, with vs without the tumour-bed mask &
+AUROC (5-fold CV) &
+Does focusing on the tumour bed help? & Ekansh \\
+\bottomrule
+\end{tabular}\par}
+
+\vspace{6pt}
+{\footnotesize\textbf{Also:} share progress with MNJ.\par}
 \end{frame}
 
 \end{document}
