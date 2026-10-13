@@ -1,4 +1,4 @@
-# STATUS / handoff (last updated Mon 12 Oct 2026, 09:30 IST)
+# STATUS / handoff (last updated Tue 13 Oct 2026, 18:35 IST)
 
 Read this first when resuming. Details are in [CHECKLIST.md](CHECKLIST.md) (item-by-item), [PROJECT_PLAN.md](PROJECT_PLAN.md) (tiers), [ADA_SETUP.md](ADA_SETUP.md) (cluster) and [reports/DATA_CARD.md](reports/DATA_CARD.md) (cohort).
 
@@ -9,13 +9,15 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 | Tier | State |
 |---|---|
 | 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates; message MNJ; ask MNJ about the broken DOI). Owner: Rohan |
-| 1 Data + baselines | **IN PROGRESS.** Full pipeline (feature v2) running on Ada: jobs **17501–17504**, started 09:13 Mon. ETA ≈ 00:00–01:00 Tue, then radiomics + baselines (≈ 1–2 h) |
+| 1 Data + baselines | **IN PROGRESS.** Full pipeline done for 825+/865 (13 Oct). Last patients re-running (jobs 19614–19617, now downloading from the IDC **GCS** bucket, ~3× faster than AWS). Then radiomics (19618) → baselines → gate. Dry run on 788 patients done (see below) |
 | 2 Rule-out + segmentation shift | Code ready (`scripts/tier2_rule_out.py`, N3 table in `scripts/baselines_tier1.py`) |
-| 3 ANCHOR deep | Code ready (`src/anchor/models/deep.py`), not yet run on GPU |
+| 3 ANCHOR deep | Smoke test passed (13 Oct, 2 epochs, ~230 s/epoch Siamese on GTX 1080 Ti, GPU 100%). Full runs queued after radiomics: jobs 19639 anchor, 19640 b5_t3, 19641 anchor_nobed, 19642 anchor_t3only (30 epochs, 5 folds + 5 seeds; ~12–20 h each). Logs `~/anchor/logs/deep_<model>_<jobid>.out`, outputs `~/anchor/preds/<model>.csv` |
 | 4 External (I-SPY 1) | Not started. Labels locked in `~/anchor/data/locked/` on Ada |
 | 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
 
-Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2). Plan: commit after each tier.
+Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GCS downloads). Plan: commit after each tier.
+
+New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --model M` (1 GPU; fp16 memory-mapped input cache on node `/scratch`). Laptop analysis venv: `<scratchpad>/venv` (system site-packages + openpyxl).
 
 ## What is running and how to check
 
@@ -66,6 +68,19 @@ ssh -o BatchMode=yes ada 'cd ~/anchor && sbatch -c 5 --mem-per-cpu=3G scripts/ad
    python -m anchor.models.deep --model b5_t3 | anchor | anchor_nobed | anchor_t3only
    ```
    These run on `~/anchor/data/derived/crops`; 4 GPUs in parallel, one model each. **Test one first with `--epochs 2 --seeds 1`.**
+
+## Dry run on 788 patients (13 Oct, train / cal only)
+
+| Model | CV AUROC | Cal AUROC |
+|---|---|---|
+| B0 clinical | 0.700 | 0.717 |
+| B1 FTV T3 + change | 0.674 | 0.696 |
+| B2 multi-feature + subtype | 0.724 | 0.754 |
+| B4 nnU-Net volumes | 0.693 | 0.733 |
+| ANCHOR-tab (B2 + bed features) | **0.769** | **0.787** |
+
+Bed residual FTV alone 0.730 (vs T3 FTV 0.682). nnU-Net non-empty at T3 in 90% of pCR (n = 214). Rule-out at α = 10% (cal half-splits): % of pCR cleared B0 32.5, B2 34.6, ANCHOR-tab 38.1; Mondrian FNR slightly above α (0.11).
+Note: the 52% on the 12 Oct slides came from the published-feature subset (92 cal patients) and was optimistic.
 
 ## Key results so far (train / cal only; test untouched)
 
