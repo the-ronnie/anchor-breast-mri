@@ -364,7 +364,8 @@ def main():
         dst.mkdir(parents=True, exist_ok=True)
         uids = list(sel[sel.pid.isin(chunk)].SeriesInstanceUID)
         client.download_from_selection(seriesInstanceUID=uids, downloadDir=str(dst), dirTemplate="%SeriesInstanceUID",
-                                       quiet=True, show_progress_bar=False)
+                                       quiet=True, show_progress_bar=False,
+                                       source_bucket_location=os.environ.get("ANCHOR_IDC_BUCKET", "gcs"))  # GCS ~3x faster from Ada
 
     nxt = None
     for ci, chunk in enumerate(chunks):
