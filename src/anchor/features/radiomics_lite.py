@@ -74,7 +74,8 @@ def glcm(img, mask, lo, hi):
 
 def patient(npz_path):
     z = np.load(npz_path)
-    out = {"pid": int(Path(npz_path).stem)}
+    stem = Path(npz_path).stem
+    out = {"pid": int(stem) if stem.isdigit() else stem}
     mp = {"t0": maps(z["t0_pre"], z["t0_early"], z["t0_late"]), "t3": maps(z["t3_pre"], z["t3_early"], z["t3_late"])}
     regions = {"bed": z["bed"].astype(bool), "voi3": z["voi_t3"].astype(bool), "ftv0w": z["ftv_t0w"].astype(bool)}
     for t in ("t0", "t3"):
