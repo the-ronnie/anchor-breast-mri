@@ -181,6 +181,16 @@ def main():
         f = ROOT / f"preds/{name}_ext_ispy1.csv"
         if f.exists():
             scores[name] = pd.read_csv(f).set_index("patient_id").score.reindex(d1.patient_id.values)
+    # Final fused ANCHOR (pre-specified in scripts/tier3_analysis.py): stacker on [logit(tab-core), logit(anchor)]
+    if "ANCHOR_tab_core" in scores and "anchor" in scores and (ROOT / "preds/ANCHOR_fused.csv").exists():
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import tier3_analysis as T3
+        st = T3.fuse("ANCHOR_tab_core", "anchor", "ANCHOR_fused")  # deterministic refit from frozen OOF scores
+        X = np.column_stack([T3.logit(scores["ANCHOR_tab_core"].values), T3.logit(scores["anchor"].values)])
+        ok = np.isfinite(X).all(1)
+        fz = np.full(len(X), np.nan)
+        fz[ok] = st.predict_proba(X[ok])[:, 1]
+        scores["ANCHOR_fused"] = pd.Series(fz, index=d1.patient_id.values)
     for name, s in scores.items():
         cal = pd.read_csv(ROOT / f"preds/{name}.csv")
         cal = cal[cal.split == "cal"]
