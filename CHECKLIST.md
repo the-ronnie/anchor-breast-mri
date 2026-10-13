@@ -83,9 +83,9 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 13 Oct 2026, 19:45. Resume 
 
 - [~] T3.1 ANTs SyNRA on early phase (Mattes), 1.5 mm for images > 10M voxels: warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity. Running in the pipeline
 - [~] T3.2 Bed features computed in the pipeline; bed radiomics in radiomics_lite
-- [~] T3.3 B5 `b5_t3` training (job 19640, 13 Oct)
+- [~] T3.3 B5 `b5_t3` training (job 19680, 13 Oct)
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
-- [~] T3.5 Siamese `anchor` + `anchor_nobed` + `anchor_t3only` training (jobs 19639, 19641, 19642; 30 epochs, 5 folds + 5 seeds). Smoke test passed
+- [~] T3.5 Siamese `anchor` + `anchor_nobed` + `anchor_t3only` training (jobs 19679, 19681, 19682; 30 epochs, 5 folds + 5 seeds). Smoke test passed
 - [ ] T3.6 Late fusion → calibration → conformal layer
 - [ ] T3.7 Ablations (bed prior, Δ, subtype, deep vs tabular, Youden vs conformal, registration, mask source)
 - [ ] T3.8 Freeze the model (tagged commit)

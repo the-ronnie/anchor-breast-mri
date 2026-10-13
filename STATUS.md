@@ -11,7 +11,7 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 | 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates; message MNJ; ask MNJ about the broken DOI). Owner: Rohan |
 | 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
 | 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
-| 3 ANCHOR deep | Smoke test passed (13 Oct, 2 epochs, ~230 s/epoch Siamese on GTX 1080 Ti, GPU 100%). Full runs queued after radiomics: jobs 19639 anchor, 19640 b5_t3, 19641 anchor_nobed, 19642 anchor_t3only (30 epochs, 5 folds + 5 seeds; ~12–20 h each). Logs `~/anchor/logs/deep_<model>_<jobid>.out`, outputs `~/anchor/preds/<model>.csv` |
+| 3 ANCHOR deep | Smoke test passed (13 Oct, 2 epochs, ~230 s/epoch Siamese on GTX 1080 Ti, GPU 100%). Full runs started 13 Oct ~19:50: jobs 19679 anchor, 19680 b5_t3, 19681 anchor_nobed, 19682 anchor_t3only (`-c 3`, 30 epochs, 5 folds + 5 seeds; ~12–20 h each). Logs `~/anchor/logs/deep_<model>_<jobid>.out`, outputs `~/anchor/preds/<model>.csv` |
 | 4 External (I-SPY 1) | Not started. Labels locked in `~/anchor/data/locked/` on Ada |
 | 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
 
