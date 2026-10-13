@@ -1,4 +1,4 @@
-# STATUS / handoff (last updated Tue 13 Oct 2026, 18:35 IST)
+# STATUS / handoff (last updated Tue 13 Oct 2026, 21:45 IST)
 
 Read this first when resuming. Details are in [CHECKLIST.md](CHECKLIST.md) (item-by-item), [PROJECT_PLAN.md](PROJECT_PLAN.md) (tiers), [ADA_SETUP.md](ADA_SETUP.md) (cluster) and [reports/DATA_CARD.md](reports/DATA_CARD.md) (cohort).
 
@@ -11,8 +11,8 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 | 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates; message MNJ; ask MNJ about the broken DOI). Owner: Rohan |
 | 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
 | 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
-| 3 ANCHOR deep | Smoke test passed (13 Oct, 2 epochs, ~230 s/epoch Siamese on GTX 1080 Ti, GPU 100%). Full runs started 13 Oct ~19:50: jobs 19679 anchor, 19680 b5_t3, 19681 anchor_nobed, 19682 anchor_t3only (`-c 3`, 30 epochs, 5 folds + 5 seeds; ~12–20 h each). Logs `~/anchor/logs/deep_<model>_<jobid>.out`, outputs `~/anchor/preds/<model>.csv` |
-| 4 External (I-SPY 1) | Not started. Labels locked in `~/anchor/data/locked/` on Ada |
+| 3 ANCHOR deep | **Training.** `anchor` (19839) and `b5_t3` (19840) restarted 21:45 with `--save-dir ~/anchor/models --external .../derived_ispy1/crops` (start after the I-SPY 1 pipeline; ~15 h / ~6 h). Ablations `anchor_nobed` (19681, ~10 h left) and `anchor_t3only` (19682, ~2 h left) internal only. ~92 min per Siamese fold on GTX 1080 Ti. Logs `~/anchor/logs/deep_<model>_<jobid>.out` |
+| 4 External (I-SPY 1) | **Prep.** Loader `anchor.io.ispy1` (3–6-phase DCE in one series or one series per phase; positive SEGs; VOI = box of VOI breast seg; expert y-flip). 121 eligible. Pipeline running `--cohort ispy1 --no-nnunet` (jobs 19834–19835) → `~/anchor/data/derived_ispy1`. **Pre-registration committed** ([reports/tier4_preregistration.md](reports/tier4_preregistration.md)). Labels still locked. Still to do: radiomics on I-SPY 1 crops, nnU-Net T3 pass (needs a free GPU), external scoring script, unlock at T4.2 after the Tier 3 freeze |
 | 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
 
 Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GCS downloads). Plan: commit after each tier.
