@@ -88,14 +88,24 @@ def patient(npz_path):
     return out
 
 
+def _safe(p):
+    try:
+        return patient(p)
+    except Exception as e:  # keep going
+        print("ERR", p.name, e, flush=True)
+        return None
+
+
 def main():
-    rows = []
-    for p in sorted((DER / "crops").glob("*.npz")):
-        try:
-            rows.append(patient(p))
-        except Exception as e:  # keep going
-            print("ERR", p.name, e, flush=True)
-    df = pd.DataFrame(rows)
+    files = sorted((DER / "crops").glob("*.npz"))
+    nproc = int(os.environ.get("ANCHOR_NPROC", "1"))
+    if nproc > 1:
+        from multiprocessing import Pool
+        with Pool(nproc) as pool:
+            rows = pool.map(_safe, files, chunksize=4)
+    else:
+        rows = [_safe(p) for p in files]
+    df = pd.DataFrame([r for r in rows if r is not None])
     df.to_csv(DER / "radiomics.csv", index=False)
     print(df.shape, flush=True)
 

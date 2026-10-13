@@ -33,6 +33,18 @@ ROOT = Path(__file__).resolve().parents[3]
 DER = Path(os.environ.get("ANCHOR_DERIVED", ROOT / "data" / "derived"))
 
 
+def cached(pid, model):
+    """float16 copy of load_patient() on node-local scratch, memory-mapped (all patients do not fit in RAM)."""
+    d = Path(os.environ.get("ANCHOR_CACHE", f"/scratch/{os.environ.get('USER', 'anchor')}/anchor_cache")) / model
+    f = d / f"{pid}.npy"
+    if not f.exists():
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f"{pid}.tmp.npy"
+        np.save(tmp, load_patient(pid, model).astype(np.float16))
+        tmp.rename(f)
+    return np.load(f, mmap_mode="r")
+
+
 def load_patient(pid, model):
     z = np.load(DER / "crops" / f"{pid}.npz")
     pre = np.concatenate([z["t0_pre"].ravel(), z["t3_pre"].ravel()]).astype(np.float32)
@@ -82,8 +94,8 @@ def augment(x, rng):
     for ax in (1, 2, 3):
         if rng.random() < 0.5:
             x = np.flip(x, ax)
-    x = x * rng.uniform(0.9, 1.1) + rng.normal(0, 0.05)
-    return np.ascontiguousarray(x)
+    x = np.asarray(x, dtype=np.float32) * rng.uniform(0.9, 1.1) + rng.normal(0, 0.05)
+    return np.ascontiguousarray(x, dtype=np.float32)
 
 
 def train_one(X, y, model_kind, epochs, seed, dev, bs=8, lr=3e-4):
@@ -112,7 +124,7 @@ def train_one(X, y, model_kind, epochs, seed, dev, bs=8, lr=3e-4):
 def predict(m, X, dev, bs=8):
     m.eval(); out = []
     for i in range(0, len(X), bs):
-        xb = torch.from_numpy(np.stack(X[i:i + bs])).to(dev)
+        xb = torch.from_numpy(np.stack(X[i:i + bs]).astype(np.float32)).to(dev)
         with torch.autocast(dev.type, dtype=torch.float16, enabled=dev.type == "cuda"):
             p = torch.sigmoid(m(xb)).float()
         # flip TTA on the left-right axis
@@ -136,7 +148,8 @@ def main():
     have = {int(p.stem) for p in (DER / "crops").glob("*.npz")}
     split = split[split.patient_id.isin(have)].reset_index(drop=True)
     print(f"{a.model}: {len(split)} patients with crops on {dev}", flush=True)
-    X = [load_patient(p, a.model) for p in split.patient_id]
+    X = [cached(p, a.model) for p in split.patient_id]
+    print(f"inputs cached {X[0].shape} {X[0].dtype}", flush=True)
     y = split.y.values.astype(int)
     tr = (split.split == "train").values
     rows, t0 = [], time.time()
