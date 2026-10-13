@@ -19,6 +19,10 @@ Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GC
 
 New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --model M` (1 GPU; fp16 memory-mapped input cache on node `/scratch`). Laptop analysis venv: `<scratchpad>/venv` (system site-packages + openpyxl).
 
+## STOP POINT (agreed with Rohan, 14 Oct 00:45)
+
+Finish only: Tier 3 (T3.6 fusion, T3.7 ablations, T3.8 freeze + gate) and Tier 4 (T4.2 one-shot I-SPY 1 unlock, T4.3 subgroups, T4.4 decision curves, T4.5 failure gallery) + T2.3 at the final gate. Commit, update docs, then **stop and wait for Rohan's review**. Do not start Tier 5 extensions, B6, NACT-Pilot or the writing track without his go-ahead.
+
 ## What is running and how to check
 
 ```bash
