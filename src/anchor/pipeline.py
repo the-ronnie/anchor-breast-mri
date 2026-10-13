@@ -145,9 +145,10 @@ class Segmenter:
             self.pred[k] = p
         return self.pred[k]
 
-    def __call__(self, phases, pid):
-        """First post-contrast phase, z-scored over all phases, 1 mm iso -> mask on native grid."""
-        k = int(self.fold.get(f"ISPY2_{pid}", 0))
+    def __call__(self, phases, key):
+        """First post-contrast phase, z-scored over all phases, 1 mm iso -> mask on native grid.
+        key: MAMA-MIA case id (e.g. ISPY2_123456, ISPY1_1001) -> its held-out fold."""
+        k = int(self.fold.get(key, 0))
         allp = np.stack([arr(x) for x in phases])
         mu, sd = float(allp.mean()), float(allp.std()) + 1e-6
         ph = phases[1] if len(phases) > 1 else phases[0]
@@ -177,32 +178,46 @@ def series_table(client, pids):
     return d.sort_values("uni", ascending=False).drop_duplicates(["pid", "tp", "kind"])
 
 
-def process_patient(pid, sel, dl, seg, qc=False):
+def load_tp_ispy2(dl, s, tp):
+    """I-SPY 2 VOLSER series for one timepoint -> dce phases, FTV / VOI / breast masks, UCSF maps."""
+    dce = read_mr_series(dl / s.loc[(tp, "original DCE"), "SeriesInstanceUID"])
+    ref = dce[0]
+    am = list(read_seg(dl / s.loc[(tp, "Analysis Mask"), "SeriesInstanceUID"], ref).values())[0]
+    dec = decode_analysis_mask(am)
+    pe_u = ser_u = None
+    if (tp, "PE2") in s.index:
+        pe_u = arr(resample_to(read_mr_series(dl / s.loc[(tp, "PE2"), "SeriesInstanceUID"])[0], ref))
+    if (tp, "SER") in s.index:
+        ser_u = arr(resample_to(read_mr_series(dl / s.loc[(tp, "SER"), "SeriesInstanceUID"])[0], ref))
+        if np.nanmax(ser_u) > 10:  # stored x1000 without rescale
+            ser_u = ser_u / 1000.0
+    return dict(dce=dce, ref=ref, ftv=dec["ftv"], voi=dec["voi"], bg=(arr(am) & 8) == 0, pe_u=pe_u, ser_u=ser_u,
+                variant="uni" if bool(s.loc[(tp, "original DCE"), "uni"]) else "bi")
+
+
+def expert_ispy2(pid, ref):
+    ep = EXPERT / f"ISPY2_{pid}.nii.gz"
+    return load_expert_on_grid(ep, ref) if ep.exists() else None
+
+
+def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lambda p: f"ISPY2_{p}"):
+    """load_tp(tp) -> dict(dce, ref, ftv, voi, bg, pe_u, ser_u, variant) for tp in T0 / T3 (cohort-specific)."""
     import ants
     t_start = time.time()
-    r = {"pid": int(pid)}
-    s = sel[sel.pid == pid].set_index(["tp", "kind"])
+    r = {"pid": pid if isinstance(pid, str) else int(pid)}
     data = {}
     for tp in ("T0", "T3"):
-        dce = read_mr_series(dl / s.loc[(tp, "original DCE"), "SeriesInstanceUID"])
-        ref = dce[0]
-        am = list(read_seg(dl / s.loc[(tp, "Analysis Mask"), "SeriesInstanceUID"], ref).values())[0]
-        dec = decode_analysis_mask(am)
+        L = load_tp(tp)
+        dce, ref, pe_u, ser_u = L["dce"], L["ref"], L["pe_u"], L["ser_u"]
+        dec = {"ftv": L["ftv"], "voi": L["voi"]}
         p0, p1, pl = arr(dce[0]), arr(dce[min(1, len(dce) - 1)]), arr(dce[-1])
         floor = max(float(np.percentile(p0, 99)) * 0.05, 1.0)        # avoid blow-up in dark voxels
         pe_ours = np.clip(100.0 * (p1 - p0) / np.maximum(p0, floor), -100, 1000).astype(np.float32)
         den = pl - p0
         ser_ours = np.clip(np.nan_to_num((p1 - p0) / np.where(np.abs(den) < floor * 0.1, np.nan, den)), 0, 3).astype(np.float32)
-        pe_u = ser_u = None
-        if (tp, "PE2") in s.index:
-            pe_u = arr(resample_to(read_mr_series(dl / s.loc[(tp, "PE2"), "SeriesInstanceUID"])[0], ref))
-        if (tp, "SER") in s.index:
-            ser_u = arr(resample_to(read_mr_series(dl / s.loc[(tp, "SER"), "SeriesInstanceUID"])[0], ref))
-            if np.nanmax(ser_u) > 10:  # stored x1000 without rescale
-                ser_u = ser_u / 1000.0
         del p0, p1, pl, den
         data[tp] = dict(dce=dce, ref=ref, ftv=dec["ftv"], voi=dec["voi"], pe=pe_ours, ser=ser_ours,
-                        bg=(arr(am) & 8) == 0, variant="uni" if bool(s.loc[(tp, "original DCE"), "uni"]) else "bi")
+                        bg=L["bg"], variant=L["variant"])
         r[f"{tp}_nphases"], r[f"{tp}_variant"] = len(dce), data[tp]["variant"]
         r[f"{tp}_spacing"] = [round(x, 3) for x in ref.GetSpacing()]
         r.update(shape_feats(dec["ftv"], f"{tp}_ftv"))
@@ -229,9 +244,9 @@ def process_patient(pid, sel, dl, seg, qc=False):
 
     # expert T0 mask (MAMA-MIA)
     T0, T3 = data["T0"], data["T3"]
-    ep = EXPERT / f"ISPY2_{pid}.nii.gz"
-    if ep.exists():
-        exp, how = load_expert_on_grid(ep, T0["ref"])
+    ex = expert(pid, T0["ref"])
+    if ex is not None:
+        exp, how = ex
         r["expert_method"], r["expert_ml"] = how, volume_ml(exp)
         r["expert_dice_vs_ftv_T0"] = dice(arr(exp), arr(T0["ftv"]))
         prior_src = exp
@@ -278,13 +293,13 @@ def process_patient(pid, sel, dl, seg, qc=False):
     if seg is not None:
         for tp, d in (("T0", T0), ("T3", T3)):
             t = time.time()
-            m, k = seg(d["dce"], pid)
+            m, k = seg(d["dce"], nn_key(pid))
             r[f"nn_{tp}_sec"], r["nn_fold"] = round(time.time() - t, 1), k
             ma = arr(m).astype(bool)
             r[f"nn_{tp}_ml"] = volume_ml(m)
             r[f"nn_{tp}_dice_vs_ftv"] = dice(ma, arr(d["ftv"]))
             r[f"nn_{tp}_frac_in_voi"] = float((ma & arr(d["voi"]).astype(bool)).sum() / ma.sum()) if ma.any() else np.nan
-            if tp == "T0" and ep.exists():
+            if tp == "T0" and ex is not None:
                 r["nn_T0_dice_vs_expert"] = dice(ma, arr(exp))
             if tp == "T3":
                 r["nn_T3_frac_in_bed"] = float((ma & b).sum() / ma.sum()) if ma.any() else np.nan
@@ -339,22 +354,48 @@ def main():
     ap.add_argument("--pids", default="")
     ap.add_argument("--chunk", type=int, default=6)
     ap.add_argument("--no-nnunet", action="store_true")
+    ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1"])
     a = ap.parse_args()
     for sub in ("features", "crops", "qc", "logs"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
-    split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
-    pids = [int(x) for x in a.pids.split(",")] if a.pids else sorted(split.patient_id.tolist())[a.shard::a.nshards]
+    from idc_index import IDCClient
+    client = IDCClient()
+    if a.cohort == "ispy2":
+        split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
+        allp = sorted(split.patient_id.tolist())
+        pids = [int(x) for x in a.pids.split(",")] if a.pids else allp[a.shard::a.nshards]
+    else:  # I-SPY 1 external cohort: MRI1 (T0) + MRI4 (T3) with DCE and VOI FTV
+        from anchor.io import ispy1
+        tab = ispy1.series_table(client)
+        tab = tab[tab.visit.isin([1, 4])].assign(tp=lambda t: t.visit.map({1: "T0", 4: "T3"}))
+        ok = tab.pivot_table(index=["pid", "tp"], columns="kind", values="SeriesInstanceUID", aggfunc="first")
+        ok = ok.dropna(subset=["dce", "ftv_voi"]).reset_index().groupby("pid").tp.nunique()
+        allp = sorted(ok[ok == 2].index)
+        pids = a.pids.split(",") if a.pids else allp[a.shard::a.nshards]
     def done(p):
         fp = OUT / "features" / f"{p}.json"
         return fp.exists() and json.loads(fp.read_text()).get("feat_version", 1) >= 2
     pids = [p for p in pids if not done(p)]
     if a.limit:
         pids = pids[: a.limit]
-    print(f"shard {a.shard}/{a.nshards}: {len(pids)} patients to process", flush=True)
+    print(f"{a.cohort} shard {a.shard}/{a.nshards}: {len(pids)} patients to process", flush=True)
 
-    from idc_index import IDCClient
-    client = IDCClient()
-    sel = series_table(client, pids)
+    if a.cohort == "ispy2":
+        sel = series_table(client, pids)
+        def run(pid, dl, qc):
+            s = sel[sel.pid == pid].set_index(["tp", "kind"])
+            return process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), seg, qc=qc)
+    else:
+        sel = tab[tab.pid.isin(pids)]
+        def load_tp_ispy1(dl, s, tp):
+            return ispy1.load_visit(dl, s.loc[tp]) | {"pe_u": None, "ser_u": None}
+        def expert_ispy1(pid, ref):
+            ep = EXPERT / f"{pid}.nii.gz"
+            return (ispy1.expert_on_grid(ep, ref, flips=(0, 1, 0)), "index(fy=1)") if ep.exists() else None
+        def run(pid, dl, qc):
+            s = sel[sel.pid == pid].set_index(["tp", "kind"])
+            return process_patient(pid, lambda tp: load_tp_ispy1(dl, s, tp), seg, qc=qc,
+                                   expert=expert_ispy1, nn_key=lambda p: p)
     seg = None if a.no_nnunet else Segmenter()
     chunks = [pids[i:i + a.chunk] for i in range(0, len(pids), a.chunk)]
     shard_scr = SCR / f"shard{a.shard}"
@@ -380,7 +421,7 @@ def main():
         for pid in chunk:
             try:
                 n_qc = len(list((OUT / "qc").glob("*.png")))
-                r = process_patient(pid, sel, dl, seg, qc=n_qc < 40)
+                r = run(pid, dl, n_qc < 40)
                 (OUT / "features" / f"{pid}.json").write_text(json.dumps(r, default=float))
                 print(f"ok {pid} {r['total_sec']}s", flush=True)
                 del r

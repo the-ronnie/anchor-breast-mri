@@ -60,6 +60,16 @@ def read_mr_series(folder) -> list[sitk.Image]:
     groups = defaultdict(list)
     for k, d in zip(keys, dss):
         groups[k].append(d)
+    npos = len({tuple(np.round(np.array(d.ImagePositionPatient, float), 2)) for d in dss})
+    if any(len(g) != npos for g in groups.values()) and len(dss) % npos == 0:
+        # per-slice timing tags (e.g. I-SPY 1): phase = InstanceNumber order among instances at the same position
+        bypos = defaultdict(list)
+        for d in dss:
+            bypos[tuple(np.round(np.array(d.ImagePositionPatient, float), 2))].append(d)
+        groups = defaultdict(list)
+        for lst in bypos.values():
+            for i, d in enumerate(sorted(lst, key=lambda d: int(getattr(d, "InstanceNumber", 0)))):
+                groups[i].append(d)
     phases = []
     for k in sorted(groups, key=lambda x: (x is None, float(x) if isinstance(x, (int, float)) else str(x))):
         g = sorted(groups[k], key=lambda d: float(np.array(d.ImagePositionPatient, float) @ n))
@@ -72,7 +82,7 @@ def read_mr_series(folder) -> list[sitk.Image]:
     return phases
 
 
-def read_seg(path, ref: sitk.Image) -> dict[str, sitk.Image]:
+def read_seg(path, ref: sitk.Image, fill=None) -> dict[str, sitk.Image]:
     """Rasterise each segment of a DICOM SEG onto `ref`'s voxel grid.
 
     BINARY segments give 0/1. FRACTIONAL segments keep their raw stored values:
@@ -87,7 +97,8 @@ def read_seg(path, ref: sitk.Image) -> dict[str, sitk.Image]:
     px = px[None] if px.ndim == 2 else px
     labels = {int(s.SegmentNumber): str(s.SegmentLabel) for s in ds.SegmentSequence}
     shp = sitk.GetArrayFromImage(ref).shape  # z, y, x
-    fill = 255 if str(getattr(ds, "SegmentationType", "")) == "FRACTIONAL" else 0
+    if fill is None:  # I-SPY 2 inverse bit mask: outside frames = excluded (255)
+        fill = 255 if str(getattr(ds, "SegmentationType", "")) == "FRACTIONAL" else 0
     out = {lab: np.full(shp, fill, np.uint8) for lab in labels.values()}  # outside frames = excluded
     for i, fg in enumerate(ds.PerFrameFunctionalGroupsSequence):
         seg_num = int(fg.SegmentIdentificationSequence[0].ReferencedSegmentNumber)
