@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 13 Oct 2026, 19:45. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 00:40. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -73,19 +73,19 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 13 Oct 2026, 19:45. Resume 
 
 - [x] T2.1 Platt recalibration on the cal split
 - [x] T2.2 Rule-out on all baselines (cal half-splits). α = 10%: % of pCR cleared B0 32, B2 29, B3 31, B4 25, ANCHOR-tab 36
-- [ ] T2.3 100 re-splits of cal + test: variance of yield and FNR
-- [~] T2.4 nnU-Net at T0 and T3 inside the pipeline (T1/T2 → extension X1). **Interim (n = 187, train + cal):** T0 Dice vs expert 0.88; at T3 nnU-Net non-empty in **93% of pCR** patients; T3 Dice vs UCSF FTV ≈ 0.006
+- [ ] T2.3 100 re-splits of cal + test: variance of yield and FNR (touches test → run once at the final gate)
+- [x] T2.4 Segmentation shift on all 690 train + cal patients: T0 Dice vs expert 0.86; at T3 nnU-Net non-empty in **91% of pCR** patients (n = 234); T3 Dice vs UCSF FTV 0.009 (T1/T2 → extension X1)
 - [x] T2.5 B4 nnU-Net volumes: CV 0.700, cal 0.708
 - [ ] T2.6 Mid-term write-up / slides
 - [x] **Gate PASSED (13 Oct):** ANCHOR-tab on test: AUROC 0.843, FNR 0.070 at α = 10%, 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md)
 
 ## Tier 3: ANCHOR model (N2)
 
-- [~] T3.1 ANTs SyNRA on early phase (Mattes), 1.5 mm for images > 10M voxels: warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity. Running in the pipeline
-- [~] T3.2 Bed features computed in the pipeline; bed radiomics in radiomics_lite
-- [~] T3.3 B5 `b5_t3` training (job 19680, 13 Oct)
+- [x] T3.1 ANTs SyNRA on early phase (Mattes), 1.5 mm for images > 10M voxels: warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity. Done for all 865
+- [x] T3.2 Bed features + bed radiomics for all 865. ANCHOR-tab (B2 + bed): CV 0.778, cal 0.774, test 0.843
+- [~] T3.3 B5 `b5_t3` training (job 19840, saves weights + scores I-SPY 1; ETA ~04:30 14 Oct)
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
-- [~] T3.5 Siamese `anchor` + `anchor_nobed` + `anchor_t3only` training (jobs 19679, 19681, 19682; 30 epochs, 5 folds + 5 seeds). Smoke test passed
+- [~] T3.5 Siamese `anchor` (job 19839, ETA ~15:00 14 Oct) + ablations `anchor_nobed` (19681, ETA ~07:00) and `anchor_t3only` (**done**: CV 0.717, cal 0.742). 30 epochs, 5 folds + 5 seeds
 - [ ] T3.6 Late fusion → calibration → conformal layer
 - [ ] T3.7 Ablations (bed prior, Δ, subtype, deep vs tabular, Youden vs conformal, registration, mask source)
 - [ ] T3.8 Freeze the model (tagged commit)
@@ -93,7 +93,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 13 Oct 2026, 19:45. Resume 
 
 ## Tier 4: External validation and audit (N4)
 
-- [ ] T4.1 I-SPY 1 preprocessing with the frozen pipeline
+- [x] T4.1 I-SPY 1 preprocessing with the frozen pipeline: 121 processed, **117** after the pre-registered ≥3-phase rule; radiomics done; nnU-Net pass running. [Pre-registration](reports/tier4_preregistration.md) committed; `evaluate_external.py --check` passes
 - [ ] T4.2 One-shot I-SPY 1 evaluation (unlock labels here): AUROC, yield, observed FNR + Clopper–Pearson; plain vs Mondrian
 - [ ] T4.3 Subgroup audit + forest plot
 - [ ] T4.4 Decision curves (2–10% thresholds)
