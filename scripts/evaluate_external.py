@@ -201,6 +201,10 @@ def main():
         out["models"][name] = r
         print(name, json.dumps(r, default=float)[:400])
     (ROOT / "reports/tier4_external.json").write_text(json.dumps(out, indent=1, default=float))
+    per = d1[["patient_id", "y", "subtype"]].reset_index(drop=True)
+    for name, s in scores.items():
+        per[name] = s.values
+    per.to_csv(ROOT / "preds/ext_ispy1_scores.csv", index=False)  # for subgroup audit, decision curves, gallery
 
 
 if __name__ == "__main__":
