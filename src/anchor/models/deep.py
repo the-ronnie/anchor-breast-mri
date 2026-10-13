@@ -33,20 +33,20 @@ ROOT = Path(__file__).resolve().parents[3]
 DER = Path(os.environ.get("ANCHOR_DERIVED", ROOT / "data" / "derived"))
 
 
-def cached(pid, model):
+def cached(pid, model, crops=None, tag=""):
     """float16 copy of load_patient() on node-local scratch, memory-mapped (all patients do not fit in RAM)."""
-    d = Path(os.environ.get("ANCHOR_CACHE", f"/scratch/{os.environ.get('USER', 'anchor')}/anchor_cache")) / model
+    d = Path(os.environ.get("ANCHOR_CACHE", f"/scratch/{os.environ.get('USER', 'anchor')}/anchor_cache")) / (model + tag)
     f = d / f"{pid}.npy"
     if not f.exists():
         d.mkdir(parents=True, exist_ok=True)
         tmp = d / f"{pid}.tmp.npy"
-        np.save(tmp, load_patient(pid, model).astype(np.float16))
+        np.save(tmp, load_patient(pid, model, crops).astype(np.float16))
         tmp.rename(f)
     return np.load(f, mmap_mode="r")
 
 
-def load_patient(pid, model):
-    z = np.load(DER / "crops" / f"{pid}.npz")
+def load_patient(pid, model, crops=None):
+    z = np.load(Path(crops or DER / "crops") / f"{pid}.npz")
     pre = np.concatenate([z["t0_pre"].ravel(), z["t3_pre"].ravel()]).astype(np.float32)
     mu, sd = float(pre.mean()), float(pre.std()) + 1e-6
     n = lambda k: (z[k].astype(np.float32) - mu) / sd  # noqa: E731
@@ -142,6 +142,9 @@ def main():
     ap.add_argument("--seeds", type=int, default=5)
     ap.add_argument("--folds", default="0,1,2,3,4")
     ap.add_argument("--skip-oof", action="store_true")
+    ap.add_argument("--save-dir", default="", help="save each final seed's weights here")
+    ap.add_argument("--external", default="", help="crops dir of an external cohort to score with the final seeds")
+    ap.add_argument("--external-tag", default="ispy1")
     a = ap.parse_args()
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
@@ -165,17 +168,35 @@ def main():
                          "y": int(y[i]), "score": float(oof[i]), "subtype": split.subtype[i]})
     rest = np.where(~tr)[0]
     tr_idx = np.where(tr)[0]
-    seed_scores = []
+    seed_scores, ext_scores = [], []
+    if a.external:
+        ext_ids = sorted(p.stem for p in Path(a.external).glob("*.npz"))
+        XE = [cached(p, a.model, a.external, tag="_" + a.external_tag) for p in ext_ids]
+        print(f"external {a.external_tag}: {len(ext_ids)} patients", flush=True)
     for s in range(a.seeds):
         m = train_one([X[i] for i in tr_idx], y[tr_idx], a.model, a.epochs, seed=100 + s, dev=dev)
         seed_scores.append(predict(m, [X[i] for i in rest], dev))
+        if a.save_dir:
+            Path(a.save_dir).mkdir(parents=True, exist_ok=True)
+            torch.save(m.state_dict(), Path(a.save_dir) / f"{a.model}_seed{s}.pt")
+        if a.external:
+            ext_scores.append(predict(m, XE, dev))
         print(f"seed {s} done {time.time()-t0:.0f}s", flush=True)
+    if a.external:
+        E = np.stack(ext_scores)
+        pd.DataFrame(E.T, columns=[f"seed{s}" for s in range(a.seeds)]).assign(
+            patient_id=ext_ids, score=E.mean(0)).to_csv(ROOT / f"preds/{a.model}_ext_{a.external_tag}.csv", index=False)
     S = np.stack(seed_scores)
     for j, i in enumerate(rest):
         rows.append({"patient_id": split.patient_id[i], "split": split.split[i], "fold": -1, "y": int(y[i]),
                      "score": float(S[:, j].mean()), "subtype": split.subtype[i]})
     (ROOT / "preds").mkdir(exist_ok=True)
-    pd.DataFrame(rows).to_csv(ROOT / f"preds/{a.model}.csv", index=False)
+    out = pd.DataFrame(rows)
+    old = ROOT / f"preds/{a.model}.csv"
+    if a.skip_oof and old.exists():  # keep the out-of-fold train rows of the earlier full run
+        prev = pd.read_csv(old)
+        out = pd.concat([prev[prev.split == "train"], out], ignore_index=True)
+    out.to_csv(old, index=False)
     pd.DataFrame(S.T, columns=[f"seed{s}" for s in range(a.seeds)]).assign(
         patient_id=split.patient_id.values[rest]).to_csv(ROOT / f"preds/{a.model}_seeds.csv", index=False)
     json.dump({"model": a.model, "n": len(split), "epochs": a.epochs, "seeds": a.seeds, "sec": time.time() - t0},
