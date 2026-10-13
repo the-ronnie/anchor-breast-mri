@@ -14,6 +14,7 @@ FTV validation vs published sheet: n_overlap 380, T0_ftv_ml_vs_pub_spearman 1.00
 | B3_radiomics | 517 / 173 | 0.781 (0.735–0.822) | 0.730 (0.657–0.803) | HR+/HER2- 0.75, HR+/HER2+ 0.75, HR-/HER2+ 0.68, TN 0.71 |
 | B4_nnunet_T3 | 517 / 173 | 0.700 (0.651–0.747) | 0.708 (0.625–0.787) | HR+/HER2- 0.55, HR+/HER2+ 0.58, HR-/HER2+ 0.61, TN 0.56 |
 | ANCHOR_tab_bed | 517 / 173 | 0.778 (0.738–0.818) | 0.774 (0.701–0.846) | HR+/HER2- 0.75, HR+/HER2+ 0.67, HR-/HER2+ 0.74, TN 0.70 |
+| ANCHOR_tab_core | 517 / 173 | 0.771 (0.730–0.811) | 0.774 (0.699–0.848) | HR+/HER2- 0.75, HR+/HER2+ 0.65, HR-/HER2+ 0.74, TN 0.69 |
 
 ## Single features (train + cal, direction-free AUROC)
 

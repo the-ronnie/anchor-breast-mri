@@ -118,6 +118,10 @@ b2_cols = ["log_T0_ftv", "log_T3_ftv", "T0_ftv_ld_mm", "T3_ftv_ld_mm", "T0_ftv_s
            "T0_bpe_mean", "T3_bpe_mean", "pch_ftv_ml", "pch_ftv_ld_mm"]
 if all(c in df for c in bed_cols):
     rows.append(fit("ANCHOR_tab_bed", df, design(df, b2_cols + bed_cols, onehot=["subtype"])))
+    # Transportable variant (pre-specified before the I-SPY 1 unlock): drops features whose definition depends on
+    # cohort-specific breast / background masks (BPE proxy, bed enhancement fraction vs breast-tissue percentile).
+    core = [c for c in b2_cols + bed_cols if c not in ("T0_bpe_mean", "T3_bpe_mean", "bed_T3_enh_frac")]
+    rows.append(fit("ANCHOR_tab_core", df, design(df, core, onehot=["subtype"])))
 
 # N3 segmentation-shift summary (train + cal only: uses pCR labels)
 if "nn_T0_dice_vs_expert" in df:
