@@ -1,3 +1,4 @@
 utc_time,user,gate,pred_file,reason
 2026-10-13T13:35:38+00:00,ronnie,tier1,preds/B1_ftv_T3.csv,"Tier 1 gate: reference baselines on full cohort (865), frozen split v1"
 2026-10-13T13:35:42+00:00,ronnie,tier1,preds/B2_multifeature_subtype.csv,"Tier 1 gate: reference baselines on full cohort (865), frozen split v1"
+2026-10-13T13:36:29+00:00,ronnie,tier2,preds/ANCHOR_tab_bed.csv,Tier 2 gate: certified rule-out (FNR<=10%) with yield>0; model chosen on cal (best cal yield)
