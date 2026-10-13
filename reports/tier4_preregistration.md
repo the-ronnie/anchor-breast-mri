@@ -8,6 +8,9 @@ Written 13 Oct 2026, **before** any I-SPY 1 outcome or clinical file was opened.
 - **Eligible:** MRI1 (pre-treatment, T0) and MRI4 (pre-surgery, T3) both have a DCE series and a UCSF `VOI PE Segmentation` (FTV inside the reader's VOI).
 - 121 patients meet this from the image index alone. Exclusions are logged with reasons.
 - Patients whose images fail processing are excluded with the error recorded, not imputed.
+- Added 13 Oct, after the pipeline run and still before unlock: patients with fewer than 3 DCE phases at T0 or T3 are excluded, because SER needs a late phase.
+    - Excluded: ISPY1_1038 (T0 1 phase), ISPY1_1141 (T0 2 phases), ISPY1_1179 and ISPY1_1224 (T3 1 phase).
+    - **Final external cohort: 117 patients.**
 - Processed with the **frozen** I-SPY 2 pipeline (`anchor.pipeline --cohort ispy1`); the only changes are the cohort-specific loaders:
   - DCE phase grouping;
   - positive SEG masks;
