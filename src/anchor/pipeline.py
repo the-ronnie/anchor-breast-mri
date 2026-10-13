@@ -403,7 +403,7 @@ def main():
     def download(chunk, dst):
         shutil.rmtree(dst, ignore_errors=True)  # never reuse partial files from killed jobs
         dst.mkdir(parents=True, exist_ok=True)
-        uids = list(sel[sel.pid.isin(chunk)].SeriesInstanceUID)
+        uids = [u for x in sel[sel.pid.isin(chunk)].SeriesInstanceUID for u in str(x).split(";")]
         client.download_from_selection(seriesInstanceUID=uids, downloadDir=str(dst), dirTemplate="%SeriesInstanceUID",
                                        quiet=True, show_progress_bar=False,
                                        source_bucket_location=os.environ.get("ANCHOR_IDC_BUCKET", "gcs"))  # GCS ~3x faster from Ada
