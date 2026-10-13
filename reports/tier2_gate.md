@@ -26,4 +26,4 @@ Mondrian (per-subtype) thresholds run slightly above α (0.10–0.14 mean FNR) b
 
 **Gate: PASSED** (certified FNR ≤ 10% holds on the test split with yield > 0).
 
-Caveat: NPV 0.73 means about a quarter of cleared patients still have residual disease (mostly nodal or small foci); this is why low-risk patients go to biopsy work-up, not straight to omission.
+Caveat: NPV 0.73 means about a quarter of cleared patients still have residual disease (in breast or nodes; not yet broken down); this is why low-risk patients go to biopsy work-up, not straight to omission.
