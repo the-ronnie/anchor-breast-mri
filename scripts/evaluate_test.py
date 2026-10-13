@@ -39,7 +39,7 @@ with log.open("a", newline="") as fh:
     w = csv.writer(fh)
     if new:
         w.writerow(["utc_time", "user", "gate", "pred_file", "reason"])
-    w.writerow([dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), getpass.getuser(), a.gate, a.pred_file, a.reason])
+    w.writerow([dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), getpass.getuser(), a.gate, a.pred_file, a.reason])
 
 res = {"gate": a.gate, "model": a.pred_file, "test": summary(test.y.values, test.score.values) | {"n": len(test)}}
 pos = cal.score[cal.y == 1].values
