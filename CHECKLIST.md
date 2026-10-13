@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026, 09:30. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan. Last updated: 13 Oct 2026, 19:45. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -59,33 +59,33 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 12 Oct 2026, 09:30. Resume 
 
 ## Tier 1: Data pipeline and classical baselines
 
-- [~] T1.1 **Running (12 Oct, feature v2):** per-patient pipeline (`anchor.pipeline`), 4 GPU shards (jobs 17501–17504). Download → FTV/VOI decode → expert mask → features → SyN registration → bed → nnU-Net → 96³ crop (~8.5 MB/patient in `/home2`). ≈ 5 min/patient/shard → ETA ≈ 18–20 h
+- [x] T1.1 **Done 13 Oct: 865 / 865 patients (feature v2).** Last 59 re-run from the IDC GCS bucket (AWS was ~10× slower from compute nodes). per-patient pipeline (`anchor.pipeline`), 4 GPU shards (jobs 17501–17504). Download → FTV/VOI decode → expert mask → features → SyN registration → bed → nnU-Net → 96³ crop (~8.5 MB/patient in `/home2`). ≈ 5 min/patient/shard → ETA ≈ 18–20 h
 - [ ] T1.2 Final CONSORT diagram and data card v1.1
 - [~] T1.4 **Feature v2** (12 Oct): FTV exact (ρ = 1.000 vs published); LD on largest component (ρ ≈ 0.52 vs published, same scale); sphericity (overall, ρ ≈ 0.8); PE / SER from DCE phases; BPE proxy (does **not** replicate published BPE → also report B2-published). v1 features from the first 237 patients are being recomputed
 - [~] T1.5 B0 clinical-only **done (prelim)**: train-CV AUROC 0.70, cal 0.70. B1 FTV on published features (subset): train-CV 0.57–0.68, cal 0.66–0.80. **Gap open:** FTV alone is below the published 0.76, while longest diameter alone gives 0.76. Recheck with our own FTV on all 865 patients
 - [~] T1.6 B2 multi-feature + subtype on published features **done (prelim)**: train-CV 0.75, cal 0.82. **Matches published 0.81.** Redo on all 865 patients with our features
-- [~] T1.7 `anchor.features.radiomics_lite` (NumPy first-order + 3D GLCM on PE / SER from crops; 120 features) written and tested; runs after the pipeline. PyRadiomics dropped (no cp312 wheel)
-- [~] T1.8 B3 (L1 logistic) wired into `scripts/baselines_tier1.py`
+- [x] T1.7 Radiomics done for 865 patients (120 features, 5 min with 5 processes). `anchor.features.radiomics_lite` (NumPy first-order + 3D GLCM on PE / SER from crops; 120 features) written and tested; runs after the pipeline. PyRadiomics dropped (no cp312 wheel)
+- [x] T1.8 B3 radiomics (L1): CV 0.781, cal 0.730
 - [x] T1.9 Evaluation harness `anchor.eval.report` (train/cal metrics + conformal thresholds from cal)
-- [ ] **Gate:** B1 within ±0.05 of published; B2 runs end to end
+- [x] **Gate PASSED (13 Oct):** test AUROC B1 0.717 (published 0.70), B2 0.784 (published 0.81). [reports/tier1_gate.md](reports/tier1_gate.md)
 
 ## Tier 2: Certified rule-out (N1) + segmentation shift (N3). Minimum bar
 
-- [ ] T2.1 Probability calibration on the cal split
-- [~] T2.2 `scripts/tier2_rule_out.py` written and tested on prelim B2b: α = 10% CRC → mean FNR 0.096, yield 23% of all / 52% of pCR (cal halves)
+- [x] T2.1 Platt recalibration on the cal split
+- [x] T2.2 Rule-out on all baselines (cal half-splits). α = 10%: % of pCR cleared B0 32, B2 29, B3 31, B4 25, ANCHOR-tab 36
 - [ ] T2.3 100 re-splits of cal + test: variance of yield and FNR
 - [~] T2.4 nnU-Net at T0 and T3 inside the pipeline (T1/T2 → extension X1). **Interim (n = 187, train + cal):** T0 Dice vs expert 0.88; at T3 nnU-Net non-empty in **93% of pCR** patients; T3 Dice vs UCSF FTV ≈ 0.006
-- [~] T2.5 B4 wired into `scripts/baselines_tier1.py`
+- [x] T2.5 B4 nnU-Net volumes: CV 0.700, cal 0.708
 - [ ] T2.6 Mid-term write-up / slides
-- [ ] **Gate:** certified FNR ≤ 10% holds on the I-SPY 2 test split with yield > 0
+- [x] **Gate PASSED (13 Oct):** ANCHOR-tab on test: AUROC 0.843, FNR 0.070 at α = 10%, 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md)
 
 ## Tier 3: ANCHOR model (N2)
 
 - [~] T3.1 ANTs SyNRA on early phase (Mattes), 1.5 mm for images > 10M voxels: warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity. Running in the pipeline
 - [~] T3.2 Bed features computed in the pipeline; bed radiomics in radiomics_lite
-- [~] T3.3 `anchor.models.deep --model b5_t3` written (needs a free GPU to test)
+- [~] T3.3 B5 `b5_t3` training (job 19640, 13 Oct)
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
-- [~] T3.5 `anchor.models.deep --model anchor` (+ nobed / t3only ablations) written
+- [~] T3.5 Siamese `anchor` + `anchor_nobed` + `anchor_t3only` training (jobs 19639, 19641, 19642; 30 epochs, 5 folds + 5 seeds). Smoke test passed
 - [ ] T3.6 Late fusion → calibration → conformal layer
 - [ ] T3.7 Ablations (bed prior, Δ, subtype, deep vs tabular, Youden vs conformal, registration, mask source)
 - [ ] T3.8 Freeze the model (tagged commit)
