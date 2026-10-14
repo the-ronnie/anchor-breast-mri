@@ -1,4 +1,4 @@
-# STATUS / handoff (last updated Tue 13 Oct 2026, 23:10 IST)
+# STATUS / handoff (last updated Wed 14 Oct 2026, 17:45 IST)
 
 Read this first when resuming. Details are in [CHECKLIST.md](CHECKLIST.md) (item-by-item), [PROJECT_PLAN.md](PROJECT_PLAN.md) (tiers), [ADA_SETUP.md](ADA_SETUP.md) (cluster) and [reports/DATA_CARD.md](reports/DATA_CARD.md) (cohort).
 
@@ -18,6 +18,15 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GCS downloads). Plan: commit after each tier.
 
 New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --model M` (1 GPU; fp16 memory-mapped input cache on node `/scratch`). Laptop analysis venv: `<scratchpad>/venv` (system site-packages + openpyxl).
+
+## ⏸ STOPPED — waiting for Rohan's review (14 Oct 17:45)
+
+Tiers 0–4 are complete and committed (tag `tier3-freeze`; Tier 4 commit `49df3ff`). The future-work review is [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md). **Do not start anything new until Rohan approves items from it.** No jobs are running on Ada.
+
+Headline numbers:
+- I-SPY 2 test: ANCHOR (fused) AUROC 0.846, FNR 0.052, 32% of pCR cleared.
+- **I-SPY 1 external:** AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared, NPV 0.69.
+- BPE-using models broke the guarantee externally (FNR 0.22–0.23).
 
 ## STOP POINT (agreed with Rohan, 14 Oct 00:45)
 
