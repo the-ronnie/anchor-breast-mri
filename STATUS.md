@@ -11,7 +11,7 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 | 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates; message MNJ; ask MNJ about the broken DOI). Owner: Rohan |
 | 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
 | 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
-| 3 ANCHOR deep | **Training.** `anchor` (19839) and `b5_t3` (19840) restarted 21:45 with `--save-dir ~/anchor/models --external .../derived_ispy1/crops` (start after the I-SPY 1 pipeline; ~15 h / ~6 h). Ablations `anchor_nobed` (19681, ~10 h left) and `anchor_t3only` (19682, ~2 h left) internal only. ~92 min per Siamese fold on GTX 1080 Ti. Logs `~/anchor/logs/deep_<model>_<jobid>.out` |
+| 3 ANCHOR deep | **DONE, frozen** (tag `tier3-freeze`). ANCHOR fused cal AUROC 0.786 (p = 0.040 vs B2), 33% of pCR cleared at α = 10% (≈ tab-core 34%); "good" criterion not met. [reports/tier3_gate.md](reports/tier3_gate.md) |
 | 4 External (I-SPY 1) | **Ready except Tier 3.** 121 processed (`~/anchor/data/derived_ispy1`), **117 after the pre-registered ≥3-phase rule**. Radiomics done. nnU-Net pass queued (job 19908, after 19682). [Pre-registration](reports/tier4_preregistration.md) committed. `scripts/evaluate_external.py --check` passes (refits reproduce frozen cal scores). Unlock = `--unlock --reason ...` after the Tier 3 freeze; it reads the locked file **on Ada** (copy `data/locked` path or run there). Labels still locked |
 | 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
 

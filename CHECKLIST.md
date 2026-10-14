@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 10:05. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 16:45. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -85,11 +85,11 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 10:05. Resume 
 - [x] T3.2 Bed features + bed radiomics for all 865. ANCHOR-tab (B2 + bed): CV 0.778, cal 0.774, test 0.843
 - [x] T3.3 B5 `b5_t3` done (weights saved, I-SPY 1 scored): CV 0.663, cal 0.720
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
-- [~] T3.5 Siamese `anchor` (job 19839: 5 folds + 1/5 seeds done, ETA ~15:00 14 Oct). Ablations done: `anchor_nobed` CV 0.655 / cal 0.737; `anchor_t3only` CV 0.717 / cal 0.742
-- [~] T3.6 Late fusion script ready (`scripts/tier3_analysis.py`; pre-specified tab-core + Siamese stacker); runs when `anchor` finishes
-- [~] T3.7 Ablation table ([reports/tier3_ablation.md](reports/tier3_ablation.md)) filled except the Siamese + fused rows. Registration-variant and mask-source ablations not run (noted as limitations)
-- [ ] T3.8 Freeze the model (tagged commit)
-- [ ] **Gate:** model frozen; good if ANCHOR yield > B2 at α = 10% in TN and HER2+
+- [x] T3.5 Siamese `anchor` CV 0.701 / cal 0.708 (weights saved, I-SPY 1 scored). Ablations: `anchor_nobed` 0.655 / 0.737; `anchor_t3only` 0.717 / 0.742
+- [x] T3.6 ANCHOR fused (tab-core + Siamese stacker): CV 0.777, cal 0.786 (DeLong p = 0.040 vs B2); 33% of pCR cleared at α = 10%; deferral 14.5%
+- [x] T3.7 Ablation table ([reports/tier3_ablation.md](reports/tier3_ablation.md)). Youden cutoff → FNR 0.31 vs conformal 0.09. Registration-variant and mask-source ablations not run (limitations)
+- [x] T3.8 Frozen: git tag `tier3-freeze`
+- [x] **Gate (14 Oct):** minimum PASSED (frozen, ablations reported); "good" criterion NOT met (TN +6, HER2+ −4 points vs B2, intervals include 0). [reports/tier3_gate.md](reports/tier3_gate.md)
 
 ## Tier 4: External validation and audit (N4)
 

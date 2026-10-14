@@ -12,6 +12,15 @@ Rule-out: CRC at α = 10%, 200 random half-splits of cal (threshold on one half,
 | Deep: T3 only, no bed (B5) | 0.663 (0.62–0.71) | 0.720 (0.64–0.79) | 0.783 | 0.094 | 18% | 7% (-11, -33 to +8) | 30% (-29, -70 to +10) |
 | Deep: T3 + bed, no T0 (no Δ) | 0.717 (0.67–0.76) | 0.742 (0.67–0.81) | 0.875 | 0.093 | 13% | 12% (-6, -31 to +14) | 20% (-39, -75 to +0) |
 | Deep: Siamese T0/T3, no bed | 0.655 (0.61–0.70) | 0.737 (0.66–0.81) | 0.962 | 0.094 | 22% | 23% (+4, -27 to +33) | 22% (-37, -70 to +0) |
-| Deep: Siamese T0/T3 + bed | not run | | | | | | |
-| **ANCHOR fused (tab-core + Siamese)** | not run | | | | | | |
-| ANCHOR fused (tab-all + Siamese) | not run | | | | | | |
+| Deep: Siamese T0/T3 + bed | 0.701 (0.66–0.75) | 0.708 (0.63–0.78) | 0.584 | 0.094 | 19% | 21% (+3, -25 to +27) | 15% (-44, -70 to -14) |
+| **ANCHOR fused (tab-core + Siamese)** | 0.777 (0.74–0.82) | 0.786 (0.71–0.85) | 0.040 | 0.097 | 33% | 24% (+6, -11 to +29) | 55% (-4, -36 to +29) |
+| ANCHOR fused (tab-all + Siamese) | 0.779 (0.74–0.82) | 0.783 (0.71–0.85) | 0.042 | 0.098 | 32% | 24% (+5, -11 to +25) | 56% (-3, -36 to +33) |
+
+## Youden vs conformal threshold (ANCHOR fused, evaluated on cal)
+
+| Threshold | λ | FNR | % of all cleared | % of pCR cleared |
+|---|---|---|---|---|
+| Youden (train OOF) | 0.710 | 0.307 | 46% | 75% |
+| Conformal α = 10% (cal) | 0.476 | 0.088 | 17% | 32% |
+
+Deferral (5-seed disagreement across the α = 10% threshold, cal): 14.5% of patients.
