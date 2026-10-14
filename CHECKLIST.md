@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 00:40. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 10:05. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -83,11 +83,11 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 00:40. Resume 
 
 - [x] T3.1 ANTs SyNRA on early phase (Mattes), 1.5 mm for images > 10M voxels: warped-VOI Dice median 0.71; residual T3 FTV inside bed 0.53 vs 0.29 identity. Done for all 865
 - [x] T3.2 Bed features + bed radiomics for all 865. ANCHOR-tab (B2 + bed): CV 0.778, cal 0.774, test 0.843
-- [~] T3.3 B5 `b5_t3` training (job 19840, saves weights + scores I-SPY 1; ETA ~04:30 14 Oct)
+- [x] T3.3 B5 `b5_t3` done (weights saved, I-SPY 1 scored): CV 0.663, cal 0.720
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
-- [~] T3.5 Siamese `anchor` (job 19839, ETA ~15:00 14 Oct) + ablations `anchor_nobed` (19681, ETA ~07:00) and `anchor_t3only` (**done**: CV 0.717, cal 0.742). 30 epochs, 5 folds + 5 seeds
-- [ ] T3.6 Late fusion → calibration → conformal layer
-- [ ] T3.7 Ablations (bed prior, Δ, subtype, deep vs tabular, Youden vs conformal, registration, mask source)
+- [~] T3.5 Siamese `anchor` (job 19839: 5 folds + 1/5 seeds done, ETA ~15:00 14 Oct). Ablations done: `anchor_nobed` CV 0.655 / cal 0.737; `anchor_t3only` CV 0.717 / cal 0.742
+- [~] T3.6 Late fusion script ready (`scripts/tier3_analysis.py`; pre-specified tab-core + Siamese stacker); runs when `anchor` finishes
+- [~] T3.7 Ablation table ([reports/tier3_ablation.md](reports/tier3_ablation.md)) filled except the Siamese + fused rows. Registration-variant and mask-source ablations not run (noted as limitations)
 - [ ] T3.8 Freeze the model (tagged commit)
 - [ ] **Gate:** model frozen; good if ANCHOR yield > B2 at α = 10% in TN and HER2+
 
