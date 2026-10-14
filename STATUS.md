@@ -21,7 +21,7 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 
 ## STOP POINT (agreed with Rohan, 14 Oct 00:45)
 
-Finish only: Tier 3 (T3.6 fusion, T3.7 ablations, T3.8 freeze + gate) and Tier 4 (T4.2 one-shot I-SPY 1 unlock, T4.3 subgroups, T4.4 decision curves, T4.5 failure gallery) + T2.3 at the final gate. Commit, update docs, then **stop and wait for Rohan's review**. Do not start Tier 5 extensions, B6, NACT-Pilot or the writing track without his go-ahead.
+Finish only: Tier 3 (T3.6 fusion, T3.7 ablations, T3.8 freeze + gate) and Tier 4 (T4.2 one-shot I-SPY 1 unlock, T4.3 subgroups, T4.4 decision curves, T4.5 failure gallery) + T2.3 at the final gate. Commit, update docs, then write a **thorough review + deep analysis of further value-adding work** (`FUTURE_WORK_REVIEW.md`: extensions beyond X1–X15, incl. a T0→T1→T2→T3 longitudinal tumour-trajectory study using the mid-treatment visits, kept separate from the other team's pre-chemo work; literature check, data/compute feasibility, expected value), then **stop and wait for Rohan's review**. Do not start Tier 5 extensions, B6, NACT-Pilot or the writing track without his go-ahead.
 
 ## What is running and how to check
 
