@@ -12,7 +12,7 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 | 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
 | 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
 | 3 ANCHOR deep | **DONE, frozen** (tag `tier3-freeze`). ANCHOR fused cal AUROC 0.786 (p = 0.040 vs B2), 33% of pCR cleared at α = 10% (≈ tab-core 34%); "good" criterion not met. [reports/tier3_gate.md](reports/tier3_gate.md) |
-| 4 External (I-SPY 1) | **Ready except Tier 3.** 121 processed (`~/anchor/data/derived_ispy1`), **117 after the pre-registered ≥3-phase rule**. Radiomics done. nnU-Net pass queued (job 19908, after 19682). [Pre-registration](reports/tier4_preregistration.md) committed. `scripts/evaluate_external.py --check` passes (refits reproduce frozen cal scores). Unlock = `--unlock --reason ...` after the Tier 3 freeze; it reads the locked file **on Ada** (copy `data/locked` path or run there). Labels still locked |
+| 4 External (I-SPY 1) | **DONE.** One-shot unlock 14 Oct: ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared (n = 112). Subgroups, decision curves, failure gallery, T2.3 done. [reports/tier4_external.md](reports/tier4_external.md), [reports/tier4_final.md](reports/tier4_final.md) |
 | 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
 
 Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GCS downloads). Plan: commit after each tier.

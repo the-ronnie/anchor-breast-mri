@@ -2,3 +2,5 @@ utc_time,user,gate,pred_file,reason
 2026-10-13T13:35:38+00:00,ronnie,tier1,preds/B1_ftv_T3.csv,"Tier 1 gate: reference baselines on full cohort (865), frozen split v1"
 2026-10-13T13:35:42+00:00,ronnie,tier1,preds/B2_multifeature_subtype.csv,"Tier 1 gate: reference baselines on full cohort (865), frozen split v1"
 2026-10-13T13:36:29+00:00,ronnie,tier2,preds/ANCHOR_tab_bed.csv,Tier 2 gate: certified rule-out (FNR<=10%) with yield>0; model chosen on cal (best cal yield)
+2026-10-14T11:02:13+00:00,ronnie,tier4_external_ispy1,I-SPY-1-All-Patient-Clinical-and-Outcome-Data.xlsx,"T4.2 one-shot I-SPY 1 external test after Tier 3 freeze (tag tier3-freeze, eebc962), per reports/tier4_preregistration.md"
+2026-10-14T11:03:43+00:00,ronnie,final,"preds/{ANCHOR_fused,ANCHOR_tab_core,B2,B1,B0}.csv","Final gate: subgroup audit, decision curves, failure list, T2.3 re-split variance (frozen models)"

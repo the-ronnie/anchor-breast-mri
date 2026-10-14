@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 16:45. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 17:15. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -73,7 +73,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 16:45. Resume 
 
 - [x] T2.1 Platt recalibration on the cal split
 - [x] T2.2 Rule-out on all baselines (cal half-splits). α = 10%: % of pCR cleared B0 32, B2 29, B3 31, B4 25, ANCHOR-tab 36
-- [ ] T2.3 100 re-splits of cal + test: variance of yield and FNR (touches test → run once at the final gate)
+- [x] T2.3 100 re-splits of cal + test (final gate): ANCHOR mean FNR 0.099 (10th–90th 0.05–0.16), 45% of pCR cleared (32–59%); B2 30%
 - [x] T2.4 Segmentation shift on all 690 train + cal patients: T0 Dice vs expert 0.86; at T3 nnU-Net non-empty in **91% of pCR** patients (n = 234); T3 Dice vs UCSF FTV 0.009 (T1/T2 → extension X1)
 - [x] T2.5 B4 nnU-Net volumes: CV 0.700, cal 0.708
 - [ ] T2.6 Mid-term write-up / slides
@@ -94,12 +94,12 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 16:45. Resume 
 ## Tier 4: External validation and audit (N4)
 
 - [x] T4.1 I-SPY 1 preprocessing with the frozen pipeline: 121 processed, **117** after the pre-registered ≥3-phase rule; radiomics done; nnU-Net pass running. [Pre-registration](reports/tier4_preregistration.md) committed; `evaluate_external.py --check` passes
-- [ ] T4.2 One-shot I-SPY 1 evaluation (unlock labels here): AUROC, yield, observed FNR + Clopper–Pearson; plain vs Mondrian
-- [ ] T4.3 Subgroup audit + forest plot
-- [ ] T4.4 Decision curves (2–10% thresholds)
-- [ ] T4.5 Failure-case gallery
+- [x] T4.2 I-SPY 1 one-shot (n = 112): **ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared** — guarantee held. BPE-using models broke it (FNR 0.22–0.23); Mondrian worse than plain. [reports/tier4_external.md](reports/tier4_external.md)
+- [x] T4.3 Subgroup audit + forest plot ([reports/tier4_final.md](reports/tier4_final.md))
+- [x] T4.4 Decision curves: at 2–10% no model beats operate-on-all (almost no predicted risk < 10%); differences only ≥ 30% → triage-to-biopsy framing
+- [x] T4.5 Failure gallery: 14 cleared residual cases (12 TN / HER2+; mostly no T3 enhancement; 3 registration failures). `reports/failures/`
 - [ ] T4.6 (Optional) Breast-MRI-NACT-Pilot
-- [ ] **Gate:** all final numbers computed
+- [x] **Gate (14 Oct): all final numbers computed.** Test-split accesses: tier1 ×2, tier2 ×1, final ×1; I-SPY 1 unlock ×1 (all logged)
 
 ## Tier 5: Extensions (if time; details in PROJECT_PLAN.md)
 
