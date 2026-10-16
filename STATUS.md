@@ -1,4 +1,6 @@
-# STATUS / handoff (last updated Wed 14 Oct 2026, 17:45 IST)
+# STATUS (last updated Fri 16 Oct 2026, 20:45 IST)
+
+**Owner from 16 Oct: Ekansh** (all remaining work). Rohan's handoff: [HANDOFF_NOTES.md](HANDOFF_NOTES.md). Tiers 0–4 below are Rohan's (12–14 Oct).
 
 Read this first when resuming. Details are in [CHECKLIST.md](CHECKLIST.md) (item-by-item), [PROJECT_PLAN.md](PROJECT_PLAN.md) (tiers), [ADA_SETUP.md](ADA_SETUP.md) (cluster) and [reports/DATA_CARD.md](reports/DATA_CARD.md) (cohort).
 
@@ -19,18 +21,31 @@ Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GC
 
 New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --model M` (1 GPU; fp16 memory-mapped input cache on node `/scratch`). Laptop analysis venv: `<scratchpad>/venv` (system site-packages + openpyxl).
 
-## ⏸ STOPPED — waiting for Rohan's review (14 Oct 17:45)
+## Update 16 Oct 2026 (Ekansh)
 
-Tiers 0–4 are complete and committed (tag `tier3-freeze`; Tier 4 commit `49df3ff`). The future-work review is [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md). **Do not start anything new until Rohan approves items from it.** No jobs are running on Ada.
+**Setup.** Data restored on Ekansh's Ada account from the OneDrive backup (sha256 verified against `MANIFEST.txt`) with `scripts/restore_backup.sh`; env `~/envs/anchor` rebuilt; unit tests pass; Tier 1 / Tier 3 scripts reproduce the committed predictions exactly (B3 radiomics within 9e-4). Ada job scripts now write logs to `logs/` relative to the submit directory: **submit from `~/anchor`**.
 
-Headline numbers:
-- I-SPY 2 test: ANCHOR (fused) AUROC 0.846, FNR 0.052, 32% of pCR cleared.
-- **I-SPY 1 external:** AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared, NPV 0.69.
-- BPE-using models broke the guarantee externally (FNR 0.22–0.23).
+**New analyses (CPU, laptop; each has a `reports/*_summary.md`):**
 
-## STOP POINT (agreed with Rohan, 14 Oct 00:45)
+| Item | Result |
+|---|---|
+| **A1** local recertification ([a1_summary.md](reports/a1_summary.md)) | Local-only CRC restores the α = 10% guarantee of the BPE-broken models with ≈ 20–30 labelled local patients (FNR 0.22 → 0.085, 32–40% of pCR cleared); pooling with I-SPY 2 does not; label-free weighted CRC is safe but clears 13–23% |
+| **A4** false-omission rate ([a4_summary.md](reports/a4_summary.md)) | Conformal selection controls the share of cleared patients with residual disease within a cohort, but NPV ≥ 0.85–0.90 only for 4–9% of pCR patients; FOR control breaks under shift |
+| **A5** biopsy pathway ([a5_summary.md](reports/a5_summary.md)) | ANCHOR triage + core biopsy (50%): pathway miss rate 2–4% with 13–21 biopsies / 100 sparing 10–15 surgeries / 100 (biopsy alone: 50%) |
+| **A6** transportability screen ([a6_summary.md](reports/a6_summary.md)) | Label-free marginal screen keeps the guarantee but misses the BPE means; bed enhancement fraction + BPE together broke it |
+| **C1** registration-QC deferral ([c1_summary.md](reports/c1_summary.md)) | Defer if warped-VOI Dice < 0.1: I-SPY 1 FNR 0.098 → 0.073 (removes 2 of 8 misses), costs one pCR patient |
+| **C5** RCB / RFS on I-SPY 1 ([c5_summary.md](reports/c5_summary.md)) | 6 of 8 wrongly cleared patients are RCB II–III and 4 relapsed: misses are not benign; cleared ≠ good prognosis |
+| Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 
-Finish only: Tier 3 (T3.6 fusion, T3.7 ablations, T3.8 freeze + gate) and Tier 4 (T4.2 one-shot I-SPY 1 unlock, T4.3 subgroups, T4.4 decision curves, T4.5 failure gallery) + T2.3 at the final gate. Commit, update docs, then write a **thorough review + deep analysis of further value-adding work** (`FUTURE_WORK_REVIEW.md`: extensions beyond X1–X15, incl. a T0→T1→T2→T3 longitudinal tumour-trajectory study using the mid-treatment visits, kept separate from the other team's pre-chemo work; literature check, data/compute feasibility, expected value), then **stop and wait for Rohan's review**. Do not start Tier 5 extensions, B6, NACT-Pilot or the writing track without his go-ahead.
+**Running: four-visit pipeline (B1–B3 data).** `anchor.longitudinal` (new) on all 865 patients, 4 GPU shards (`sbatch --array=0-3 scripts/ada_long.sbatch`, job 24250, started 16 Oct 20:40). Pilot on 3 patients: non-registration T0/T3 features identical to the frozen pipeline (46 / 46 keys), direct bed within 1%, 3.5–6 min per patient, 5.3 GB peak RAM; ETA ≈ 20 h. Outputs: `data/derived/long/{features,crops,qc,logs}` (64³ × 1.5 mm crops, ≈ 5 MB / patient). Check:
+
+```bash
+ssh ada2 'squeue -u $USER; ls ~/anchor/data/derived/long/features | wc -l; ls ~/anchor/data/derived/long/logs'
+```
+
+Resubmitting is safe (finished patients are skipped).
+
+**Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then A2, E1 / E2, A3 / C3, report.
 
 ## What is running and how to check
 

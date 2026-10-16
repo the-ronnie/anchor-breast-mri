@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 17:15. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 16 Oct 2026, 20:45. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -60,7 +60,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 17:15. Resume 
 ## Tier 1: Data pipeline and classical baselines
 
 - [x] T1.1 **Done 13 Oct: 865 / 865 patients (feature v2).** Last 59 re-run from the IDC GCS bucket (AWS was ~10× slower from compute nodes). per-patient pipeline (`anchor.pipeline`), 4 GPU shards (jobs 17501–17504). Download → FTV/VOI decode → expert mask → features → SyN registration → bed → nnU-Net → 96³ crop (~8.5 MB/patient in `/home2`). ≈ 5 min/patient/shard → ETA ≈ 18–20 h
-- [ ] T1.2 Final CONSORT diagram and data card v1.1
+- [x] T1.2 CONSORT diagram (`reports/fig_consort.png`) and data card v1.1 (16 Oct)
 - [~] T1.4 **Feature v2** (12 Oct): FTV exact (ρ = 1.000 vs published); LD on largest component (ρ ≈ 0.52 vs published, same scale); sphericity (overall, ρ ≈ 0.8); PE / SER from DCE phases; BPE proxy (does **not** replicate published BPE → also report B2-published). v1 features from the first 237 patients are being recomputed
 - [~] T1.5 B0 clinical-only **done (prelim)**: train-CV AUROC 0.70, cal 0.70. B1 FTV on published features (subset): train-CV 0.57–0.68, cal 0.66–0.80. **Gap open:** FTV alone is below the published 0.76, while longest diameter alone gives 0.76. Recheck with our own FTV on all 865 patients
 - [~] T1.6 B2 multi-feature + subtype on published features **done (prelim)**: train-CV 0.75, cal 0.82. **Matches published 0.81.** Redo on all 865 patients with our features
@@ -104,11 +104,11 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 17:15. Resume 
 ## Tier 5: Extensions (if time; details in PROJECT_PLAN.md)
 
 **A. Strengthen the core**
-- [ ] X1 4-timepoint segmentation shift (T1, T2)
+- [~] X1 4-timepoint segmentation shift (T1, T2): nnU-Net at T1 / T2 inside `anchor.longitudinal` (running, job 24250)
 - [ ] X2 B6 foundation-encoder baseline (weights via laptop)
 - [ ] X3 Tumour-preserving registration vs ANTs
-- [ ] X4 Bed-margin / registration-quality sensitivity
-- [ ] X5 Guarantee robustness (weighted conformal; vendor / site)
+- [~] X4 Registration-quality deferral done (C1, `reports/c1_summary.md`); bed-margin sensitivity open
+- [~] X5 Weighted conformal + local recertification done (A1); vendor / site audit open
 - [ ] X6 Second external test: Breast-MRI-NACT-Pilot
 
 **B. New evidence**
@@ -119,7 +119,7 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 17:15. Resume 
 
 **C. Presentation and impact**
 - [ ] X11 Demo app
-- [ ] X12 Clinical-impact table (per 100 patients)
+- [x] X12 Clinical-impact table per 100 patients with biopsy pathway (A5, `reports/a5_summary.md`)
 - [ ] X13 Voxel attribution overlays
 - [ ] X14 MNJ cohort (if data)
 - [ ] X15 Workshop paper draft
@@ -131,3 +131,19 @@ Owners: **E** = Ekansh, **R** = Rohan. Last updated: 14 Oct 2026, 17:15. Resume 
 - [ ] Mid-term slides (Tier 2)
 - [ ] Results 1 and 2; discussion ("the bar we do not yet clear")
 - [ ] Final report (CLAIM / TRIPOD+AI), talk, code release
+
+## Future-work items (FUTURE_WORK_REVIEW.md), Ekansh from 16 Oct
+
+- [x] A1 local recertification (`reports/a1_summary.md`)
+- [ ] A2 decision-focused training
+- [ ] A3 subgroup-conditional guarantees
+- [x] A4 false-omission rate via conformal selection (`reports/a4_summary.md`)
+- [x] A5 MRI + biopsy pathway (`reports/a5_summary.md`)
+- [x] A6 feature-transportability screen (`reports/a6_summary.md`)
+- [~] B1–B3 four-visit pipeline running (job 24250); analyses after it lands
+- [ ] B4 staged T2 / T3 certification
+- [x] C1 registration-QC deferral (`reports/c1_summary.md`)
+- [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
+- [ ] C2 bed margin, C3 vendor audit, C4 phase-count robustness
+- [ ] D1–D4, E1–E3, G1–G4
+
