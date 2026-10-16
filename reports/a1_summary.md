@@ -16,10 +16,22 @@ Setup: I-SPY 1 (112 labelled patients) plays the new hospital. For m = 10–75 l
 8. **Volume alone (B1) cannot be usefully recertified:** local CRC on B1 clears ≤ 2% of pCR patients at every m (its one-feature scores separate the low-risk tail poorly on I-SPY 1).
 9. At α = 5% almost nothing is both safe and useful with ≤ 75 local patients; only ANCHOR-tab-core with the balanced mixture at m = 30 meets the bar.
 
+## Monitoring after deployment (extension)
+
+Script: `scripts/a1_monitoring.py` (~15 s). Tables: [a1_monitoring.md](a1_monitoring.md); figure: ![monitoring](fig_a1_monitoring.png)
+
+A site deploys with the I-SPY 2 threshold and learns each patient's pathology one by one. An anytime-valid Beta-mixture e-process for H0: FNR ≤ 10% raises an alarm when the evidence passes 1/δ (δ = 0.05), and stays valid however often it is checked.
+
+- **Broken models are caught within one site-year-sized sample.** With I-SPY 1 as the site, the BPE-broken models (realised FNR 0.22–0.23) trigger the alarm after a median of 66–75 patients (≈ 50 residual-disease cases), in 89–100% of orderings by patient 112.
+- **A model that transferred is left alone.** ANCHOR (fused, FNR 0.098) alarms in only 2% of orderings.
+- **Naive "check the confidence interval after every case" over-alarms.** At a true FNR exactly at α, repeated exact binomial tests raise a false alarm in 22% of 200-case streams (8% for ANCHOR on I-SPY 1); the e-process stays at 3%.
+- Detection needs a clear violation: at a true FNR of 0.15 the e-process alarms in only 28% of 200-case streams; recertification with local data (above) is the tool for moderate shifts.
+
 ## Recommendation for a new site
 
 - Day 0: deploy with the label-free weighted threshold (safe, low yield) or the source threshold if the model passed a transportability check (A6).
 - After ~30 labelled local patients (about 22 with residual disease): switch to a local CRC threshold; re-fit as more cases arrive.
+- Run the anytime-valid monitor on every new pathology result from day 1; an alarm means stop clearing and recertify.
 - Prefer models without site-specific features (BPE): they transferred without any recertification.
 
 Caveat: I-SPY 1 labels were unlocked in Tier 4, so this is a transfer analysis on a cohort already seen once; the same simulation should be repeated on QIN-Breast / NACT-Pilot as unseen targets.
