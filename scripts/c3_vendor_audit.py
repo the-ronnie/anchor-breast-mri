@@ -14,7 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from anchor.conformal.crc import crc_threshold  # noqa: E402
+from anchor.conformal.crc import apply_threshold, crc_threshold, mondrian_thresholds  # noqa: E402
 from anchor.eval.metrics import clopper_pearson  # noqa: E402
 
 ALPHA = 0.10
@@ -75,6 +75,42 @@ def main():
             cells.append(f"{100 * (cl & m & (y == 0)).sum() / max((m & (y == 0)).sum(), 1):.0f}% (of {int((m & (y == 0)).sum())})")
             L.append(f"| {g} | " + " | ".join(cells) + " |")
         L.append("")
+    # vendor-Mondrian: per-vendor CRC thresholds (cal [+ train OOF]), ANCHOR fused
+    d = pd.read_csv(ROOT / "preds/ANCHOR_fused.csv").assign(patient_id=lambda x: x.patient_id.astype(str)).merge(V, on="patient_id")
+    tr, cal, te = d[d.split == "train"], d[d.split == "cal"], d[d.split == "test"]
+    pool = pd.concat([cal, te], ignore_index=True)
+    e = ext[["patient_id", "y", "ANCHOR_fused"]].rename(columns={"ANCHOR_fused": "score"}).merge(V, on="patient_id")
+    L += ["## Vendor-aware thresholds (ANCHOR fused): per-vendor CRC", "",
+          "Mean realised FNR (share of re-splits > α) / % of pCR cleared on 200 re-splits of I-SPY 2 cal + test; "
+          "I-SPY 1 one-shot FNR.", "", "| Calibration | Rule | All | GE | Siemens | Philips | I-SPY 1 FNR (all) | I-SPY 1 % pCR cleared |",
+          "|---|---|---|---|---|---|---|---|"]
+    for src in ("cal", "cal+OOF"):
+        for rule in ("pooled", "per-vendor"):
+            acc = {}
+            for _ in range(200):
+                idx = rng.permutation(len(pool)); h = len(pool) // 2
+                a, b = pool.iloc[idx[:h]], pool.iloc[idx[h:]]
+                c = pd.concat([a, tr]) if src == "cal+OOF" else a
+                if rule == "pooled":
+                    cl = (b.score < crc_threshold(c.score[c.y == 1].values, ALPHA)).values
+                else:
+                    th = mondrian_thresholds(c.score.values, c.y.values, c.vendor.values, ALPHA, min_pos=15)
+                    cl = apply_threshold(b.score.values, th, b.vendor.values)
+                y = b.y.values
+                for g, m in groups(b).items():
+                    pos, neg = m & (y == 1), m & (y == 0)
+                    acc.setdefault(g, []).append(((cl & pos).sum() / max(pos.sum(), 1), (cl & neg).sum() / max(neg.sum(), 1)))
+            c = pd.concat([cal, tr]) if src == "cal+OOF" else cal
+            if rule == "pooled":
+                cl1 = (e.score < crc_threshold(c.score[c.y == 1].values, ALPHA)).values
+            else:
+                cl1 = apply_threshold(e.score.values, mondrian_thresholds(c.score.values, c.y.values, c.vendor.values, ALPHA,
+                                                                          min_pos=15), e.vendor.values)
+            y1 = e.y.values.astype(int)
+            cells = [f"{np.mean([v[0] for v in acc[g]]):.3f} ({np.mean([v[0] > ALPHA for v in acc[g]]):.2f}) / "
+                     f"{100 * np.mean([v[1] for v in acc[g]]):.0f}%" for g in ("All", "GE", "Siemens", "Philips")]
+            L.append(f"| {src} | {rule} | " + " | ".join(cells) + f" | {(cl1 & (y1 == 1)).sum() / (y1 == 1).sum():.3f} | "
+                     f"{100 * (cl1 & (y1 == 0)).sum() / (y1 == 0).sum():.0f}% |")
     (ROOT / "reports/c3_vendor_audit.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

@@ -20,3 +20,13 @@ Vendor of the pre-surgery DCE series. Counts (I-SPY 2 eligible / I-SPY 1 labelle
 | Siemens | 0.129 (0.72) / 32% | 3/26 = 0.12 (0.02–0.30) | 3/21 = 0.14 (0.03–0.36) | 80% (of 5) |
 | Philips | 0.091 (0.34) / 31% | 2/15 = 0.13 (0.02–0.40) | 1/6 = 0.17 (0.00–0.64) | 75% (of 4) |
 
+## Vendor-aware thresholds (ANCHOR fused): per-vendor CRC
+
+Mean realised FNR (share of re-splits > α) / % of pCR cleared on 200 re-splits of I-SPY 2 cal + test; I-SPY 1 one-shot FNR.
+
+| Calibration | Rule | All | GE | Siemens | Philips | I-SPY 1 FNR (all) | I-SPY 1 % pCR cleared |
+|---|---|---|---|---|---|---|---|
+| cal | pooled | 0.095 (0.43) / 44% | 0.060 (0.07) / 42% | 0.148 (0.82) / 53% | 0.163 (0.68) / 38% | 0.098 | 60% |
+| cal | per-vendor | 0.098 (0.44) / 46% | 0.094 (0.40) / 55% | 0.091 (0.35) / 26% | 0.132 (0.59) / 33% | 0.146 | 63% |
+| cal+OOF | pooled | 0.056 (0.03) / 28% | 0.036 (0.00) / 29% | 0.108 (0.56) / 27% | 0.051 (0.10) / 23% | 0.073 | 50% |
+| cal+OOF | per-vendor | 0.049 (0.00) / 30% | 0.044 (0.00) / 35% | 0.052 (0.07) / 18% | 0.069 (0.28) / 22% | 0.098 | 60% |
