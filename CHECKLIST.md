@@ -135,7 +135,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 ## Future-work items (FUTURE_WORK_REVIEW.md), Ekansh from 16 Oct
 
 - [x] A1 local recertification (`reports/a1_summary.md`)
-- [ ] A2 decision-focused training
+- [~] A2 decision-focused training: tabular / fusion layer done, no robust gain (`reports/a2_summary.md`); GPU version low priority
 - [x] A3 subgroup-conditional guarantees (`reports/a3_summary.md`)
 - [x] A4 false-omission rate via conformal selection (`reports/a4_summary.md`)
 - [x] A5 MRI + biopsy pathway (`reports/a5_summary.md`)

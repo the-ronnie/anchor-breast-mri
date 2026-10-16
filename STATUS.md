@@ -37,6 +37,7 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 | **C5** RCB / RFS on I-SPY 1 ([c5_summary.md](reports/c5_summary.md)) | 6 of 8 wrongly cleared patients are RCB II–III and 4 relapsed: misses are not benign; cleared ≠ good prognosis |
 | **A3** per-subtype guarantees ([a3_summary.md](reports/a3_summary.md)) | Mondrian with OOF-augmented calibration controls FNR in every subtype inside I-SPY 2 but clears only 14% of pCR (vs 43%); does not transfer (HR+/HER2− breaks on I-SPY 1) |
 | **C3** vendor audit ([c3_summary.md](reports/c3_summary.md)) | Pooled threshold protects GE (FNR 0.06) but not Siemens / Philips (0.14–0.15) inside I-SPY 2; per-vendor thresholds even this out but transfer worse |
+| **A2** (tabular / fusion layer) decision-focused training ([a2_summary.md](reports/a2_summary.md)) | Tail-focused pairwise loss does not raise the certified yield (pure: 34% → 15–22%; light blend: +3–6 points on cal, not replicated on test / I-SPY 1). GPU version deprioritised |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 
 **Running: four-visit pipeline (B1–B3 data).** `anchor.longitudinal` (new) on all 865 patients, 4 GPU shards (`sbatch --array=0-3 scripts/ada_long.sbatch`, job 24250, started 16 Oct 20:40). Rate after 1 h: 35 / 865 done, 0 errors, 5–7 min per patient per shard → **ETA Sat 17 Oct ≈ 22:00 IST**. Pilot on 3 patients: non-registration T0/T3 features identical to the frozen pipeline (46 / 46 keys), direct bed within 1%, 3.5–6 min per patient, 5.3 GB peak RAM; Outputs: `data/derived/long/{features,crops,qc,logs}` (64³ × 1.5 mm crops, ≈ 5 MB / patient). Check:
@@ -47,7 +48,7 @@ ssh ada2 'squeue -u $USER; ls ~/anchor/data/derived/long/features | wc -l; ls ~/
 
 Resubmitting is safe (finished patients are skipped).
 
-**Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then A2 (needs GPUs: the medium QoS allows 4 jobs, all used by the run), E1 / E2, C2 / C4, report.
+**Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then (low priority) the GPU version of A2, E1 / E2, C2 / C4, report.
 
 ## What is running and how to check
 
