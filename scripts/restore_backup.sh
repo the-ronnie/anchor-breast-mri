@@ -20,7 +20,11 @@ FREE_GB=$(df --output=avail -BG "$HOME" | tail -1 | tr -dc 0-9)
 
 restore() {  # archive target_dir
   [ -f "$BK/$1" ] || { echo "missing $1 (skipped)"; return; }
-  mkdir -p "$2" && tar -C "$2" -xf "$BK/$1" && echo "restored $1 -> $2"
+  # Archives either hold the target folder itself (derived/..., derived_ispy1/...) or only its contents.
+  local top dest
+  top=$(tar tf "$BK/$1" | head -1 | cut -d/ -f1)
+  if [ "$top" = "$(basename "$2")" ]; then dest=$(dirname "$2"); else dest=$2; fi
+  mkdir -p "$dest" && tar -C "$dest" -xf "$BK/$1" && echo "restored $1 -> $2"
 }
 restore anchor_derived_ispy2.tar "$A/data/derived"
 restore anchor_derived_ispy1.tar "$A/data/derived_ispy1"
