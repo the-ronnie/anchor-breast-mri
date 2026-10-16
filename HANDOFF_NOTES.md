@@ -65,7 +65,7 @@ For a working setup you need `anchor_derived_ispy2.tar`, `anchor_derived_ispy1.t
 | Feedback on update 1 (submitted Mon 12 Oct) | *(Rohan)* |
 | MNJ contact person | *(Rohan)* |
 | MNJ told the project was selected (A6)? | Not as of 14 Oct (per STATUS). Also ask MNJ about the broken DOI 10.4238/n53tzp26 in their brief |
-| Decisions in FUTURE_WORK_REVIEW.md §6 (which items, storage, MNJ ethics, licences) | Pending |
+| Decisions in FUTURE_WORK_REVIEW.md §6 (which items, storage, MNJ ethics, licences) | Resolved 16 Oct except licences (see FUTURE_WORK_REVIEW.md status box) |
 
 ## Cleanup still to do on Rohan's Ada (after Ekansh confirms his copy)
 

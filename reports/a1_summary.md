@@ -16,7 +16,7 @@ Setup: I-SPY 1 (112 labelled patients) plays the new hospital. For m = 10–75 l
 8. **Volume alone (B1) cannot be usefully recertified:** local CRC on B1 clears ≤ 2% of pCR patients at every m (its one-feature scores separate the low-risk tail poorly on I-SPY 1).
 9. At α = 5% almost nothing is both safe and useful with ≤ 75 local patients; only ANCHOR-tab-core with the balanced mixture at m = 30 meets the bar.
 
-## Recommendation for a new site (e.g. MNJ)
+## Recommendation for a new site
 
 - Day 0: deploy with the label-free weighted threshold (safe, low yield) or the source threshold if the model passed a transportability check (A6).
 - After ~30 labelled local patients (about 22 with residual disease): switch to a local CRC threshold; re-fit as more cases arrive.

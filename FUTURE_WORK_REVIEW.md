@@ -242,7 +242,7 @@ Each idea gives effort in **person-days (pd)** and compute.
 - **E3. MNJ cohort** *(optional bonus; data not expected, nothing depends on it)*
     - The most valuable possible test: an Indian population, different scanners, and the actual partner.
     - Needs ethics approval and de-identified DICOM plus pathology.
-    - A1 (local recertification) is the exact method MNJ would use: their first 30–50 labelled cases re-certify the threshold.
+    - A1 (local recertification) is the exact method any new site (MNJ included, if data ever came) would use: their first 30–50 labelled cases re-certify the threshold.
     - Start the ethics conversation now; it is the long pole.
 - **E4.** Data harmonisation for external sets: intensity / phase-timing normalisation, and documentation of FTV threshold differences (70 / 90 / 100%).
 
@@ -323,5 +323,5 @@ Each step ends with a commit, a gate note in `reports/`, and STATUS / CHECKLIST 
 
 1. Which ranked items to approve (all of 1–10?), and whether Ekansh owns B.
 2. Storage for the T1 / T2 run: smaller crops, cleaning home2, or asking Ada admins.
-3. Whether to start the MNJ ethics / data conversation now (E3).
+3. ~~Whether to start the MNJ ethics / data conversation now (E3).~~ Resolved 16 Oct: MNJ data is not expected; nothing depends on it.
 4. Whether QIN-Breast clinical labels are acceptable to download from TCIA (licence check), and the same for releasing derived masks (G1).
