@@ -129,9 +129,16 @@ class Segmenter:
         from nnunetv2.inference.predict_from_raw_data import nnUNetPredictor
         self.torch, self.cls = torch, nnUNetPredictor
         self.mdir = SCR / "nnunet" / "full_image_dce_mri_tumor_segmentation"
-        if not (self.mdir / "plans.json").exists():
+        if not (self.mdir / "plans.json").exists():  # unpack privately, then rename: shards may share a node
+            tmp = SCR / f"nnunet.tmp{os.getpid()}"
             with zipfile.ZipFile(WEIGHTS) as zf:
-                zf.extractall(SCR / "nnunet")
+                zf.extractall(tmp)
+            self.mdir.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.rename(tmp / self.mdir.name, self.mdir)
+            except OSError:  # another shard got there first
+                pass
+            shutil.rmtree(tmp, ignore_errors=True)
         self.dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.pred = {}
         folds = pd.read_csv(ROOT / "data/mamamia/nnunet_heldout_fold.csv")
