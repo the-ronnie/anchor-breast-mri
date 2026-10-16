@@ -22,7 +22,7 @@ restore() {  # archive target_dir
   [ -f "$BK/$1" ] || { echo "missing $1 (skipped)"; return; }
   # Archives either hold the target folder itself (derived/..., derived_ispy1/...) or only its contents.
   local top dest
-  top=$(tar tf "$BK/$1" | head -1 | cut -d/ -f1)
+  top=$(python3 -c "import sys,tarfile;print(tarfile.open(sys.argv[1]).next().name.split('/')[0])" "$BK/$1")
   if [ "$top" = "$(basename "$2")" ]; then dest=$(dirname "$2"); else dest=$2; fi
   mkdir -p "$dest" && tar -C "$dest" -xf "$BK/$1" && echo "restored $1 -> $2"
 }
