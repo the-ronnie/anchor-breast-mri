@@ -1,4 +1,8 @@
-# Data card: I-SPY 2 development cohort (v1, frozen 12 Oct 2026)
+# Data card: I-SPY 2 development cohort (v1.1, 16 Oct 2026; cohort frozen 12 Oct 2026)
+
+![Cohort flow](fig_consort.png)
+
+Figure: `scripts/fig_consort.py`.
 
 ## Sources
 
@@ -22,6 +26,20 @@
 | Found in IDC (`ispy2` 719 + `acrin_6698` 266) | 985 |
 | With a T3 (pre-surgery) study | 870 |
 | **With VOLSER analysis masks at both T0 and T3, pCR known → eligible** | **865** |
+
+## Mid-treatment visits (v1.1, for the four-visit extension)
+
+Counted on 16 Oct 2026 from the IDC index (VOLSER `original DCE` + `Analysis Mask` per visit) for the 865 eligible patients:
+
+| Visit | Patients | DCE + mask size |
+|---|---|---|
+| T0 (pre-treatment) | 865 | 114 GB |
+| T1 (≈ 3 weeks) | 850 | 112 GB |
+| T2 (≈ 12 weeks, between regimens) | 826 | 109 GB |
+| T3 (pre-surgery) | 865 | 113 GB |
+| All four visits | **815** | |
+
+UCSF PE2 / SER maps (≈ 30 GB per visit) are not needed: PE / SER are recomputed from the DCE phases, as in the frozen pipeline. About 84% of series are uni-lateral crops at every visit.
 
 ## Eligible cohort by subtype
 
