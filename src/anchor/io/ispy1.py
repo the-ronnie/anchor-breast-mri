@@ -1,4 +1,5 @@
-"""I-SPY 1 (TCIA / IDC `ispy1`) loaders for the external test (Tier 4).
+"""I-SPY 1 (TCIA / IDC `ispy1`) loaders for the external test (Tier 4). The UCSF Breast-MRI-NACT-Pilot collection
+(`breast_mri_nact_pilot`) uses the same series layout and is read with collection="breast_mri_nact_pilot".
 
 Per visit (MRI1 = T0, MRI4 = T3, ordered by StudyDate) the collection has:
   DCE: either one series holding all phases (3-6; per-slice timing tags) or one series per phase
@@ -31,9 +32,9 @@ KINDS = {
 }
 
 
-def series_table(client, pids=None):
+def series_table(client, pids=None, collection="ispy1"):
     """One row per (patient, visit, kind) with the chosen SeriesInstanceUID. Visits 1..4 by StudyDate."""
-    d = client.index[client.index.collection_id == "ispy1"]
+    d = client.index[client.index.collection_id == collection]
     d = d[d.Modality.isin(["MR", "SEG"])].copy()
     if pids is not None:
         d = d[d.PatientID.isin(pids)]

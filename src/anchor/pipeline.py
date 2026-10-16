@@ -361,7 +361,7 @@ def main():
     ap.add_argument("--pids", default="")
     ap.add_argument("--chunk", type=int, default=6)
     ap.add_argument("--no-nnunet", action="store_true")
-    ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1"])
+    ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1", "nact"])
     a = ap.parse_args()
     for sub in ("features", "crops", "qc", "logs"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
@@ -371,13 +371,26 @@ def main():
         split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
         allp = sorted(split.patient_id.tolist())
         pids = [int(x) for x in a.pids.split(",")] if a.pids else allp[a.shard::a.nshards]
-    else:  # I-SPY 1 external cohort: MRI1 (T0) + MRI4 (T3) with DCE and VOI FTV
+    elif a.cohort == "ispy1":  # I-SPY 1 external cohort: MRI1 (T0) + MRI4 (T3) with DCE and VOI FTV
         from anchor.io import ispy1
         tab = ispy1.series_table(client)
         tab = tab[tab.visit.isin([1, 4])].assign(tp=lambda t: t.visit.map({1: "T0", 4: "T3"}))
         ok = tab.pivot_table(index=["pid", "tp"], columns="kind", values="SeriesInstanceUID", aggfunc="first")
         ok = ok.dropna(subset=["dce", "ftv_voi"]).reset_index().groupby("pid").tp.nunique()
         allp = sorted(ok[ok == 2].index)
+        pids = a.pids.split(",") if a.pids else allp[a.shard::a.nshards]
+    else:  # Breast-MRI-NACT-Pilot (UCSF, same layout as I-SPY 1): first visit (T0) + last visit (pre-surgery, T3)
+        from anchor.io import ispy1
+        tab = ispy1.series_table(client, collection="breast_mri_nact_pilot")
+        good = tab.pivot_table(index=["pid", "visit"], columns="kind", values="SeriesInstanceUID", aggfunc="first")
+        good = good.dropna(subset=["dce", "ftv_voi"]).reset_index()
+        last = good.groupby("pid").visit.max()
+        first = good.groupby("pid").visit.min()
+        keep = pd.DataFrame({"first": first, "last": last}).query("first == 1 and last > 1")
+        tab = tab.merge(keep, left_on="pid", right_index=True)
+        tab = tab[(tab.visit == tab["first"]) | (tab.visit == tab["last"])].assign(
+            tp=lambda t: np.where(t.visit == t["first"], "T0", "T3")).drop(columns=["first", "last"])
+        allp = sorted(keep.index)
         pids = a.pids.split(",") if a.pids else allp[a.shard::a.nshards]
     def done(p):
         fp = OUT / "features" / f"{p}.json"
@@ -392,17 +405,17 @@ def main():
         def run(pid, dl, qc):
             s = sel[sel.pid == pid].set_index(["tp", "kind"])
             return process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), seg, qc=qc)
-    else:
+    else:  # I-SPY 1 and NACT-Pilot share the UCSF loaders; expert masks need a y-flip in both (checked on 10 / 3 patients)
         sel = tab[tab.pid.isin(pids)]
         def load_tp_ispy1(dl, s, tp):
             return ispy1.load_visit(dl, s.loc[tp]) | {"pe_u": None, "ser_u": None}
         def expert_ispy1(pid, ref):
-            ep = EXPERT / f"{pid}.nii.gz"
+            ep = EXPERT / (f"NACT_{pid.split('-')[-1]}.nii.gz" if a.cohort == "nact" else f"{pid}.nii.gz")
             return (ispy1.expert_on_grid(ep, ref, flips=(0, 1, 0)), "index(fy=1)") if ep.exists() else None
         def run(pid, dl, qc):
             s = sel[sel.pid == pid].set_index(["tp", "kind"])
-            return process_patient(pid, lambda tp: load_tp_ispy1(dl, s, tp), seg, qc=qc,
-                                   expert=expert_ispy1, nn_key=lambda p: p)
+            return process_patient(pid, lambda tp: load_tp_ispy1(dl, s, tp), seg, qc=qc, expert=expert_ispy1,
+                                   nn_key=(lambda p: f"NACT_{p.split('-')[-1]}") if a.cohort == "nact" else (lambda p: p))
     seg = None if a.no_nnunet else Segmenter()
     chunks = [pids[i:i + a.chunk] for i in range(0, len(pids), a.chunk)]
     shard_scr = SCR / f"shard{a.shard}"
