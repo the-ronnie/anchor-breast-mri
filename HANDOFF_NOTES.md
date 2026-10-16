@@ -12,6 +12,23 @@ Read [STATUS.md](STATUS.md) first: tiers, results and stop point. Then [FUTURE_W
 | Proposal (Claude Doc) | `docs/Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf` (repo and handoff folder) |
 | Update-1 slides (Mon 12 Oct) | `slides/update1/main.tex` + `main.pdf`. **The 52% figure on that slide was optimistic** (92-patient subset). The full-cohort number is 33–37% at α = 10% |
 
+### OneDrive backup: `ANCHOR_backup_2026-10-14/` (Rohan's IIIT OneDrive; ask him to share it)
+
+All archives are uncompressed tars. Each was downloaded back after upload and sha256-verified. Restore with `tar xf <archive>` inside the target directory.
+
+| Archive | Size | Restores to | Contents | Needed for |
+|---|---|---|---|---|
+| `anchor_derived_ispy2.tar` | 7.5 GB | `~/anchor/data/derived` | 865 feature JSONs, **865 crops (96³ npz)**, radiomics.csv, qc/, logs/ | Everything (baselines, deep models, T1/T2 extension) |
+| `anchor_derived_ispy1.tar` | 1.0 GB | `~/anchor/data/derived_ispy1` | 121 feature JSONs (incl. nnU-Net keys), 121 crops, radiomics.csv, qc/ | External test, failure figures |
+| `anchor_mamamia_share.tar` | 1.2 GB | `~/anchor/data/mamamia_share` | 1,215 MAMA-MIA expert masks + nnU-Net weights zip (the copy the pipeline reads) | Pipeline (bed prior, nnU-Net) |
+| `share1_anchor.tar` | 1.2 GB | `/share1/<you>/anchor` | Original MAMA-MIA download: weights, expert masks, info files, splits, QC scores | Backup / metadata |
+| `anchor_models.tar` | 1.3 GB | `~/anchor/models` | `anchor_seed0-4.pt`, `b5_t3_seed0-4.pt` (also inside `anchor_home.tar`) | Rescoring / extending deep models |
+| `anchor_small_files.tar` | 10.6 MB | `~/anchor/` | src, scripts, tests, splits, reports, data/{clinical,locked,mamamia} as of 14 Oct (superseded by GitHub + `anchor_home.tar`) | Reference only |
+| `anchor_derived_tests.tar` | 122 MB | `~/anchor/data/{derived_test,derived_v2test}` | Pilot / v2 test outputs | Not needed |
+| `MANIFEST.txt` | – | – | Sizes, sha256, file counts, sources (a copy is in the handoff folder as `ONEDRIVE_MANIFEST.txt`) | Verifying your download |
+
+For a working setup you need `anchor_derived_ispy2.tar`, `anchor_derived_ispy1.tar` and `anchor_mamamia_share.tar` (about 9.7 GB). Code and models come from GitHub + `anchor_home.tar`.
+
 ### Handoff folder contents
 
 | File | Contents |
@@ -20,6 +37,7 @@ Read [STATUS.md](STATUS.md) first: tiers, results and stop point. Then [FUTURE_W
 | `laptop_data_no_crops.zip` (4 MB) | The laptop's `data/`: I-SPY 2 + I-SPY 1 feature JSONs, `features_table.csv` (laptop-only), radiomics CSVs, MAMA-MIA clinical / split / QC sheets and nnU-Net fold metrics (laptop-only), clinical + locked files |
 | `Final_Proposal_...pdf` | The proposal |
 | `inventory.txt` | What the handoff script found on Ada |
+| `ONEDRIVE_MANIFEST.txt` | Copy of the OneDrive backup manifest (sha256 for each archive) |
 | `SHA256SUMS` | Checksums of all of the above |
 
 ## Things not written elsewhere
