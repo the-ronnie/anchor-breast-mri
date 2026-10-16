@@ -136,7 +136,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 
 - [x] A1 local recertification (`reports/a1_summary.md`)
 - [ ] A2 decision-focused training
-- [ ] A3 subgroup-conditional guarantees
+- [x] A3 subgroup-conditional guarantees (`reports/a3_summary.md`)
 - [x] A4 false-omission rate via conformal selection (`reports/a4_summary.md`)
 - [x] A5 MRI + biopsy pathway (`reports/a5_summary.md`)
 - [x] A6 feature-transportability screen (`reports/a6_summary.md`)
@@ -144,6 +144,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] B4 staged T2 / T3 certification
 - [x] C1 registration-QC deferral (`reports/c1_summary.md`)
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
-- [ ] C2 bed margin, C3 vendor audit, C4 phase-count robustness
+- [x] C3 vendor audit (`reports/c3_summary.md`)
+- [ ] C2 bed margin, C4 phase-count robustness
 - [ ] D1–D4, E1–E3, G1–G4
 
