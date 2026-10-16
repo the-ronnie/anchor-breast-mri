@@ -98,7 +98,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] T4.3 Subgroup audit + forest plot ([reports/tier4_final.md](reports/tier4_final.md))
 - [x] T4.4 Decision curves: at 2–10% no model beats operate-on-all (almost no predicted risk < 10%); differences only ≥ 30% → triage-to-biopsy framing
 - [x] T4.5 Failure gallery: 14 cleared residual cases (12 TN / HER2+; mostly no T3 enhancement; 3 registration failures). `reports/failures/`
-- [ ] T4.6 (Optional) Breast-MRI-NACT-Pilot
+- [x] T4.6 Breast-MRI-NACT-Pilot (E2, 16 Oct): tabular models done (`reports/e2_summary.md`); fused ANCHOR pending GPU
 - [x] **Gate (14 Oct): all final numbers computed.** Test-split accesses: tier1 ×2, tier2 ×1, final ×1; I-SPY 1 unlock ×1 (all logged)
 
 ## Tier 5: Extensions (if time; details in PROJECT_PLAN.md)
@@ -109,7 +109,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] X3 Tumour-preserving registration vs ANTs
 - [~] X4 Registration-quality deferral done (C1, `reports/c1_summary.md`); bed-margin sensitivity open
 - [~] X5 Weighted conformal + local recertification done (A1); vendor / site audit open
-- [ ] X6 Second external test: Breast-MRI-NACT-Pilot
+- [~] X6 Second external test: Breast-MRI-NACT-Pilot (tabular done; fused pending)
 
 **B. New evidence**
 - [ ] X7 Early-decision variant (T0 + T2)
