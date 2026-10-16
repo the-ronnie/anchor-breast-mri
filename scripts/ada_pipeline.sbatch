@@ -9,7 +9,7 @@
 #SBATCH --mem-per-cpu=3G
 #SBATCH --exclude=gnode022
 #SBATCH --time=2-00:00:00
-#SBATCH --output=/home2/rohan.agarwal/anchor/logs/%x_%A_%a.out
+#SBATCH --output=logs/%x_%A_%a.out
 set -uo pipefail
 echo "node: $(hostname)  start: $(date)  task ${SLURM_ARRAY_TASK_ID:-0}/${SLURM_ARRAY_TASK_COUNT:-1}"
 source "$HOME/envs/anchor/bin/activate"

@@ -8,7 +8,7 @@
 #SBATCH --exclude=gnode022
 #SBATCH --mem-per-cpu=3G
 #SBATCH --time=02:00:00
-#SBATCH --output=/home2/rohan.agarwal/anchor/logs/%x_%j.out
+#SBATCH --output=logs/%x_%j.out
 
 set -uo pipefail
 echo "node: $(hostname)  start: $(date)"
