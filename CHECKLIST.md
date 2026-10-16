@@ -12,7 +12,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] A3 Login and compute nodes reach AWS S3 (IDC downloads)
 - [x] A4 Job limits: 40 CPUs, 4 GPUs, 125 GB, 4-day wall; partitions `u22` / `u22-cpu`; always exclude gnode022
 - [x] A5 Env `~/envs/anchor` (Python 3.12): torch 2.14 cu126 (GPU verified), MONAI, nnU-Net v2, ANTsPy, SimpleITK, highdicom, idc-index, sklearn, statsmodels, MAPIE. PyRadiomics deferred to Tier 1 (no cp312 wheel). Env Python only works on compute nodes
-- [ ] A6 Course dates and report format; tell MNJ the project is selected; ask MNJ about the broken DOI. **Rohan / Ekansh**
+- [ ] A6 Course dates, report format, talk date (still unknown). MNJ: data not expected, nothing depends on it. **Ekansh**
 
 **Data access**
 
@@ -121,7 +121,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] X11 Demo app
 - [x] X12 Clinical-impact table per 100 patients with biopsy pathway (A5, `reports/a5_summary.md`)
 - [ ] X13 Voxel attribution overlays
-- [ ] X14 MNJ cohort (if data)
+- [ ] X14 MNJ cohort: optional bonus only (data not expected)
 - [ ] X15 Workshop paper draft
 
 ## Writing track
@@ -146,5 +146,5 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)
 - [ ] C2 bed margin, C4 phase-count robustness
-- [ ] D1–D4, E1–E3, G1–G4
+- [ ] D1–D4, E1–E2, G1–G4 (E3 MNJ: optional, not expected)
 

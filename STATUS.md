@@ -1,4 +1,4 @@
-# STATUS (last updated Fri 16 Oct 2026, 20:45 IST)
+# STATUS (last updated Fri 16 Oct 2026, 21:45 IST)
 
 **Owner from 16 Oct: Ekansh** (all remaining work). Rohan's handoff: [HANDOFF_NOTES.md](HANDOFF_NOTES.md). Tiers 0–4 below are Rohan's (12–14 Oct).
 
@@ -10,7 +10,7 @@ Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, http
 
 | Tier | State |
 |---|---|
-| 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates; message MNJ; ask MNJ about the broken DOI). Owner: Rohan |
+| 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates, report format). MNJ data is not expected and not depended on |
 | 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
 | 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
 | 3 ANCHOR deep | **DONE, frozen** (tag `tier3-freeze`). ANCHOR fused cal AUROC 0.786 (p = 0.040 vs B2), 33% of pCR cleared at α = 10% (≈ tab-core 34%); "good" criterion not met. [reports/tier3_gate.md](reports/tier3_gate.md) |
@@ -39,7 +39,7 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 | **C3** vendor audit ([c3_summary.md](reports/c3_summary.md)) | Pooled threshold protects GE (FNR 0.06) but not Siemens / Philips (0.14–0.15) inside I-SPY 2; per-vendor thresholds even this out but transfer worse |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 
-**Running: four-visit pipeline (B1–B3 data).** `anchor.longitudinal` (new) on all 865 patients, 4 GPU shards (`sbatch --array=0-3 scripts/ada_long.sbatch`, job 24250, started 16 Oct 20:40). Pilot on 3 patients: non-registration T0/T3 features identical to the frozen pipeline (46 / 46 keys), direct bed within 1%, 3.5–6 min per patient, 5.3 GB peak RAM; ETA ≈ 20 h. Outputs: `data/derived/long/{features,crops,qc,logs}` (64³ × 1.5 mm crops, ≈ 5 MB / patient). Check:
+**Running: four-visit pipeline (B1–B3 data).** `anchor.longitudinal` (new) on all 865 patients, 4 GPU shards (`sbatch --array=0-3 scripts/ada_long.sbatch`, job 24250, started 16 Oct 20:40). Rate after 1 h: 35 / 865 done, 0 errors, 5–7 min per patient per shard → **ETA Sat 17 Oct ≈ 22:00 IST**. Pilot on 3 patients: non-registration T0/T3 features identical to the frozen pipeline (46 / 46 keys), direct bed within 1%, 3.5–6 min per patient, 5.3 GB peak RAM; Outputs: `data/derived/long/{features,crops,qc,logs}` (64³ × 1.5 mm crops, ≈ 5 MB / patient). Check:
 
 ```bash
 ssh ada2 'squeue -u $USER; ls ~/anchor/data/derived/long/features | wc -l; ls ~/anchor/data/derived/long/logs'
@@ -148,4 +148,4 @@ Note: the 52% on the 12 Oct slides came from the published-feature subset (92 ca
 | Mondrian strata | HER2+ strata are too small in cal (15 / 27): pooled threshold used |
 | C5 | pCR wording to confirm in the TCIA data dictionary |
 | D2 | Han et al. tumour-preserving registration not tried (extension X3) |
-| A6 | Course dates / MNJ (Rohan) |
+| A6 | Course dates, report format, talk date: still unknown. MNJ data not expected (not depended on) |

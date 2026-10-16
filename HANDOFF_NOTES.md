@@ -46,7 +46,7 @@ For a working setup you need `anchor_derived_ispy2.tar`, `anchor_derived_ispy1.t
     - I-SPY 2 test: accessed 4 times (Tier 1 ×2, Tier 2 ×1, final ×1).
     - I-SPY 1: unlocked once (14 Oct).
     - All logged in `reports/test_access_log.csv`.
-    - New models should be compared on the same frozen splits; new clean external evidence must come from QIN-Breast / NACT-Pilot / MNJ.
+    - New models should be compared on the same frozen splits; new clean external evidence must come from QIN-Breast / NACT-Pilot (MNJ data is not expected).
 - **Downloads:** use IDC's **GCS** bucket (`source_bucket_location="gcs"`). AWS was about 10× slower from Ada compute nodes and caused the 77 failed patients on 13 Oct.
 - **ANTs SyN is not bit-reproducible.** Re-running registration changes bed features by about 1%. Non-registration features are identical.
 - **Ada:**
@@ -71,3 +71,11 @@ For a working setup you need `anchor_derived_ispy2.tar`, `anchor_derived_ispy1.t
 
 - Remove access: `chmod o-x /share1/rohan.agarwal; chmod -R o-rX /share1/rohan.agarwal/handoff` (ACLs are unsupported, so the setfacl line the script printed does not apply).
 - Delete: `~/bin/rclone` (copied 14 Oct, unused), `~/anchor`, `~/envs/{anchor,syn}`, `/share1/rohan.agarwal/handoff`.
+
+## Resolved after the handoff (16 Oct 2026, Ekansh)
+
+- **Copy verified.** All needed OneDrive archives were downloaded straight onto Ekansh's Ada account (anonymous share link, no laptop hop), checked against `MANIFEST.txt` (sha256), restored with `scripts/restore_backup.sh`, and the Tier 1 / Tier 3 scripts reproduce the committed predictions exactly. Rohan's Ada cleanup (above) can go ahead, including removing world-read access on the handoff folder.
+- **`anchor_home.tar` and `laptop_data_no_crops.zip` were not needed**: code is on GitHub, models and data/{clinical,locked,mamamia} are in the OneDrive archives.
+- **Restore note:** the derived archives contain their top folder (`derived/…`), so they unpack into `~/anchor/data`, not into `~/anchor/data/derived` as the table above suggests; `restore_backup.sh` handles this.
+- **MNJ:** data is not expected; the project does not depend on it. The A6 logistics items (deadline, report format, talk date) are still open.
+

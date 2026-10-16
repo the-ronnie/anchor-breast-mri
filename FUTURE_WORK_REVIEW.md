@@ -6,7 +6,13 @@ Written after Tiers 0–4 were completed and committed (tags / commits in [STATU
 - Rohan's ideas: [reports/future_work_user_ideas.md](reports/future_work_user_ideas.md);
 - data / compute checks done today.
 
-Nothing here has been started. It is a menu for review.
+> **Status (16 Oct 2026, Ekansh).** The menu is approved in full and owned by Ekansh.
+> - **Done** (summaries in `reports/`): A1 local recertification, A3 per-subtype guarantees, A4 false-omission rate, A5 biopsy pathway, A6 transportability screen, C1 registration-QC deferral, C3 vendor audit, C5 RCB / RFS.
+> - **Running:** the four-visit pipeline for B1–B3 (`anchor.longitudinal`, Ada job 24250 / 24254, ETA Sat 17 Oct ≈ 22:00 IST).
+> - **Next:** B1–B4 after the run, A2 (GPU), E1 / E2, C2 / C4, D3, G1–G3, report.
+> - **Decisions (§6):** (1) all items approved; (2) storage: four-visit crops are 64³ × 1.5 mm (≈ 5 MB / patient), which fits; (3) **MNJ data is not expected: E3 is an optional bonus and no analysis or conclusion depends on it**; recertification (A1) is framed for *any* new site; (4) licences for QIN-Breast labels / mask release: still to check before E1 / G1.
+
+Originally written as a menu for review (nothing had been started).
 
 **Ground rule.** Nothing below predicts pCR from the pre-treatment scan alone. That is the other team's topic. Everything uses during-treatment or after-treatment imaging, the decision layer, or the tumour's trajectory.
 
@@ -32,7 +38,7 @@ Nothing here has been started. It is a menu for review.
 
 **Value** has three parts:
 - *novelty*: no published equivalent found in the scan;
-- *clinical relevance*: changes a decision MNJ could make;
+- *clinical relevance*: changes a decision a treating hospital could make;
 - *how much it strengthens the paper*: fixes a weakness listed in §1.
 
 **Feasibility** has three parts:
@@ -53,7 +59,7 @@ Each idea gives effort in **person-days (pd)** and compute.
 - **Why it matters**
     - The miss-rate guarantee is computed only among residual-disease patients, so it is unaffected by a change in pCR prevalence. It is *not* protected against a scanner / site / protocol shift.
     - We showed both sides of this: the transportable model held on I-SPY 1, the BPE models broke.
-    - A hospital adopting the model (MNJ) needs to know how many of its own labelled patients are enough to re-certify the threshold.
+    - A hospital adopting the model needs to know how many of its own labelled patients are enough to re-certify the threshold.
     - The scan found no paper answering this for any imaging rule-out.
 - **Design**
     - Treat I-SPY 1 (n = 112) as the "new hospital".
@@ -233,7 +239,7 @@ Each idea gives effort in **person-days (pd)** and compute.
     - Doubles as the clean target for A1 and A6.
     - 4–6 pd (new loader).
 - **E2. Breast-MRI-NACT-Pilot** (UCSF): 64 patients, the same series layout as I-SPY 1, so our loader should work nearly unchanged. Less independent (UCSF). 2–3 pd.
-- **E3. MNJ cohort**
+- **E3. MNJ cohort** *(optional bonus; data not expected, nothing depends on it)*
     - The most valuable possible test: an Indian population, different scanners, and the actual partner.
     - Needs ethics approval and de-identified DICOM plus pathology.
     - A1 (local recertification) is the exact method MNJ would use: their first 30–50 labelled cases re-certify the threshold.
@@ -269,7 +275,7 @@ Each idea gives effort in **person-days (pd)** and compute.
 
 | Rank | Package | Why it ranks here | Effort | Compute | Uses T1 / T2 |
 |---|---|---|---|---|---|
-| 1 | **A1** local recertification (+ sequential monitoring) | Novel, practical, directly MNJ-relevant, cheap | 5–7 pd | CPU | – |
+| 1 | **A1** local recertification (+ sequential monitoring) | Novel, practical, relevant to any adopting site, cheap | 5–7 pd | CPU | – |
 | 2 | **B1 + B2** trajectory atlas and spatial change maps | Rohan's idea; large, unique data; clearly separate from pre-chemo work; standalone paper | 14–20 pd | 30 h pipeline + CPU | **Yes** |
 | 3 | **A4** false-omission-rate guarantee | Fixes the biggest honest weakness (NPV 0.7) | 3–4 pd | CPU | – |
 | 4 | **B4** staged T2 / T3 certification | First finite-sample multi-visit rule; strong clinical story | 5–7 pd | CPU | **Yes** |
@@ -283,7 +289,7 @@ Each idea gives effort in **person-days (pd)** and compute.
 | 12 | **A6** feature-transportability check | Small, publishable with A1 | 3 pd | CPU | – |
 | 13 | **G1–G3** benchmark, library, demo | Citations, reproducibility, presentation | 11–14 pd | – | – |
 | 14 | **B5, D1, D2, D4** further models | Expected gains small (LIMA); only after A2 | 20+ pd | 100+ GPU-h | partly |
-| – | **E3** MNJ cohort | Highest value if it happens; start ethics now | external | – | – |
+| – | **E3** MNJ cohort | Optional bonus only: data not expected | external | – | – |
 
 **Total for ranks 1–10:** about 70–90 pd. With two people and seven weeks this is ambitious but possible if A and B run in parallel: Rohan takes the statistical / decision layer (A), Ekansh the imaging / longitudinal side (B, C1).
 

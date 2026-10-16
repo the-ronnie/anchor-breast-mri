@@ -1,0 +1,58 @@
+# ANCHOR: certified MRI rule-out of residual breast cancer after neoadjuvant chemotherapy
+
+Course project, *Topics in AI for Healthcare* (IIIT Hyderabad), with MNJ Institute of Oncology as clinical partner. Proposal: [docs/Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf](docs/Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf).
+
+**Question.** After neoadjuvant chemotherapy (NAC), 18% of breast-cancer patients overall (30–50% in triple-negative and HER2+ disease) have no residual cancer (pCR), yet all have surgery. Can MRI identify patients who could be triaged to a biopsy work-up instead, **with a guaranteed cap on the share of residual cancers that are missed**?
+
+**Approach.** Register the pre-treatment (T0) MRI onto the pre-surgery (T3) MRI, carry the expert tumour mask forward as a *tumour-bed prior*, measure what remains in the bed (volume, kinetics, radiomics) plus a Siamese 3D CNN on T0/T3 crops, fuse with subtype, and set the decision threshold with **conformal risk control** so that the miss rate (FNR) is ≤ α on new patients.
+
+## Headline results
+
+| | I-SPY 2 test (n = 175) | I-SPY 1 external (n = 112) |
+|---|---|---|
+| ANCHOR (fused) AUROC | 0.846 | 0.847 |
+| Miss rate at α = 10% (95% CI) | 0.052 (0.019–0.110) | **0.098 (0.043–0.183)**: guarantee held |
+| pCR patients cleared | 32% | 60% |
+| NPV of the cleared group | 0.76 | 0.69 |
+
+- Pre-treatment segmenters fail after chemotherapy: MAMA-MIA nnU-Net marks "tumour" in 91% of pCR patients at T3.
+- Models using site-specific features (BPE proxy, bed enhancement fraction) broke the guarantee externally (FNR 0.22–0.23).
+- With biopsy: ANCHOR triage + a 50%-sensitive core biopsy misses 2–4% of residual cancers, with 13–21 biopsies per 100 patients sparing 10–15 surgeries ([A5](reports/a5_summary.md)).
+- The rule is a **triage to biopsy**, not an omission rule: the misses are mostly RCB II–III and half relapse ([C5](reports/c5_summary.md)).
+
+Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_gate.md`, extension results in `reports/*_summary.md`.
+
+## Repository
+
+| Path | Contents |
+|---|---|
+| `src/anchor/pipeline.py` | Frozen per-patient T0 + T3 pipeline: VOLSER decode, features, ANTs SyN registration, tumour bed, nnU-Net, 96³ crops |
+| `src/anchor/longitudinal.py` | Four-visit (T0 → T1 → T2 → T3) pipeline: per-visit features, chained registration, beds, change / shrinkage-pattern features, 64³ crops |
+| `src/anchor/models/deep.py` | 3D ResNet-18 baselines and the Siamese T0/T3 model |
+| `src/anchor/conformal/crc.py` | Conformal risk control, Neyman–Pearson and Mondrian thresholds (unit-tested) |
+| `src/anchor/eval/`, `src/anchor/io/` | Metrics (bootstrap, DeLong, Clopper–Pearson), prediction-file format, DICOM / SEG readers, I-SPY 1 loader |
+| `scripts/` | Tier scripts (`baselines_tier1.py`, `tier2_rule_out.py`, `tier3_analysis.py`, `evaluate_test.py`, `evaluate_external.py`, `tier4_reports.py`), extension analyses (`a1_*`, `a3_*`, `a4_*`, `a5_*`, `a6_*`, `c1_*`, `c3_*`, `c5_*`), Ada job scripts (`ada_*.sbatch`), `restore_backup.sh` |
+| `splits/ispy2_split_v1.csv` | Frozen split: 517 train / 173 cal / 175 test, stratified by subtype × pCR |
+| `preds/` | Frozen per-patient prediction files for every model (train out-of-fold, cal, test; I-SPY 1 scores) |
+| `reports/` | Gate reports, data card, figures, extension summaries |
+| `data/` (not in git) | Derived features, crops, clinical sheets; restored from the project backup (see below) |
+
+## Reproducing
+
+**Laptop (analysis only).** Everything under `scripts/a*_*.py`, `scripts/c*_*.py` runs in seconds with plain Python 3 (numpy, scipy, pandas, scikit-learn, matplotlib, openpyxl) from `preds/` plus two small feature tables in `data/derived*/features_table.csv`.
+
+**Ada cluster (imaging).** See [ADA_SETUP.md](ADA_SETUP.md). In short:
+
+```bash
+# code: copy the repo to ~/anchor; data: put the backup archives in /share1/$USER/anchor_backup, then
+bash scripts/restore_backup.sh                 # verifies sha256 against MANIFEST.txt, unpacks data/ and models/
+sbatch scripts/ada_env_build.sbatch            # builds ~/envs/anchor (submit every job from ~/anchor)
+python -m anchor.pipeline --shard K --nshards N        # frozen T0+T3 pipeline (already done for all patients)
+sbatch --array=0-3 scripts/ada_long.sbatch             # four-visit pipeline
+```
+
+Unit tests: `python -m pytest tests/`.
+
+## Data
+
+Public data only: I-SPY 2 / ACRIN-6698 and I-SPY 1 from the NCI Imaging Data Commons (TCIA collections), clinical sheets from TCIA, expert T0 masks and nnU-Net weights from MAMA-MIA (Synapse). Cohort flow and definitions: [reports/DATA_CARD.md](reports/DATA_CARD.md). No MNJ patient data is used; the project does not depend on it.

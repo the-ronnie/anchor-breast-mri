@@ -2,6 +2,8 @@
 
 Companion to the [final proposal](https://claude.ai/code/artifact/865ff753-5568-4a1a-b51e-65163dfe6a21). The detailed check and baseline recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md).
 
+> **Status (16 Oct 2026).** Tiers 0–4 are complete (12–14 Oct). From 16 Oct all remaining work (Tier 5 extensions, the work packages in [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md), writing track) is owned by Ekansh; owner letters in the tables below refer to the original split. Live status: [STATUS.md](STATUS.md). **MNJ data is not expected and nothing in the plan depends on it**: X14 / E3 are optional bonuses only; external evidence comes from public cohorts (I-SPY 1, then QIN-Breast / NACT-Pilot).
+
 **How this plan is organised.** Work is split into **tiers**, not weeks.
 
 - A tier starts only when its entry condition holds, and it ends at an explicit exit gate.
@@ -283,13 +285,13 @@ Each item is independent. Items in group A make the core claims stronger; B adds
 
 | ID | Extension | Value | pd |
 |---|---|---|---|
-| X11 | **Demo app**: upload T0/T3 NIfTI → bed overlay + three-way decision (Gradio) | Strong for the talk and the MNJ partner | 2 |
+| X11 | **Demo app**: upload T0/T3 NIfTI → bed overlay + three-way decision (Gradio) | Strong for the talk and for the clinical partner | 2 |
 | X12 | **Clinical-impact table**: per 100 patients, surgeries avoidable vs residual cancers missed, by subtype and α | Translates the result into the surgeon's decision | 0.5 |
 | X13 | **Voxel attribution / counterfactual overlays** on T3 | Explainability figure for the report | 2 |
-| X14 | **MNJ cohort run** (if ethics approval and data arrive) | Indian prospective-style validation; high clinical value | 3–5 |
+| X14 | **MNJ cohort run** (optional bonus; not expected, nothing depends on it) | Indian validation, if data ever arrives | 3–5 |
 | X15 | **Workshop paper draft** (MICCAI / ISBI breast or uncertainty workshop) | External recognition | 4 |
 
-**Suggested order if time appears:** X4 → X12 → X5 → X2 → X3 → X1 → X6 → X11 → X7 → X9 → X8 → X10 → X13 → X15, plus X14 whenever MNJ data arrives.
+**Suggested order if time appears:** X4 → X12 → X5 → X2 → X3 → X1 → X6 → X11 → X7 → X9 → X8 → X10 → X13 → X15. (X14 only if MNJ data unexpectedly arrives.)
 
 The cheapest items (X4, X12, X5) reuse existing outputs and take about 1 day together. X1/X7/X8 share one extra download pass, so do them together if at all.
 

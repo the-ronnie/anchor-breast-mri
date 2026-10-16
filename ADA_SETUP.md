@@ -1,6 +1,8 @@
 # Ada setup for this project
 
-How we use the IIIT Ada cluster for ANCHOR. **Verified live on 12 Oct 2026** from Rohan's account. Last updated 12 Oct 2026, 09:30.
+How we use the IIIT Ada cluster for ANCHOR. Sections 1–6 were **verified live on 12 Oct 2026** on the account used for Tiers 0–4; section 7 adds what was learned on 16 Oct when the project moved to a second account. Last updated 16 Oct 2026.
+
+Commands below write `ssh $ADA ...`: set `ADA` to the SSH alias of **your own** account (e.g. `export ADA=myada`).
 
 The public Ada User Guide is partly **out of date**. The cluster has been upgraded: partitions are now `u22` / `u22-cpu` (no `long` / `short`), the OS is Ubuntu 22.04-era, and the driver is new. Where the guide and this file disagree, trust this file.
 
@@ -10,11 +12,11 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 
 ## 1. Rules that affect us
 
-- **Own accounts only.** Ada policy prohibits account sharing, even within one project. We use only `rohan.agarwal`.
-- **Access.** SSH alias `ada` (→ `rohan.agarwal@ada-gw1`), key-based, from the IIIT LAN or VPN. Never put passwords in files or chats.
-- **Claude Code.** This project's `.claude/settings.local.json` allows `ssh -o BatchMode=yes ada '…'`.
+- **Own accounts only.** Ada policy prohibits account sharing, even within one project; each person runs jobs only under their own account. Data moves between people through the project backup (section 7), never by logging into someone else's account or by granting access between accounts.
+- **Access.** Key-based SSH to `ada-gw1.iiit.ac.in` from the IIIT LAN or VPN. Never put passwords in files or chats.
+- **Claude Code.** Non-interactive remote commands: `ssh -o BatchMode=yes $ADA '…'`.
   - Inline remote commands that read system files can still be blocked by the permission system.
-  - Run larger remote scripts as `ssh -o BatchMode=yes ada 'bash -l -s' < script.sh`.
+  - Run larger remote scripts as `ssh -o BatchMode=yes $ADA 'bash -l -s' < script.sh`.
 - **Never use gnode022** (team request). Every job adds `--exclude=gnode022`.
 - **Never install with `sbatch --wrap`.** `--wrap` runs under `/bin/sh`, so `source` fails and pip falls back to the system Python and `~/.local`. This happened once on 12 Oct and was cleaned up: `~/.local/bin` and `~/.local/lib` were created by that job and removed; `~/.local/share` is original. Always use a bash script file.
 
@@ -34,12 +36,12 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 | Internet | Login and compute nodes reach AWS S3 (IDC). **PyPI is very slow on compute nodes (~130 kB/s)** |
 | SSH compute → login | Fails: compute nodes have no key for `ada-gw1`. `/share1` is **not mounted** on compute nodes |
 
-## 3. Storage (rohan.agarwal, 12 Oct)
+## 3. Storage (as measured on 12 Oct; quotas are per user)
 
 | Space | Quota | Free | Visible from | Our use |
 |---|---|---|---|---|
-| `/home2/rohan.agarwal` | 50 GB | **≈ 13 GB** (env 5.9 GB, crops growing) | Login + compute | Code (`~/anchor`), env (`~/envs/anchor`), MAMA-MIA copy (`~/anchor/data/mamamia_share`, 0.7 GB), derived data (`~/anchor/data/derived`: features + crops ≈ 7.3 GB when complete) |
-| `/share1/rohan.agarwal` | 100 GB | ≈ 86 GB | **Login node only** | Original MAMA-MIA download (`anchor/mamamia`: weights, 1,215 expert masks, info files) |
+| `/home2/$USER` | 50 GB | **≈ 13 GB** (env 5.9 GB, crops growing) | Login + compute | Code (`~/anchor`), env (`~/envs/anchor`), MAMA-MIA copy (`~/anchor/data/mamamia_share`, 0.7 GB), derived data (`~/anchor/data/derived`: features + crops ≈ 7.3 GB when complete) |
+| `/share1/$USER` | 100 GB (and **≈ 3,000 files**) | ≈ 86 GB | **Login node only** | Original MAMA-MIA download (`anchor/mamamia`: weights, 1,215 expert masks, info files) |
 | `/scratch` (node-local) | ≈ 1.8 TB | ≈ 1.3 TB | That node only, purged after 7 days | Raw DICOM during pipeline runs (`/scratch/$USER/anchor/pipeline/shardK/chunkN`), deleted after each batch |
 | `/ssd_scratch` (node-local) | 880 GB | ≈ 555 GB | That node only | Optional fast copy for training |
 
@@ -53,15 +55,15 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 
 ## 5. How we run things
 
-- **Sync code:** `tar czf x.tgz src scripts …` locally, then `ssh -o BatchMode=yes ada 'tar xzf - -C ~/anchor' < x.tgz`.
+- **Sync code:** `tar czf x.tgz src scripts …` locally, then `ssh -o BatchMode=yes $ADA 'tar xzf - -C ~/anchor' < x.tgz`.
 - **Pipeline shard** (1 GPU, 5 CPUs, 3 GB/CPU, 2-day limit):
   ```bash
-  ssh -o BatchMode=yes ada 'cd ~/anchor && sbatch -c 5 --mem-per-cpu=3G scripts/ada_pipeline.sbatch --shard K --nshards 4'
+  ssh -o BatchMode=yes $ADA 'cd ~/anchor && sbatch -c 5 --mem-per-cpu=3G scripts/ada_pipeline.sbatch --shard K --nshards 4'
   ```
   Finished patients (features JSON with `feat_version` ≥ 2) are skipped automatically, so resubmitting is always safe.
 - **Monitor:**
   ```bash
-  ssh -o BatchMode=yes ada 'squeue -u $USER; ls ~/anchor/data/derived/features | wc -l; ls ~/anchor/data/derived/logs'
+  ssh -o BatchMode=yes $ADA 'squeue -u $USER; ls ~/anchor/data/derived/features | wc -l; ls ~/anchor/data/derived/logs'
   ```
   Logs: `~/anchor/logs/anchor_pipe_<jobid>_*.out`.
 - **Generic job templates:** `scripts/ada_pipeline.sbatch`, `scripts/ada_smoke.sbatch`, `scripts/ada_diag.sbatch`, `scripts/ada_gpu_check.sh`.
@@ -76,3 +78,19 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 | `sbatch --wrap` installed into `~/.local` with system Python | Use bash script files only |
 | `u22-cpu` rejects account `research` | CPU work on `u22` without `--gres` |
 | Debug `srun --overlap` on a running GPU job coincided with "CUDA unknown error" | Avoid attaching to running GPU jobs |
+
+## 7. Second account setup (16 Oct 2026)
+
+| Topic | What we found / did |
+|---|---|
+| **Concurrent jobs** | QoS `medium` allows **4 running jobs per user** (an extra `srun` stays queued while 4 shards run). The account has `research` / `medium` only: no `sub` account. Plan CPU side work on the laptop while a 4-shard run is going |
+| **Data restore** | The derived data exist only in the project backup (OneDrive folder `ANCHOR_backup_2026-10-14/`, see HANDOFF_NOTES.md). An "anyone with the link" SharePoint folder can be fetched on the **login node** without rclone: `scripts/sp_fetch.sh LINK DEST FILE...` (anonymous session cookie + `_layouts/15/download.aspx`, resumable; ≈ 1–1.5 MB/s per connection, so run 2–3 in parallel). Then `bash scripts/restore_backup.sh` (sha256 vs `MANIFEST.txt`, unpacks into `~/anchor/data` and `~/anchor/models`) |
+| **Never two writers on one file** | Restarting a downloader while an old `curl` was still writing corrupted one archive (size larger than the manifest). Kill old processes first, and always verify sha256 |
+| **`/share1` file limit** | ≈ 3,000 files per user: keep backups there as tar archives, unpack into `/home2` |
+| **Laptop ↔ Ada** | Laptop → Ada upload measured 0.17 MB/s over the VPN: never move bulk data through the laptop |
+| **Env build** | `sbatch scripts/ada_env_build.sbatch` (submit from `~/anchor`) took 32 min on a 1080 Ti node; PyTorch wheels download fast (≈ 12 MB/s), PyPI ≈ 0.5 MB/s. PyRadiomics still fails (not needed) |
+| **Job logs** | `#SBATCH --output` paths are now relative (`logs/%x_%j.out`): **always submit from `~/anchor`** |
+| **Shards on one node** | Several shards can land on the same node and share its `/scratch`; nnU-Net weights are now unpacked to a private folder and renamed (fixed 16 Oct after two shards crashed) |
+| **Array resubmits** | `sbatch --array=1,2 ... ` sets `SLURM_ARRAY_TASK_COUNT=2`; pass `--nshards 4` explicitly so the shards keep their patient lists |
+| **Gateway** | Many rapid SSH connections were briefly refused (port 22) on 16 Oct; poll every few minutes, not every few seconds |
+
