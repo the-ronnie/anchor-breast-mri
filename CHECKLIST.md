@@ -127,7 +127,8 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 ## Writing track
 
 - [x] Data card v1
-- [ ] Methods: data + baselines
+- [~] Report draft v0.1 (`report/ANCHOR_report_draft.md`): all sections except the four-visit study; format / length still unknown
+- [x] Methods: data + baselines (in the draft)
 - [ ] Mid-term slides (Tier 2)
 - [ ] Results 1 and 2; discussion ("the bar we do not yet clear")
 - [ ] Final report (CLAIM / TRIPOD+AI), talk, code release

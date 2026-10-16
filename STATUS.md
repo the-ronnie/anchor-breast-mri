@@ -48,6 +48,8 @@ ssh ada2 'squeue -u $USER; ls ~/anchor/data/derived/long/features | wc -l; ls ~/
 
 Resubmitting is safe (finished patients are skipped).
 
+**Report:** draft v0.1 in [report/ANCHOR_report_draft.md](report/ANCHOR_report_draft.md) (every number cites a file in `reports/`; section 6 waits for the four-visit run).
+
 **Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then (low priority) the GPU version of A2, E1 / E2, C2 / C4, report.
 
 ## What is running and how to check
