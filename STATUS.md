@@ -1,4 +1,4 @@
-# STATUS (last updated Fri 16 Oct 2026, 21:45 IST)
+# STATUS (last updated Fri 16 Oct 2026, 23:00 IST)
 
 **Owner from 16 Oct: Ekansh** (all remaining work). Rohan's handoff: [HANDOFF_NOTES.md](HANDOFF_NOTES.md). Tiers 0–4 below are Rohan's (12–14 Oct).
 
@@ -41,6 +41,8 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 | **E2** NACT-Pilot external test ([e2_summary.md](reports/e2_summary.md)) | Pre-registered one-shot test on 46 labelled patients (41 residual, 5 pCR): the guarantee held for every model; ANCHOR-tab-core missed 0 / 41 (95% CI 0–0.086). Too few pCR for yield. Fused ANCHOR pending Ada GPUs |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 
+**Laptop work (16 Oct evening).** NACT-Pilot (E2) was processed on the laptop CPU (`--cohort nact --no-nnunet`, 64 / 64, 0 errors) into `data/derived_nact/` (features, radiomics, 64 crops ≈ 530 MB; not in git). Lessons: the laptop's `/tmp` is RAM (tmpfs); the frozen pipeline left ≈ 85 MB of ANTs transforms per patient there, which caused out-of-memory kills (fixed: transforms are now deleted after each patient; laptop runs use `TMPDIR=~/anchor_work/tmp` and a `systemd-run` memory cap). Big laptop ↔ Ada transfers only on the IIIT LAN (VPN measured 0.10–0.17 MB/s).
+
 **Running: four-visit pipeline (B1–B3 data).** `anchor.longitudinal` (new) on all 865 patients, 4 GPU shards (`sbatch --array=0-3 scripts/ada_long.sbatch`, job 24250, started 16 Oct 20:40). Rate after 1 h: 35 / 865 done, 0 errors, 5–7 min per patient per shard → **ETA Sat 17 Oct ≈ 22:00 IST**. Pilot on 3 patients: non-registration T0/T3 features identical to the frozen pipeline (46 / 46 keys), direct bed within 1%, 3.5–6 min per patient, 5.3 GB peak RAM; Outputs: `data/derived/long/{features,crops,qc,logs}` (64³ × 1.5 mm crops, ≈ 5 MB / patient). Check:
 
 ```bash
@@ -50,6 +52,8 @@ ssh ada2 'squeue -u $USER; ls ~/anchor/data/derived/long/features | wc -l; ls ~/
 Resubmitting is safe (finished patients are skipped).
 
 **Report:** draft v0.1 in [report/ANCHOR_report_draft.md](report/ANCHOR_report_draft.md) (every number cites a file in `reports/`; section 6 waits for the four-visit run).
+
+**Pending on Ada GPUs:** score the Siamese CNN (frozen weights) on the NACT crops → fused ANCHOR on NACT (`scripts/evaluate_nact.py --unlock` picks up `preds/anchor_ext_nact.csv` automatically; rerunning it re-reads the labels, so log the reason). Needs the NACT crops on Ada (upload on LAN) or a rerun of the NACT pipeline on Ada.
 
 **Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then (low priority) the GPU version of A2, E1 / E2, C2 / C4, report.
 

@@ -15,6 +15,7 @@ Course project, *Topics in AI for Healthcare* (IIIT Hyderabad), with MNJ Institu
 | pCR patients cleared | 32% | 60% |
 | NPV of the cleared group | 0.76 | 0.69 |
 
+- Second external test, Breast-MRI-NACT-Pilot (46 labelled, 41 residual): the guarantee held for every tabular model; ANCHOR-tab-core missed 0 / 41 (95% CI 0–8.6%) ([E2](reports/e2_summary.md)).
 - Pre-treatment segmenters fail after chemotherapy: MAMA-MIA nnU-Net marks "tumour" in 91% of pCR patients at T3.
 - Models using site-specific features (BPE proxy, bed enhancement fraction) broke the guarantee externally (FNR 0.22–0.23).
 - With biopsy: ANCHOR triage + a 50%-sensitive core biopsy misses 2–4% of residual cancers, with 13–21 biopsies per 100 patients sparing 10–15 surgeries ([A5](reports/a5_summary.md)).
@@ -52,6 +53,8 @@ sbatch --array=0-3 scripts/ada_long.sbatch             # four-visit pipeline
 ```
 
 Unit tests: `python -m pytest tests/`.
+
+**Laptop imaging runs (small cohorts, e.g. NACT-Pilot).** The frozen pipeline also runs on a laptop CPU without nnU-Net (`python -m anchor.pipeline --cohort nact --no-nnunet`, ≈ 45 s / patient, ≈ 3–4 GB RAM). ANTsPy needs Python ≤ 3.12 (`uv venv -p 3.12`). Keep envs, downloads and `TMPDIR` on disk (not in a RAM-backed `/tmp`), run one heavy process at a time inside a memory cap (`systemd-run --user --property=MemoryMax=5G ...`), and quote paths that contain spaces.
 
 ## Data
 

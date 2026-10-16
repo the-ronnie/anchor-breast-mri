@@ -147,5 +147,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)
 - [ ] C2 bed margin, C4 phase-count robustness
-- [ ] D1–D4, E1–E2, G1–G4 (E3 MNJ: optional, not expected)
+- [x] E2 NACT-Pilot external test, tabular models (`reports/e2_summary.md`); [ ] fused ANCHOR on NACT (needs Ada GPU)
+- [ ] E1 QIN-Breast: deferred (no DCE tumour / VOI masks; would need a segmentation route)
+- [ ] D1–D4, G1–G4 (E3 MNJ: optional, not expected)
 
