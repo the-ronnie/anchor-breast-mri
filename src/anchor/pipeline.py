@@ -348,6 +348,11 @@ def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lam
             a.axis("off")
         fig.tight_layout(); fig.savefig(OUT / "qc" / f"{pid}.png", dpi=90); plt.close(fig)
 
+    for f in list(reg["fwdtransforms"]) + list(reg["invtransforms"]):  # ANTs leaves ~85 MB of transforms in TMPDIR
+        try:
+            os.remove(f)
+        except OSError:
+            pass
     r["total_sec"] = round(time.time() - t_start, 1)
     return r
 
