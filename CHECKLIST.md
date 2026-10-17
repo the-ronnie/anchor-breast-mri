@@ -150,5 +150,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] C4 phase-count robustness
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
 - [ ] E1 QIN-Breast: deferred (no DCE tumour / VOI masks; would need a segmentation route)
-- [ ] D1–D4, G1–G4 (E3 MNJ: optional, not expected)
+- [x] Round 2 (17 Oct): E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC (`reports/e3_c3b_summary.md`, `reports/c6_d3_summary.md`)
+- [ ] Round 2 remaining: learning curve, ANCHOR v2, subtype-aware model, three-way decision, QIN-Breast, demo app
+- [ ] D1, D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 
