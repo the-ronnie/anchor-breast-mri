@@ -111,7 +111,7 @@ def main():
     out = {"n": len(dn), "n_residual": int(dn.y.sum()), "excluded": excl,
            "subtypes": dn.subtype.value_counts().to_dict(), "models": {}}
     L = ["# E2: Breast-MRI-NACT-Pilot external test (one shot)", "",
-         f"Pre-registration: [e2_nact_preregistration.md](e2_nact_preregistration.md). Unlocked once (logged). "
+         f"Pre-registration: [e2_nact_preregistration.md](e2_nact_preregistration.md). Every read of the outcome sheet is logged in `test_access_log.csv` (16 Oct: tabular models; 17 Oct: deep / fused added, tabular rows unchanged). "
          f"Cohort: {n_all} processed → {len(dn)} labelled with receptor status ({int(dn.y.sum())} residual, "
          f"{int((dn.y == 0).sum())} pCR); excluded {excl}. Subtypes: {out['subtypes']}.", "",
          "| Model | AUROC (95% CI) | α | Cleared | % of pCR cleared | Observed FNR (95% CI) | Mondrian FNR | Held? |",

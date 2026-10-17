@@ -38,7 +38,7 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 | **A3** per-subtype guarantees ([a3_summary.md](reports/a3_summary.md)) | Mondrian with OOF-augmented calibration controls FNR in every subtype inside I-SPY 2 but clears only 14% of pCR (vs 43%); does not transfer (HR+/HER2− breaks on I-SPY 1) |
 | **C3** vendor audit ([c3_summary.md](reports/c3_summary.md)) | Pooled threshold protects GE (FNR 0.06) but not Siemens / Philips (0.14–0.15) inside I-SPY 2; per-vendor thresholds even this out but transfer worse |
 | **A2** (tabular / fusion layer) decision-focused training ([a2_summary.md](reports/a2_summary.md)) | Tail-focused pairwise loss does not raise the certified yield (pure: 34% → 15–22%; light blend: +3–6 points on cal, not replicated on test / I-SPY 1). GPU version deprioritised |
-| **E2** NACT-Pilot external test ([e2_summary.md](reports/e2_summary.md)) | Pre-registered one-shot test on 46 labelled patients (41 residual, 5 pCR): the guarantee held for every model; ANCHOR-tab-core missed 0 / 41 (95% CI 0–0.086). Too few pCR for yield. Fused ANCHOR pending Ada GPUs |
+| **E2** NACT-Pilot external test ([e2_summary.md](reports/e2_summary.md)) | Pre-registered one-shot test on 46 labelled patients (41 residual, 5 pCR): the guarantee held for every model; ANCHOR (fused) and ANCHOR-tab-core both missed 0 / 41 (95% CI 0–0.086). Too few pCR (5) for yield |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 
 **Laptop work (16 Oct evening).** NACT-Pilot (E2) was processed on the laptop CPU (`--cohort nact --no-nnunet`, 64 / 64, 0 errors) into `data/derived_nact/` (features, radiomics, 64 crops ≈ 530 MB; not in git). Lessons: the laptop's `/tmp` is RAM (tmpfs); the frozen pipeline left ≈ 85 MB of ANTs transforms per patient there, which caused out-of-memory kills (fixed: transforms are now deleted after each patient; laptop runs use `TMPDIR=~/anchor_work/tmp` and a `systemd-run` memory cap). Big laptop ↔ Ada transfers only on the IIIT LAN (VPN measured 0.10–0.17 MB/s).
@@ -53,7 +53,7 @@ Resubmitting is safe (finished patients are skipped).
 
 **Report:** draft v0.1 in [report/ANCHOR_report_draft.md](report/ANCHOR_report_draft.md) (every number cites a file in `reports/`; section 6 waits for the four-visit run).
 
-**Pending on Ada GPUs:** score the Siamese CNN (frozen weights) on the NACT crops → fused ANCHOR on NACT (`scripts/evaluate_nact.py --unlock` picks up `preds/anchor_ext_nact.csv` automatically; rerunning it re-reads the labels, so log the reason). Needs the NACT crops on Ada (upload on LAN) or a rerun of the NACT pipeline on Ada.
+**Done 17 Oct:** NACT crops uploaded on LAN; Siamese / B5 scored with the frozen weights (`scripts/score_external_deep.py`, I-SPY 1 re-score reproduces to 3e-8); fused ANCHOR on NACT added to E2.
 
 **Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then (low priority) the GPU version of A2, E1 / E2, C2 / C4, report.
 

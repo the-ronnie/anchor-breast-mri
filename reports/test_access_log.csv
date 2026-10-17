@@ -5,3 +5,4 @@ utc_time,user,gate,pred_file,reason
 2026-10-14T11:02:13+00:00,ronnie,tier4_external_ispy1,I-SPY-1-All-Patient-Clinical-and-Outcome-Data.xlsx,"T4.2 one-shot I-SPY 1 external test after Tier 3 freeze (tag tier3-freeze, eebc962), per reports/tier4_preregistration.md"
 2026-10-14T11:03:43+00:00,ronnie,final,"preds/{ANCHOR_fused,ANCHOR_tab_core,B2,B1,B0}.csv","Final gate: subgroup audit, decision curves, failure list, T2.3 re-split variance (frozen models)"
 2026-10-16T17:20:03+00:00,ekansh-the-great,e2_external_nact,SharedClinicalAndRFS.xls,"E2 one-shot NACT-Pilot external test (tabular models; deep / fused pending GPU), per reports/e2_nact_preregistration.md"
+2026-10-17T12:24:10+00:00,ekansh-the-great,e2_external_nact,SharedClinicalAndRFS.xls,"E2: add pre-specified deep (Siamese, B5) and fused ANCHOR scores (frozen weights, scored 17 Oct); tabular rows unchanged"
