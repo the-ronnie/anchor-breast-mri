@@ -14,8 +14,8 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 
 - **Own accounts only.** Ada policy prohibits account sharing, even within one project; each person runs jobs only under their own account. Data moves between people through the project backup (section 7), never by logging into someone else's account or by granting access between accounts.
 - **Access.** Key-based SSH to `ada-gw1.iiit.ac.in` from the IIIT LAN or VPN. Never put passwords in files or chats.
-- **Claude Code.** Non-interactive remote commands: `ssh -o BatchMode=yes $ADA '…'`.
-  - Inline remote commands that read system files can still be blocked by the permission system.
+- **Scripted access.** Non-interactive remote commands: `ssh -o BatchMode=yes $ADA '…'`.
+  - Inline remote commands that read system files can be blocked by local command-permission tools.
   - Run larger remote scripts as `ssh -o BatchMode=yes $ADA 'bash -l -s' < script.sh`.
 - **Never use gnode022** (team request). Every job adds `--exclude=gnode022`.
 - **Never install with `sbatch --wrap`.** `--wrap` runs under `/bin/sh`, so `source` fails and pip falls back to the system Python and `~/.local`. This happened once on 12 Oct and was cleaned up: `~/.local/bin` and `~/.local/lib` were created by that job and removed; `~/.local/share` is original. Always use a bash script file.
