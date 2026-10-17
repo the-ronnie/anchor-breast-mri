@@ -19,6 +19,8 @@ Course project, *Topics in AI for Healthcare* (IIIT Hyderabad), with MNJ Institu
 - Pre-treatment segmenters fail after chemotherapy: MAMA-MIA nnU-Net marks "tumour" in 91% of pCR patients at T3.
 - Models using site-specific features (BPE proxy, bed enhancement fraction) broke the guarantee externally (FNR 0.22–0.23).
 - With biopsy: ANCHOR triage + a 50%-sensitive core biopsy misses 2–4% of residual cancers, with 13–21 biopsies per 100 patients sparing 10–15 surgeries ([A5](reports/a5_summary.md)).
+- Deployment tools: ~30 labelled local patients re-certify a broken threshold, an anytime-valid monitor flags a broken guarantee within ~70 patients, and the guarantee transfers across trial-site collections but is weaker on held-out Siemens / Philips scanners ([A1](reports/a1_summary.md), [E3](reports/e3_c3b_summary.md)).
+- Four-visit study (T0–T3, 865 patients): the segmenter's false "tumour" rate in pCR stays ≥ 90% through treatment; a staged rule certifies 18% of pCR patients at 12 weeks; trajectory features raise the certified yield ([B1–B4](reports/b_summary.md)).
 - The rule is a **triage to biopsy**, not an omission rule: the misses are mostly RCB II–III and half relapse ([C5](reports/c5_summary.md)).
 
 Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_gate.md`, extension results in `reports/*_summary.md`.

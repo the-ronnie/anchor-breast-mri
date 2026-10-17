@@ -1,31 +1,32 @@
-# STATUS (last updated Fri 16 Oct 2026, 23:00 IST)
+# STATUS (last updated Sat 17 Oct 2026, 19:45 IST)
 
-**Owner from 16 Oct: Ekansh** (all remaining work). Rohan's handoff: [HANDOFF_NOTES.md](HANDOFF_NOTES.md). Tiers 0–4 below are Rohan's (12–14 Oct).
+**Owner from 16 Oct: Ekansh** (all remaining work; Rohan did Tiers 0–4, 12–14 Oct, see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). Final formal report due **end of November 2026**; until then the focus is experiments. MNJ data is not expected and nothing depends on it.
 
-Read this first when resuming. Details are in [CHECKLIST.md](CHECKLIST.md) (item-by-item), [PROJECT_PLAN.md](PROJECT_PLAN.md) (tiers), [ADA_SETUP.md](ADA_SETUP.md) (cluster) and [reports/DATA_CARD.md](reports/DATA_CARD.md) (cohort).
+Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md](CHECKLIST.md) (item by item) · [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) (menu + status box) · [ADA_SETUP.md](ADA_SETUP.md) (cluster, section 7 = second-account lessons) · [reports/DATA_CARD.md](reports/DATA_CARD.md) · proposal PDF in `docs/`.
 
-Proposal: Claude Doc *Final Proposal: When Can Surgery Be Safely Avoided?*, https://claude.ai/code/artifact/865ff753-5568-4a1a-b51e-65163dfe6a21
+## ▶ Resume here (17 Oct, 19:45 IST)
 
-## Where we are
+**Where things live.** Code: GitHub `the-ronnie/anchor-breast-mri` (`master`, everything pushed except anything after this line). Laptop working copy: `~/Music/Topic in Ai/anchor-breast-mri` (quote the path: it has spaces). Laptop heavy-tool env: `~/anchor_work/nactenv` (Python 3.12, ANTsPy, idc-index, gradio; keep envs / downloads / `TMPDIR` out of `/tmp`, which is RAM). Ada: project account via `ssh ada2`, project at `~/anchor`, env `~/envs/anchor` (only on compute nodes), **submit jobs from `~/anchor`** (relative log paths), QoS allows **4 jobs** at a time. Big laptop ↔ Ada transfers only on the IIIT LAN (VPN ≈ 0.1 MB/s); small files (features, preds, logs) are fine over VPN.
 
-| Tier | State |
-|---|---|
-| 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates, report format). MNJ data is not expected and not depended on |
-| 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
-| 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
-| 3 ANCHOR deep | **DONE, frozen** (tag `tier3-freeze`). ANCHOR fused cal AUROC 0.786 (p = 0.040 vs B2), 33% of pCR cleared at α = 10% (≈ tab-core 34%); "good" criterion not met. [reports/tier3_gate.md](reports/tier3_gate.md) |
-| 4 External (I-SPY 1) | **DONE.** One-shot unlock 14 Oct: ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared (n = 112). Subgroups, decision curves, failure gallery, T2.3 done. [reports/tier4_external.md](reports/tier4_external.md), [reports/tier4_final.md](reports/tier4_final.md) |
-| 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
+**Running on Ada (check with `ssh ada2 'squeue -u $USER'`):**
 
-Git: `e164061` (Tier 0), `60b7f88` (extensions plan + feature v2), `738df96` (GCS downloads). Plan: commit after each tier.
+| Job | What | ETA (IST) | Output |
+|---|---|---|---|
+| 25354 `anchor_dlong` | B5 control: T0 + T3 Siamese on 64³ crops (`--model anchor_t0t3_64`) | Sun 18 Oct ≈ 02:30 | `~/anchor/preds/anchor_t0t3_64{,_seeds}.csv`, weights in `~/anchor/models` |
+| 25353 `anchor_dlong` | B5 four-visit model (`--model anchor_seq`) | Sun 18 Oct ≈ 06:00–06:30 | `~/anchor/preds/anchor_seq{,_seeds}.csv` |
+| 25437 `long_i1` (2 shards) | four-visit pipeline on I-SPY 1 (`anchor.longitudinal --cohort ispy1`, `ANCHOR_DERIVED=~/anchor/data/derived_ispy1`); pilot on 2 patients matched the frozen features exactly | Sat 17 Oct ≈ 23:00 | `~/anchor/data/derived_ispy1/long/{features,crops,logs}` |
 
-New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --model M` (1 GPU; fp16 memory-mapped input cache on node `/scratch`). Laptop analysis venv: `<scratchpad>/venv` (system site-packages + openpyxl).
+Progress: `grep -h "fold\|seed" ~/anchor/logs/anchor_dlong_2535*.out`, `ls ~/anchor/data/derived_ispy1/long/features | wc -l`. A died job can be resubmitted; finished patients / outputs are skipped or rewritten.
 
-## Update 16 Oct 2026 (Ekansh)
+**Next steps, in order:**
+1. When `long_i1` ends: pull `data/derived_ispy1/long/{features,logs}` to the laptop (small; `ssh ada2 'cd ~/anchor/data/derived_ispy1/long && tar czf - features logs' | tar xzf - -C data/derived_ispy1/long`).
+2. When both B5 jobs end: copy `preds/anchor_seq*.csv`, `preds/anchor_t0t3_64*.csv` to the laptop `preds/` (force-add to git: `preds/` is gitignored).
+3. `python3 scripts/v2_evaluate.py --check` → applies the **pre-registered** deep-branch rule ([reports/v2_preregistration.md](reports/v2_preregistration.md)) on train / cal only. Current check without B5: v2-tab cal AUROC 0.793 vs frozen fused 0.786; cal-halves yield 36% vs 33%.
+4. `python3 scripts/v2_evaluate.py --unlock --reason "..."` → **one** logged look at the I-SPY 2 test split + I-SPY 1 transfer → write `reports/v2_summary.md`; also evaluate the B4 staged rule externally on I-SPY 1 with the new I-SPY 1 four-visit features (post hoc unless added to the pre-registration first).
+5. Write the B5 result (four-visit CNN vs its T0 + T3 control, and vs the frozen Siamese) as `reports/b5_summary.md`.
+6. Parked until experiments are finished: demo app (`app/anchor_demo.py`, works with NACT crops; I-SPY crops need a LAN copy), report (draft v0.1 in `report/`).
 
-**Setup.** Data restored on Ekansh's Ada account from the OneDrive backup (sha256 verified against `MANIFEST.txt`) with `scripts/restore_backup.sh`; env `~/envs/anchor` rebuilt; unit tests pass; Tier 1 / Tier 3 scripts reproduce the committed predictions exactly (B3 radiomics within 9e-4). Ada job scripts now write logs to `logs/` relative to the submit directory: **submit from `~/anchor`**.
-
-**New analyses (CPU, laptop; each has a `reports/*_summary.md`):**
+## Results so far (all committed; each row links its summary)
 
 | Item | Result |
 |---|---|
@@ -50,101 +51,26 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 | **A8** three-way decision ([a8_summary.md](reports/a8_summary.md)) | Joint high-probability guarantee (LTT) valid; deferral adds little; high-probability rule transfers well (I-SPY 1 FNR 0.073) |
 | **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Deferred: no receptor status, last scan not always pre-surgery, no DCE masks |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
-
-**Laptop work (16 Oct evening).** NACT-Pilot (E2) was processed on the laptop CPU (`--cohort nact --no-nnunet`, 64 / 64, 0 errors) into `data/derived_nact/` (features, radiomics, 64 crops ≈ 530 MB; not in git). Lessons: the laptop's `/tmp` is RAM (tmpfs); the frozen pipeline left ≈ 85 MB of ANTs transforms per patient there, which caused out-of-memory kills (fixed: transforms are now deleted after each patient; laptop runs use `TMPDIR=~/anchor_work/tmp` and a `systemd-run` memory cap). Big laptop ↔ Ada transfers only on the IIIT LAN (VPN measured 0.10–0.17 MB/s).
-
-**Four-visit pipeline (B1–B3 data): finished 17 Oct, 865 / 865, 0 errors.**
-
-**Running (17 Oct 18:20 IST): B5 four-visit deep model** `anchor.models.deep_long` (64³ crops, shared ResNet-18 per visit; `anchor_seq` = T0–T3 with T1 / T2 deltas, `anchor_t0t3_64` = T0 + T3 control on the same crops). Ada jobs 25353 / 25354, ≈ 16 h each (40 epochs, 5 folds + 5 seeds); weights saved to `~/anchor/models`. `anchor.longitudinal` (new) on all 865 patients, 4 GPU shards (`sbatch --array=0-3 scripts/ada_long.sbatch`, job 24250, started 16 Oct 20:40). Rate after 1 h: 35 / 865 done, 0 errors, 5–7 min per patient per shard → **ETA Sat 17 Oct ≈ 22:00 IST**. Pilot on 3 patients: non-registration T0/T3 features identical to the frozen pipeline (46 / 46 keys), direct bed within 1%, 3.5–6 min per patient, 5.3 GB peak RAM; Outputs: `data/derived/long/{features,crops,qc,logs}` (64³ × 1.5 mm crops, ≈ 5 MB / patient). Check:
-
-```bash
-ssh ada2 'squeue -u $USER; ls ~/anchor/data/derived/long/features | wc -l; ls ~/anchor/data/derived/long/logs'
-```
-
-Resubmitting is safe (finished patients are skipped).
-
-**Report:** draft v0.1 in [report/ANCHOR_report_draft.md](report/ANCHOR_report_draft.md) (every number cites a file in `reports/`; section 6 waits for the four-visit run).
-
-**Done 17 Oct:** NACT crops uploaded on LAN; Siamese / B5 scored with the frozen weights (`scripts/score_external_deep.py`, I-SPY 1 re-score reproduces to 3e-8); fused ANCHOR on NACT added to E2.
-
-**Next:** B1 trajectory atlas / phenotypes, B2 shrinkage-pattern analysis, B3 segmentation-shift curve, B4 staged T2 / T3 certification once the run lands; then (low priority) the GPU version of A2, E1 / E2, C2 / C4, report.
-
-## What is running and how to check
-
-```bash
-ssh -o BatchMode=yes ada 'squeue -u $USER -h -o "%i %j %T %M %N"'
-ssh -o BatchMode=yes ada 'grep -l "feat_version\": 2" ~/anchor/data/derived/features/*.json | wc -l'
-ssh -o BatchMode=yes ada 'ls ~/anchor/data/derived/logs'
-```
-
-The first command shows the jobs. The second counts patients done, out of 865. The third lists failed patients (`*.err`).
-
-**If a shard died** (OOM, timeout or node failure), resubmit it; finished patients are skipped:
-
-```bash
-ssh -o BatchMode=yes ada 'cd ~/anchor && sbatch -c 5 --mem-per-cpu=3G scripts/ada_pipeline.sbatch --shard K --nshards 4'
-```
-
-**When all 4 shards finish:**
-
-1. **Retry failures.** Delete their `.err` files, then rerun with `--pids p1,p2,...`. Known: 209967 (I/O error, transient), 213672 (missing PE2 at T0, now handled).
-2. **Radiomics on Ada.** CPU job on `u22`, no GPU:
-   ```bash
-   python -m anchor.features.radiomics_lite
-   ```
-   It writes `data/derived/radiomics.csv`. Run it from `~/anchor` with `PYTHONPATH=src` and `~/envs/anchor` activated.
-3. **Copy to the laptop** (small): `features/`, `radiomics.csv`:
-   ```bash
-   ssh -o BatchMode=yes ada 'cd ~/anchor/data/derived && tar czf - features radiomics.csv' | tar xzf - -C data/derived/
-   ```
-4. **Tier 1 baselines (laptop):**
-   ```bash
-   <venv-with-sklearn>/python scripts/baselines_tier1.py data/derived
-   ```
-   It writes `preds/B*.csv`, `preds/ANCHOR_tab_bed.csv` and `reports/tier1_baselines.md`. The laptop venv used so far is `/tmp/.../scratchpad/idcenv` (pandas, sklearn, scipy, openpyxl, idc-index). Recreate it if `/tmp` was cleared.
-5. **Also report "B2-published"** (`scripts/baselines_prelim.py`, published Li 2020 features, 384 patients) as the reference bar, since our BPE cannot replicate the published BPE.
-6. **Tier 1 gate.** Run the locked test evaluation once:
-   ```bash
-   python scripts/evaluate_test.py preds/B1_ftv_T3.csv --gate tier1 --reason "Tier 1 gate"
-   ```
-   Then update CHECKLIST, commit "Tier 1".
-7. **Tier 2:**
-   ```bash
-   python scripts/tier2_rule_out.py preds/B*.csv preds/ANCHOR_tab_bed.csv
-   ```
-   Then the N3 table (already in `tier1_baselines.md`), the gate via `evaluate_test.py --gate tier2`, and commit.
-8. **Tier 3:** GPU jobs:
-   ```bash
-   python -m anchor.models.deep --model b5_t3 | anchor | anchor_nobed | anchor_t3only
-   ```
-   These run on `~/anchor/data/derived/crops`; 4 GPUs in parallel, one model each. **Test one first with `--epochs 2 --seeds 1`.**
-
-## Dry run on 788 patients (13 Oct, train / cal only)
-
-| Model | CV AUROC | Cal AUROC |
-|---|---|---|
-| B0 clinical | 0.700 | 0.717 |
-| B1 FTV T3 + change | 0.674 | 0.696 |
-| B2 multi-feature + subtype | 0.724 | 0.754 |
-| B4 nnU-Net volumes | 0.693 | 0.733 |
-| ANCHOR-tab (B2 + bed features) | **0.769** | **0.787** |
-
-Bed residual FTV alone 0.730 (vs T3 FTV 0.682). nnU-Net non-empty at T3 in 90% of pCR (n = 214). Rule-out at α = 10% (cal half-splits): % of pCR cleared B0 32.5, B2 34.6, ANCHOR-tab 38.1; Mondrian FNR slightly above α (0.11).
-Note: the 52% on the 12 Oct slides came from the published-feature subset (92 cal patients) and was optimistic.
-
-## Key results so far (train / cal only; test untouched)
-
-| Result | Value |
-|---|---|
-| Eligible cohort | 865 (T0 + T3 masks, pCR). Split 517 / 173 / 175 |
-| FTV pipeline | Reproduces published UCSF FTV **exactly** (Spearman 1.000) |
-| Expert-mask alignment | Index-space flip rule; expert vs UCSF FTV Dice ≈ 0.6 |
-| nnU-Net at T0 vs expert | Dice median 0.88–0.91 (out-of-fold models) |
 | **Segmentation shift (N3), interim n = 187** | At T3 nnU-Net is **non-empty in 93% of pCR patients**; T3 Dice vs UCSF FTV ≈ 0.006 |
-| Registration (SyNRA, early phase) | Warped-VOI Dice 0.71; residual T3 FTV inside bed 53% vs 29% without registration |
-| Preliminary B2 (published features, n = 217 / 92) | Train-CV 0.75, cal 0.82 (matches published 0.81) |
-| Interim (v1 features, n = 138 / 49) | B0 clinical ≈ 0.69; ANCHOR-tab-bed ≈ 0.68; bed residual-FTV single feature ≈ 0.70 (strongest) |
-| Conformal (prelim B2b, cal halves) | α = 10% → mean FNR 0.096, yield 23% of all / 52% of pCR |
+
+Tier-level headline (Tiers 0–4, Rohan): ANCHOR (fused) I-SPY 2 test AUROC 0.846, FNR 0.052 at α = 10%, 32% of pCR cleared; I-SPY 1 external FNR 0.098 (0.043–0.183), 60% cleared; segmenter "tumour" in 91% of pCR patients at T3.
+
+## Where we are
+
+| Tier | State |
+|---|---|
+| 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates, report format). MNJ data is not expected and not depended on |
+| 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
+| 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
+| 3 ANCHOR deep | **DONE, frozen** (tag `tier3-freeze`). ANCHOR fused cal AUROC 0.786 (p = 0.040 vs B2), 33% of pCR cleared at α = 10% (≈ tab-core 34%); "good" criterion not met. [reports/tier3_gate.md](reports/tier3_gate.md) |
+| 4 External (I-SPY 1) | **DONE.** One-shot unlock 14 Oct: ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared (n = 112). Subgroups, decision curves, failure gallery, T2.3 done. [reports/tier4_external.md](reports/tier4_external.md), [reports/tier4_final.md](reports/tier4_final.md) |
+| 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
+
+## Infrastructure notes (16–17 Oct)
+- Data restored on the project Ada account from the OneDrive backup (`scripts/restore_backup.sh`, sha256 verified); Tier 1 / Tier 3 scripts reproduce the committed predictions.
+- Pipeline fixes: nnU-Net weights unpacked privately then renamed (shards on one node raced); ANTs transforms deleted after each patient (they filled RAM-backed `/tmp` on the laptop and caused OOM kills).
+- NACT-Pilot was processed on the laptop CPU (`--cohort nact --no-nnunet`) inside `systemd-run --user --property=MemoryMax=5G`; crops were uploaded to Ada on the LAN for deep scoring (`scripts/score_external_deep.py`, I-SPY 1 re-score reproduces the committed scores to 3e-8).
+- Test-split / outcome accesses are all logged in `reports/test_access_log.csv` (Tier gates ×4, I-SPY 1 unlock, NACT ×2).
 
 ## Decisions made (don't revisit without reason)
 
@@ -159,13 +85,16 @@ Note: the 52% on the 12 Oct slides came from the published-feature subset (92 ca
 - **Crops:** 96³ at 1 mm in T3 space. T0 is warped. Contents: pre / early / late phases + masks.
 - **Test split** is touched only through `scripts/evaluate_test.py` at gates (logged in `reports/test_access_log.csv`).
 - **The laptop is not used for bulk data** (< 0.7 MB/s from IDC; 15 GB free). Only small files and HF weights go through it.
+- **Four-visit crops:** 64³ at 1.5 mm in T3 space (same 96 mm field of view), all visits warped directly to T3.
+- **ANCHOR v2** is pre-registered; its features, deep-branch rule and endpoints may not change after the first test access.
 
 ## Open issues / risks
 
 | Issue | Note |
 |---|---|
-| H3 risk | Imaging may not beat clinical variables + volume (as in LIMA); N1 / N3 stand regardless |
-| Mondrian strata | HER2+ strata are too small in cal (15 / 27): pooled threshold used |
-| C5 | pCR wording to confirm in the TCIA data dictionary |
+| Uneven protection | TN / HER2+ and non-GE scanners get worse protection than the average (A3, A7, C3, E3); per-group guarantees cost most of the yield |
+| NPV | ≈ 0.7: the rule is a triage to biopsy, not an omission rule (A4, A5, C5) |
+| External evidence | Both external cohorts are from the UCSF / I-SPY network; QIN-Breast deferred (E1) |
+| C5 (label) | pCR wording to confirm in the TCIA data dictionary |
 | D2 | Han et al. tumour-preserving registration not tried (extension X3) |
-| A6 | Course dates, report format, talk date: still unknown. MNJ data not expected (not depended on) |
+| A6 (logistics) | Course talk date / report format still unknown (report due end of November) |

@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 16 Oct 2026, 20:45. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 17 Oct 2026, 19:45. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -146,13 +146,15 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)
 - [x] C2 bed margin (`reports/c2_summary.md`)
-- [~] B5 trajectory-aware deep model (running, jobs 25353 / 25354)
+- [~] B5 trajectory-aware deep model (running, jobs 25353 / 25354; ETA Sun 18 Oct 02:30 / 06:30)
 - [ ] C4 phase-count robustness
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
 - [x] E1 QIN-Breast feasibility checked 17 Oct: deferred (`reports/e1_qin_feasibility.md`: no subtype, last scan not always pre-surgery, no DCE masks)
 - [x] Round 2 (17 Oct): E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC (`reports/e3_c3b_summary.md`, `reports/c6_d3_summary.md`)
 - [x] Round 2: C7 learning curve, A7 subtype-aware models, A8 three-way decision (`reports/c7_summary.md`, `a7_summary.md`, `a8_summary.md`)
 - [x] Demo app (`app/anchor_demo.py`, Gradio; NACT locally, I-SPY crops to copy on LAN)
-- [ ] Round 2 remaining: ANCHOR v2 (after B5)
+- [~] I-SPY 1 four-visit features (`anchor.longitudinal --cohort ispy1`, job 25437, ETA 17 Oct 23:00)
+- [ ] ANCHOR v2: pre-registered (`reports/v2_preregistration.md`), `scripts/v2_evaluate.py` ready; check + one logged test after B5
+- [ ] Demo app crops for I-SPY 2 / I-SPY 1 (parked to the end; needs LAN)
 - [ ] D1, D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 
