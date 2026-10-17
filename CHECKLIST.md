@@ -107,7 +107,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] X1 4-timepoint segmentation shift (B3, `reports/b_summary.md`)
 - [ ] X2 B6 foundation-encoder baseline (weights via laptop)
 - [ ] X3 Tumour-preserving registration vs ANTs
-- [~] X4 Registration-quality deferral done (C1, `reports/c1_summary.md`); bed-margin sensitivity open
+- [x] X4 Registration-quality deferral (C1) and bed-margin sensitivity (C2)
 - [~] X5 Weighted conformal + local recertification done (A1); vendor / site audit open
 - [x] X6 Second external test: Breast-MRI-NACT-Pilot
 
@@ -145,7 +145,9 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C1 registration-QC deferral (`reports/c1_summary.md`)
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)
-- [ ] C2 bed margin, C4 phase-count robustness
+- [x] C2 bed margin (`reports/c2_summary.md`)
+- [~] B5 trajectory-aware deep model (running, jobs 25353 / 25354)
+- [ ] C4 phase-count robustness
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
 - [ ] E1 QIN-Breast: deferred (no DCE tumour / VOI masks; would need a segmentation route)
 - [ ] D1–D4, G1–G4 (E3 MNJ: optional, not expected)

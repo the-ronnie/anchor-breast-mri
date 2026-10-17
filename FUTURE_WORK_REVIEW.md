@@ -9,7 +9,7 @@ Written after Tiers 0–4 were completed and committed (tags / commits in [STATU
 > **Status (16 Oct 2026, Ekansh).** The menu is approved in full and owned by Ekansh.
 > - **Done** (summaries in `reports/`): A1 local recertification, A2 (tabular layer: no robust gain), A3 per-subtype guarantees, A4 false-omission rate, A5 biopsy pathway, A6 transportability screen, C1 registration-QC deferral, C3 vendor audit, C5 RCB / RFS, **E2 NACT-Pilot external test** (all models incl. fused). E1 QIN-Breast: deferred (no DCE tumour / VOI masks in IDC, only PET segmentations).
 > - **Running:** the four-visit pipeline for B1–B3 (`anchor.longitudinal`, Ada job 24250 / 24254, ETA Sat 17 Oct ≈ 22:00 IST).
-> - **Done 17 Oct:** B1–B4 four-visit study (`reports/b_summary.md`).
+> - **Done 17 Oct:** B1–B4 four-visit study (`reports/b_summary.md`), C2 bed margin (`reports/c2_summary.md`). **Running:** B5 four-visit deep model.
 > - **Next:** A2 GPU version (low priority), E1 / E2, C2 / C4, D3, G1–G3, report.
 > - **Decisions (§6):** (1) all items approved; (2) storage: four-visit crops are 64³ × 1.5 mm (≈ 5 MB / patient), which fits; (3) **MNJ data is not expected: E3 is an optional bonus and no analysis or conclusion depends on it**; recertification (A1) is framed for *any* new site; (4) licences for QIN-Breast labels / mask release: still to check before E1 / G1.
 
