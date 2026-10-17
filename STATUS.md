@@ -45,6 +45,10 @@ New scripts: `scripts/ada_radiomics.sbatch` (CPU), `scripts/ada_deep.sbatch --mo
 | **C3b** label-free harmonisation (same file) | Repairs the BPE breakage on I-SPY 1 without labels (ANCHOR-tab 0.22 → 0.06) but hurts NACT (case-mix shift); not a safe default |
 | **C6** deferral signals ([c6_d3_summary.md](reports/c6_d3_summary.md)) | Seed disagreement helps inside I-SPY 2, registration failure on I-SPY 1; no universal signal |
 | **D3** ADC / diffusion ([c6_d3_summary.md](reports/c6_d3_summary.md)) | 231 ACRIN-6698 patients: no overall gain; TN AUROC 0.74 → 0.78, TN yield 31 → 34% |
+| **C7** learning curve ([c7_summary.md](reports/c7_summary.md)) | Internal guarantee / yield already fine at 50 training patients; external FNR improves 0.19 → 0.12 and stabilises with more training data |
+| **A7** subtype-aware models ([a7_summary.md](reports/a7_summary.md)) | Interactions / separate models do not fix TN / HER2+ protection (trade misses between subtypes, worse transfer) |
+| **A8** three-way decision ([a8_summary.md](reports/a8_summary.md)) | Joint high-probability guarantee (LTT) valid; deferral adds little; high-probability rule transfers well (I-SPY 1 FNR 0.073) |
+| **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Deferred: no receptor status, last scan not always pre-surgery, no DCE masks |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 
 **Laptop work (16 Oct evening).** NACT-Pilot (E2) was processed on the laptop CPU (`--cohort nact --no-nnunet`, 64 / 64, 0 errors) into `data/derived_nact/` (features, radiomics, 64 crops ≈ 530 MB; not in git). Lessons: the laptop's `/tmp` is RAM (tmpfs); the frozen pipeline left ≈ 85 MB of ANTs transforms per patient there, which caused out-of-memory kills (fixed: transforms are now deleted after each patient; laptop runs use `TMPDIR=~/anchor_work/tmp` and a `systemd-run` memory cap). Big laptop ↔ Ada transfers only on the IIIT LAN (VPN measured 0.10–0.17 MB/s).

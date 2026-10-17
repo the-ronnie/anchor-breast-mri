@@ -149,8 +149,9 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [~] B5 trajectory-aware deep model (running, jobs 25353 / 25354)
 - [ ] C4 phase-count robustness
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
-- [ ] E1 QIN-Breast: deferred (no DCE tumour / VOI masks; would need a segmentation route)
+- [x] E1 QIN-Breast feasibility checked 17 Oct: deferred (`reports/e1_qin_feasibility.md`: no subtype, last scan not always pre-surgery, no DCE masks)
 - [x] Round 2 (17 Oct): E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC (`reports/e3_c3b_summary.md`, `reports/c6_d3_summary.md`)
-- [ ] Round 2 remaining: learning curve, ANCHOR v2, subtype-aware model, three-way decision, QIN-Breast, demo app
+- [x] Round 2: C7 learning curve, A7 subtype-aware models, A8 three-way decision (`reports/c7_summary.md`, `a7_summary.md`, `a8_summary.md`)
+- [ ] Round 2 remaining: ANCHOR v2 (after B5), demo app
 - [ ] D1, D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 
