@@ -104,7 +104,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 ## Tier 5: Extensions (if time; details in PROJECT_PLAN.md)
 
 **A. Strengthen the core**
-- [~] X1 4-timepoint segmentation shift (T1, T2): nnU-Net at T1 / T2 inside `anchor.longitudinal` (running, job 24250)
+- [x] X1 4-timepoint segmentation shift (B3, `reports/b_summary.md`)
 - [ ] X2 B6 foundation-encoder baseline (weights via laptop)
 - [ ] X3 Tumour-preserving registration vs ANTs
 - [~] X4 Registration-quality deferral done (C1, `reports/c1_summary.md`); bed-margin sensitivity open
@@ -112,7 +112,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] X6 Second external test: Breast-MRI-NACT-Pilot
 
 **B. New evidence**
-- [ ] X7 Early-decision variant (T0 + T2)
+- [x] X7 Early-decision variant: staged T2 / T3 certification (B4)
 - [ ] X8 DWI / ADC add-on (ACRIN-6698)
 - [ ] X9 Kinetic habitat maps
 - [ ] X10 Self-supervised encoder pretraining
@@ -141,8 +141,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] A4 false-omission rate via conformal selection (`reports/a4_summary.md`)
 - [x] A5 MRI + biopsy pathway (`reports/a5_summary.md`)
 - [x] A6 feature-transportability screen (`reports/a6_summary.md`)
-- [~] B1–B3 four-visit pipeline running (job 24250); analyses after it lands
-- [ ] B4 staged T2 / T3 certification
+- [x] B1–B4 four-visit study (`reports/b_summary.md`)
 - [x] C1 registration-QC deferral (`reports/c1_summary.md`)
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)

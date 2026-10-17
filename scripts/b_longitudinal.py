@@ -34,6 +34,9 @@ from anchor.eval.metrics import bootstrap_ci, clopper_pearson  # noqa: E402
 V = ("T0", "T1", "T2", "T3")
 SUBS = ["HR+/HER2-", "HR+/HER2+", "HR-/HER2+", "TN"]
 ALPHA = 0.10
+FROZEN_CORE = ["log_T0_ftv", "log_T3_ftv", "T0_ftv_ld_mm", "T3_ftv_ld_mm", "T0_ftv_sphericity", "T3_ftv_sphericity", "pch_ftv_ml",
+               "pch_ftv_ld_mm", "bed_resid_ftv_ml", "bed_resid_frac_of_T0_ftv", "bed_T3_pe_mean", "bed_T3_pe_p95",
+               "bed_T3_ser_mean", "bed_T3_washout", "T3_ftv_frac_inside_bed"]
 
 
 def load():
@@ -44,6 +47,8 @@ def load():
     keep = ["patient_id"] + [c for c in F.columns if c.startswith(("nn_T0", "nn_T3")) or c in
                               ("bed_resid_ftv_ml", "reg_qc_voi_dice")]
     d = sp.merge(L, on="patient_id").merge(F[keep], on="patient_id", how="left")
+    Fz = F.assign(log_T0_ftv=np.log1p(F.T0_ftv_ml), log_T3_ftv=np.log1p(F.T3_ftv_ml))[["patient_id"] + FROZEN_CORE]
+    d = d.merge(Fz.rename(columns={c: f"fz_{c}" for c in FROZEN_CORE}), on="patient_id", how="left")
     fz = pd.read_csv(ROOT / "preds/ANCHOR_fused.csv")[["patient_id", "score"]].rename(columns={"score": "fused"})
     d = d.merge(fz, on="patient_id", how="left")
     for tp in V:
@@ -129,8 +134,9 @@ def b2(d, L):
     tc = d[d.split.isin(["train", "cal"])]
     y = tc.y.values
     feats = [c for c in d.columns if c.startswith(("pat", "chg")) and d[c].dtype != object]
-    L += ["## B2: shrinkage pattern and spatial change", "", "Single-feature AUROC for residual disease (train + cal), top 12.", "",
+    L += ["## B2: shrinkage pattern and spatial change", "", "Single-feature AUROC for residual disease (train + cal; features with ≥ 200 patients), top 12.", "",
           "| Feature | n | AUROC |", "|---|---|---|"]
+    feats = [c for c in feats if tc[c].notna().sum() >= 200]  # chg13_* exists only for the few patients without T2
     res = sorted(((auc(y, tc[c].values.astype(float)), c) for c in feats), key=lambda t: -np.nan_to_num(t[0]))
     for a, c in res[:12]:
         L.append(f"| {c} | {int(tc[c].notna().sum())} | {a:.3f} |")
@@ -181,6 +187,29 @@ def staged(cal, test, a2, a3, rng, n=200):
     return pd.DataFrame(hs).mean().to_dict(), rule(cal, test)
 
 
+def joint(cal, test, deltas, rng, alpha=ALPHA, n=200):
+    """Valid staged rule without a union bound: one parameter lam, clear if s2 < lam - delta or fused < lam.
+    The miss indicator is monotone in lam, so CRC on the combined loss controls the total FNR at alpha."""
+    def fit(c, delta):
+        s = np.minimum(c.s2.fillna(np.inf).values + delta, c.fused.values)  # cleared iff s < lam
+        return crc_threshold(s[c.y.values == 1], alpha)
+    def apply(t, lam, delta):
+        at2 = (t.s2.fillna(np.inf).values < lam - delta)
+        at3 = ~at2 & (t.fused.values < lam)
+        y = t.y.values
+        return {"fnr": ((at2 | at3) & (y == 1)).sum() / (y == 1).sum(), "yield": ((at2 | at3) & (y == 0)).sum() / (y == 0).sum(),
+                "yield_t2": (at2 & (y == 0)).sum() / (y == 0).sum(), "fn": int(((at2 | at3) & (y == 1)).sum()), "npos": int((y == 1).sum())}
+    rows = []
+    for delta in deltas:
+        hs = []
+        for _ in range(n):
+            idx = rng.permutation(len(cal)); h = len(cal) // 2
+            a_, b_ = cal.iloc[idx[:h]], cal.iloc[idx[h:]]
+            hs.append(apply(b_, fit(a_, delta), delta))
+        rows.append((delta, pd.DataFrame(hs).mean().to_dict(), apply(test, fit(cal, delta), delta)))
+    return rows
+
+
 def b4(d, L):
     tr, cal, te = (d[d.split == s] for s in ("train", "cal", "test"))
     t2cols = [c for c in ("log_T0_ftv", "log_T1_ftv", "log_T2_ftv", "pch1_ftv_ml", "pch2_ftv_ml", "T2_ftv_ld_mm",
@@ -205,16 +234,24 @@ def b4(d, L):
         lo, hi = clopper_pearson(t["fn"], t["npos"])
         L.append(f"| {a2:.2f} | {a3:.2f} | {h['fnr']:.3f} | {100 * h['yield']:.0f}% ({100 * h['yield_t2']:.0f}%) | "
                  f"{t['fnr']:.3f} ({lo:.2f}–{hi:.2f}) | {100 * t['yield']:.0f}% ({100 * t['yield_t2']:.0f}%) |")
+    L += ["", "Joint staged rule (one parameter λ; clear at T2 if s₂ < λ − δ, otherwise at T3 if fused < λ; CRC on the "
+          "combined miss indicator controls the total FNR at α = 0.10 without a union bound). δ = ∞ is the T3-only rule.", "",
+          "| δ | Cal halves: mean FNR | Cal halves: % pCR cleared (at T2) | Test: FNR (95% CI) | Test: % pCR cleared (at T2) |",
+          "|---|---|---|---|---|"]
+    for delta, h, t in joint(cal, te, (np.inf, 0.3, 0.2, 0.1, 0.0), np.random.default_rng(1)):
+        lo, hi = clopper_pearson(t["fn"], t["npos"])
+        L.append(f"| {delta} | {h['fnr']:.3f} | {100 * h['yield']:.0f}% ({100 * h['yield_t2']:.0f}%) | "
+                 f"{t['fnr']:.3f} ({lo:.2f}–{hi:.2f}) | {100 * t['yield']:.0f}% ({100 * t['yield_t2']:.0f}%) |")
     # trajectory-augmented T3 tabular model
-    core = ["log_T0_ftv", "log_T3_ftv", "T0_ftv_ld_mm", "T3_ftv_ld_mm", "T0_ftv_sphericity", "T3_ftv_sphericity", "pch3_ftv_ml",
-            "pch3_ftv_ld_mm", "bed_resid_ftv_ml", "bed3_resid_frac_of_T0_ftv", "bed3_pe_mean", "bed3_ser_mean", "bed3_washout"]
+    core = [f"fz_{c}" for c in FROZEN_CORE]  # the frozen ANCHOR-tab-core inputs, values from the frozen pipeline
     traj = [c for c in ("pch1_ftv_ml", "pch2_ftv_ml", "bed2_resid_ftv_ml", "chg12_persist", "chg23_persist", "chg23_new_frac",
                         "pat3_radial_mean") if c in d]
     core = [c for c in core if c in d]
+    assert len(core) == len(FROZEN_CORE), "frozen core features missing"
     L += ["", "T3 tabular model with vs without trajectory features (logistic, fit on train; CRC α = 0.10 on cal).", "",
           "| Inputs | Cal AUROC | Cal halves: mean FNR | Cal halves: % pCR cleared | Test AUROC | Test FNR | Test % pCR cleared |",
           "|---|---|---|---|---|---|---|"]
-    for name, cols in (("T0 + T3 (core)", core), ("T0 + T3 + trajectory", core + traj)):
+    for name, cols in (("frozen ANCHOR-tab-core inputs (T0 + T3)", core), ("same + T1 / T2 trajectory", core + traj)):
         f = fit_lr(tr, cols)
         dd = d.assign(fused=f(d))  # reuse the staged() evaluator with alpha2 = 0
         cal, te = dd[dd.split == "cal"], dd[dd.split == "test"]
