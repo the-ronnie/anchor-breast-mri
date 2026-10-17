@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 import SimpleITK as sitk
 
-from anchor.pipeline import (OUT, ROOT, SCR, Segmenter, arr, crop_iso, dice, dilate_mm, expert_ispy2,
+from anchor.pipeline import (EXPERT, OUT, ROOT, SCR, Segmenter, arr, crop_iso, dice, dilate_mm, expert_ispy2,
                              from_ants, kinetic_feats, load_tp_ispy2, shape_feats, to_ants)
 from anchor.io.volser import resample_iso, resample_to, volume_ml
 
@@ -147,15 +147,15 @@ def centroid(mask_im):
 
 
 # ---------------------------------------------------------------- per patient
-def process_patient(pid, load_tp, visits, seg, qc=False):
+def process_patient(pid, load_tp, visits, seg, qc=False, expert=expert_ispy2, nn_key=lambda p: f"ISPY2_{p}"):
     t_start = time.time()
-    r = {"pid": int(pid), "feat_version": FEAT_VERSION, "visits": list(visits)}
+    r = {"pid": int(pid) if str(pid).isdigit() else pid, "feat_version": FEAT_VERSION, "visits": list(visits)}
     V, nn = {}, {}
     for tp in visits:
         L = load_tp(tp)
         if seg is not None and tp in ("T1", "T2"):
             t = time.time()
-            m, k = seg(L["dce"], f"ISPY2_{pid}")
+            m, k = seg(L["dce"], nn_key(pid))
             nn[tp] = m
             ma = arr(m).astype(bool)
             r[f"nn_{tp}_ml"], r[f"nn_{tp}_sec"], r["nn_fold"] = volume_ml(m), round(time.time() - t, 1), k
@@ -171,7 +171,7 @@ def process_patient(pid, load_tp, visits, seg, qc=False):
                 r[f"pch{tp[1]}_{k}"] = float(100 * (b - a) / a) if a else np.nan
 
     # prior = expert T0 mask (fallback T0 FTV), as in the frozen pipeline
-    ex = expert_ispy2(pid, V["T0"]["ref"])
+    ex = expert(pid, V["T0"]["ref"])
     prior = ex[0] if ex is not None else V["T0"]["ftv"]
     r["expert_method"] = ex[1] if ex is not None else "missing->T0_FTV"
     r["prior_ml"], r["prior_eq_radius_mm"] = volume_ml(prior), eq_radius_mm(prior)
@@ -320,19 +320,30 @@ def main():
     ap.add_argument("--pids", default="")
     ap.add_argument("--chunk", type=int, default=4)
     ap.add_argument("--no-nnunet", action="store_true")
+    ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1"])
     a = ap.parse_args()
     for sub in ("features", "crops", "qc", "logs"):
         (LONG / sub).mkdir(parents=True, exist_ok=True)
     from idc_index import IDCClient
     client = IDCClient()
-    split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
-    allp = sorted(split.patient_id.tolist())
-    pids = [int(x) for x in a.pids.split(",")] if a.pids else allp[a.shard::a.nshards]
+    if a.cohort == "ispy2":
+        split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
+        allp = sorted(split.patient_id.tolist())
+        pids = [int(x) for x in a.pids.split(",")] if a.pids else allp[a.shard::a.nshards]
+    else:  # I-SPY 1: MRI visits 1..4 by StudyDate -> T0..T3, same eligibility as the frozen pipeline (T0 and T3)
+        from anchor.io import ispy1
+        tab = ispy1.series_table(client)
+        tab = tab[tab.visit.isin([1, 2, 3, 4])].assign(tp=lambda t: t.visit.map({1: "T0", 2: "T1", 3: "T2", 4: "T3"}))
+        ok = tab[tab.kind.isin(["dce", "ftv_voi"])].pivot_table(index=["pid", "tp"], columns="kind",
+                                                                 values="SeriesInstanceUID", aggfunc="first")
+        ok = ok.dropna(subset=["dce", "ftv_voi"]).reset_index()
+        allp = sorted(set(ok[ok.tp == "T0"].pid) & set(ok[ok.tp == "T3"].pid))
+        pids = a.pids.split(",") if a.pids else allp[a.shard::a.nshards]
     pids = [p for p in pids if not (LONG / "features" / f"{p}.json").exists()]
     if a.limit:
         pids = pids[: a.limit]
     print(f"longitudinal shard {a.shard}/{a.nshards}: {len(pids)} patients to process", flush=True)
-    sel = series_table(client, pids)
+    sel = series_table(client, pids) if a.cohort == "ispy2" else tab[tab.pid.isin(pids)]
     seg = None if a.no_nnunet else Segmenter()
     chunks = [pids[i:i + a.chunk] for i in range(0, len(pids), a.chunk)]
     shard_scr = SCR / f"long{a.shard}"
@@ -340,7 +351,7 @@ def main():
     def download(chunk, dst):
         shutil.rmtree(dst, ignore_errors=True)  # never reuse partial files from killed jobs
         dst.mkdir(parents=True, exist_ok=True)
-        uids = list(sel[sel.pid.isin(chunk)].SeriesInstanceUID)
+        uids = [u for x in sel[sel.pid.isin(chunk)].SeriesInstanceUID for u in str(x).split(";")]
         client.download_from_selection(seriesInstanceUID=uids, downloadDir=str(dst), dirTemplate="%SeriesInstanceUID",
                                        quiet=True, show_progress_bar=False,
                                        source_bucket_location=os.environ.get("ANCHOR_IDC_BUCKET", "gcs"))
@@ -357,11 +368,23 @@ def main():
         for pid in chunk:
             try:
                 s = sel[sel.pid == pid].set_index(["tp", "kind"])
-                visits = [tp for tp in VISITS if (tp, "original DCE") in s.index and (tp, "Analysis Mask") in s.index]
-                if visits[0] != "T0" or visits[-1] != "T3":
-                    raise ValueError(f"needs T0 and T3, has {visits}")
                 n_qc = len(list((LONG / "qc").glob("*.png")))
-                r = process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), visits, seg, qc=n_qc < 30)
+                if a.cohort == "ispy2":
+                    visits = [tp for tp in VISITS if (tp, "original DCE") in s.index and (tp, "Analysis Mask") in s.index]
+                    if visits[0] != "T0" or visits[-1] != "T3":
+                        raise ValueError(f"needs T0 and T3, has {visits}")
+                    r = process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), visits, seg, qc=n_qc < 30)
+                else:
+                    from anchor.io import ispy1
+                    visits = [tp for tp in VISITS if (tp, "dce") in s.index and (tp, "ftv_voi") in s.index]
+                    if visits[0] != "T0" or visits[-1] != "T3":
+                        raise ValueError(f"needs T0 and T3, has {visits}")
+
+                    def expert_i1(p, ref):  # same y-flip as the frozen I-SPY 1 run (checked on 10 patients)
+                        ep = EXPERT / f"{p}.nii.gz"
+                        return (ispy1.expert_on_grid(ep, ref, flips=(0, 1, 0)), "index(fy=1)") if ep.exists() else None
+                    r = process_patient(pid, lambda tp: ispy1.load_visit(dl, s.loc[tp]), visits, seg, qc=n_qc < 30,
+                                        expert=expert_i1, nn_key=lambda p: p)
                 (LONG / "features" / f"{pid}.json").write_text(json.dumps(r, default=float))
                 print(f"ok {pid} {''.join(v[1] for v in visits)} {r['total_sec']}s", flush=True)
                 del r
