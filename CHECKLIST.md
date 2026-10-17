@@ -118,7 +118,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] X10 Self-supervised encoder pretraining
 
 **C. Presentation and impact**
-- [ ] X11 Demo app
+- [x] X11 Demo app (`app/anchor_demo.py`)
 - [x] X12 Clinical-impact table per 100 patients with biopsy pathway (A5, `reports/a5_summary.md`)
 - [ ] X13 Voxel attribution overlays
 - [ ] X14 MNJ cohort: optional bonus only (data not expected)
@@ -152,6 +152,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] E1 QIN-Breast feasibility checked 17 Oct: deferred (`reports/e1_qin_feasibility.md`: no subtype, last scan not always pre-surgery, no DCE masks)
 - [x] Round 2 (17 Oct): E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC (`reports/e3_c3b_summary.md`, `reports/c6_d3_summary.md`)
 - [x] Round 2: C7 learning curve, A7 subtype-aware models, A8 three-way decision (`reports/c7_summary.md`, `a7_summary.md`, `a8_summary.md`)
-- [ ] Round 2 remaining: ANCHOR v2 (after B5), demo app
+- [x] Demo app (`app/anchor_demo.py`, Gradio; NACT locally, I-SPY crops to copy on LAN)
+- [ ] Round 2 remaining: ANCHOR v2 (after B5)
 - [ ] D1, D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 

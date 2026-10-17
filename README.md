@@ -54,6 +54,8 @@ sbatch --array=0-3 scripts/ada_long.sbatch             # four-visit pipeline
 
 Unit tests: `python -m pytest tests/`.
 
+**Demo app.** `python app/anchor_demo.py` (needs `gradio`) opens a local page: pick a patient, see T0 / T3 slices with the tumour bed, ANCHOR's score and the clear / defer / surgery decision, and move the allowed miss rate α to watch the certified threshold change. It shows every cohort whose crops are present locally (NACT-Pilot by default; copy I-SPY 2 / I-SPY 1 crops from Ada to add them).
+
 **Laptop imaging runs (small cohorts, e.g. NACT-Pilot).** The frozen pipeline also runs on a laptop CPU without nnU-Net (`python -m anchor.pipeline --cohort nact --no-nnunet`, ≈ 45 s / patient, ≈ 3–4 GB RAM). ANTsPy needs Python ≤ 3.12 (`uv venv -p 3.12`). Keep envs, downloads and `TMPDIR` on disk (not in a RAM-backed `/tmp`), run one heavy process at a time inside a memory cap (`systemd-run --user --property=MemoryMax=5G ...`), and quote paths that contain spaces.
 
 ## Data
