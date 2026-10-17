@@ -17,7 +17,7 @@ The break happens between T1 and T2, i.e. once most of the tumour has responded;
 ## B1: tumour trajectories
 - Median FTV falls ≈ 40× in pCR patients (10.6 → 3.5 → 0.7 → 0.3 mL) and ≈ 17× with residual disease (15.7 → 8.7 → 2.2 → 0.9 mL); the gap opens at T1 in every subtype.
 - Single features (AUROC for residual disease): early change ΔFTV T0→T1 0.68 (vs Onishi 2023's 0.74 on a high-quality subset), bed residue rises with each visit (T1 0.68, T2 0.72, T3 0.74), persistence of enhancement T2→T3 0.71.
-- **Four trajectory phenotypes** (k-means on relative FTV and persistence, 761 patients with all visits): early fast responders (46% pCR), late responders (42%), steady responders (28%), and slow / non-shrinkers (9% pCR, mostly HR+/HER2−).
+- **Four trajectory phenotypes** (k-means on relative FTV and persistence, 761 patients with all visits): early fast shrinkers (FTV down ≈ 4× by T1; 46% pCR, most HER2+), late deep shrinkers (little change at T1, ≈ 10× by T3; 28%), moderate shrinkers (≈ 4× by T3; 42%), and slow / non-shrinkers (≈ 3× by T3; 9% pCR, mostly HR+/HER2− and TN). FTV shrinkage alone does not order the pCR rate: the moderate group has more pCR than the late deep group, consistent with residue that enhancement volume does not capture.
 - The 4 wrongly cleared I-SPY 2 test patients with all four visits fall in four different phenotypes: the misses do not share a trajectory.
 
 ## B2: shrinkage pattern and spatial change
