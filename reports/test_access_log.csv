@@ -14,3 +14,5 @@ utc_time,user,gate,pred_file,reason
 2026-10-18T05:22:03+00:00,ekansh-the-great,s2,I-SPY 1 + NACT-Pilot labels (fused / v2 scores),"S2 subtype mix, per reports/s2_preregistration.md"
 2026-10-18T05:29:40+00:00,ekansh-the-great,f1_stats,preds/ANCHOR_fused.csv + ANCHOR_v2.csv (test) + I-SPY 1 + NACT,F1 statistics pack on already-unlocked predictions
 2026-10-18T05:29:50+00:00,ekansh-the-great,f1_stats,preds/ANCHOR_fused.csv + ANCHOR_v2.csv (test) + I-SPY 1 + NACT,F1 statistics pack on already-unlocked predictions
+2026-10-18T05:32:01+00:00,ekansh-the-great,p4,I-SPY 1 + NACT-Pilot labels,P4 abbreviated-protocol tabular models
+2026-10-18T05:32:07+00:00,ekansh-the-great,p4,I-SPY 1 + NACT-Pilot labels,P4 abbreviated-protocol tabular models

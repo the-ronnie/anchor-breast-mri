@@ -10,6 +10,7 @@ Models (--model):
               + bed prior as a 4th channel; head on [f3, f3 - f0]      [N2]
   anchor_nobed   ablation: no bed channel
   anchor_t3only  ablation: T3 branch + bed only (no T0 / no change)
+  anchor_ap   abbreviated protocol: anchor without the late phase (pre, early, bed per branch)        [P4]
   anchor_mednet  = anchor, encoder initialised from MedicalNet (Med3D ResNet-18, 23 datasets; Chen 2019):
               image-channel filters = MedicalNet's 1-channel filters / 3, bed-channel filters = 0;
               encoder learning rate = lr / 3. Weights: $ANCHOR_MEDNET or models/pretrained/resnet_18_23dataset.pth
@@ -62,6 +63,8 @@ def load_patient(pid, model, crops=None):
         return np.concatenate([t0, t3])
     if model == "anchor_t3only":
         return np.concatenate([t3, bed])
+    if model == "anchor_ap":
+        return np.concatenate([t0[:2], bed, t3[:2], bed])
     return np.concatenate([t0, bed, t3, bed])  # anchor: two 4-ch branches
 
 
@@ -96,13 +99,13 @@ class Model(nn.Module):
     def __init__(self, kind):
         super().__init__()
         self.kind = kind
-        ch = {"b5_t3": 3, "anchor_t3only": 4, "anchor_nobed": 3, "anchor": 4, "anchor_mednet": 4}[kind]
+        ch = {"b5_t3": 3, "anchor_t3only": 4, "anchor_nobed": 3, "anchor": 4, "anchor_mednet": 4, "anchor_ap": 3}[kind]
         self.enc = Encoder(ch, init="medicalnet" if kind == "anchor_mednet" else "")
-        siamese = kind in ("anchor", "anchor_nobed", "anchor_mednet")
+        siamese = kind in ("anchor", "anchor_nobed", "anchor_mednet", "anchor_ap")
         self.head = nn.Sequential(nn.Dropout(0.3), nn.Linear(512 * (2 if siamese else 1), 1))
 
     def forward(self, x):
-        if self.kind in ("anchor", "anchor_nobed", "anchor_mednet"):
+        if self.kind in ("anchor", "anchor_nobed", "anchor_mednet", "anchor_ap"):
             h = x.shape[1] // 2
             f0, f3 = self.enc(x[:, :h]), self.enc(x[:, h:])
             return self.head(torch.cat([f3, f3 - f0], 1)).squeeze(1)
