@@ -25,7 +25,7 @@ The v2 test look has been used (log entry 18 Oct 05:05 UTC); round-3 analyses us
 - **B5** ([b5_summary.md](reports/b5_summary.md)): the four-visit CNN = its T0 + T3 control (test AUROC 0.738 vs 0.745) and transfers worse (I-SPY 1 0.64). It failed the pre-registered rule, so v2 has no deep branch.
 
 **Next steps:**
-1. Demo app (`app/anchor_demo.py`): add I-SPY 2 test + I-SPY 1 crops (**copy on the LAN**: `~/anchor/data/derived/crops` for the test patients, `~/anchor/data/derived_ispy1/crops`), add a v2 / staged-rule view, then screenshot it for the report.
+1. Demo app (`app/anchor_demo.py`, rebuilt 18 Oct): replays the real pipeline step by step from a case file (input scans → kinetics → baseline tumour → registration → tumour bed → segmenter check → features → models + Grad-CAM → certified decision with live α slider); no live computation during the talk, with an on-screen note that stages are saved pipeline outputs. To finish: `sbatch scripts/ada_demo_export.sbatch` on Ada (re-runs the frozen pipeline with `--demo-stages` for 9 curated cases into `data/demo_run`, frozen data untouched), copy `data/demo_run` to the laptop, `python3 scripts/demo_build.py` → `app/demo_cases/*.anchor.npz`, then `python app/anchor_demo.py`.
 2. Report (due end of November; draft v0.1 in `report/`): fold in the round-2 results, B5 and v2.
 3. Optional follow-up worth a pre-registration if there is time: v2 with a TN guard (frozen score in TN), tested on NACT-Pilot (mostly residual disease, so mainly a miss-rate check).
 
