@@ -1,4 +1,4 @@
-# STATUS (last updated Sun 18 Oct 2026, 11:30 IST)
+# STATUS (last updated Sun 18 Oct 2026, 11:20 IST)
 
 **Owner from 16 Oct: Ekansh** (all remaining work; Rohan did Tiers 0–4, 12–14 Oct, see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). Final formal report due **end of November 2026**; until then the focus is experiments. MNJ data is not expected and nothing depends on it.
 
@@ -8,7 +8,18 @@ Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md
 
 **Where things live.** Code: GitHub `the-ronnie/anchor-breast-mri` (`master`; all work is pushed). Laptop working copy: `~/Music/Topic in Ai/anchor-breast-mri` (quote the path: it has spaces). Laptop heavy-tool env: `~/anchor_work/nactenv` (Python 3.12, ANTsPy, idc-index, gradio; keep envs / downloads / `TMPDIR` out of `/tmp`, which is RAM). Ada: project account via `ssh ada2`, project at `~/anchor` (a copy, not a git clone: update scripts with `scp`), env `~/envs/anchor` (only on compute nodes), **submit jobs from `~/anchor`** (relative log paths), QoS allows **4 jobs** at a time. Big laptop ↔ Ada transfers only on the IIIT LAN (VPN ≈ 0.1 MB/s); small files (features, preds, logs) are fine over VPN.
 
-**Nothing is running.** All round-2 experiments, B5 and the pre-registered ANCHOR v2 are finished and written up. The v2 test look has been used (log entry 18 Oct 05:05 UTC); no further test-split analyses are planned.
+**Round 3 (18 Oct, user-approved, in this order):** R1 radiologist benchmark ✅ · S2 subtype mix ✅ · F1 statistics pack + TRIPOD/CLAIM map ✅ · P4 abbreviated protocol (tabular ✅, deep running) · X5 interpretability ✅ · X6 MedicalNet-pretrained Siamese (running) · G7 v2 / TN guard on NACT-Pilot (pre-registered; NACT four-visit run going) · X8 synthetic robustness (running).
+
+**Running on Ada:**
+
+| Job | What | Output | Then |
+|---|---|---|---|
+| 26009 `anchor_deep` | X6: `--model anchor_mednet` (+ I-SPY 1 scoring) | `preds/anchor_mednet{,_seeds,_ext_ispy1}.csv` | compare with `anchor` on cal + I-SPY 1 (no test) |
+| 26040 `anchor_deep` | P4 deep: `--model anchor_ap` (no late phase) | `preds/anchor_ap*.csv` | fused-AP on cal + I-SPY 1 |
+| 26039 `long_nact` | `anchor.longitudinal --cohort nact` (`ANCHOR_DERIVED=data/derived_nact`) | `data/derived_nact/long/features` | `scripts/g7_nact_v2.py` (one logged look) |
+| 26041 `anchor_gpu` | X8: `scripts/x8_perturb.py` | `preds/x8_perturb.csv` | `scripts/x8_eval.py` |
+
+The v2 test look has been used (log entry 18 Oct 05:05 UTC); round-3 analyses use cal, re-splits, I-SPY 1 / NACT (logged) or simulation.
 
 **Latest results (18 Oct):**
 - **ANCHOR v2** ([v2_summary.md](reports/v2_summary.md)): I-SPY 2 test FNR 7/115 = 0.061 with **42% of pCR cleared vs 32%** for the frozen ANCHOR. On I-SPY 1, 11/82 = 0.134 (CI includes 0.10, p = 0.19) with 67% vs 60% cleared. The extra I-SPY 1 misses are all TN. Staged rule: 10% of pCR certified at 12 weeks on test without losing total yield.
@@ -42,6 +53,11 @@ Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md
 | **C7** learning curve ([c7_summary.md](reports/c7_summary.md)) | Internal guarantee / yield already fine at 50 training patients; external FNR improves 0.19 → 0.12 and stabilises with more training data |
 | **A7** subtype-aware models ([a7_summary.md](reports/a7_summary.md)) | Interactions / separate models do not fix TN / HER2+ protection (trade misses between subtypes, worse transfer) |
 | **A8** three-way decision ([a8_summary.md](reports/a8_summary.md)) | Joint high-probability guarantee (LTT) valid; deferral adds little; high-probability rule transfers well (I-SPY 1 FNR 0.073) |
+| **R1** radiologist benchmark ([r1_summary.md](reports/r1_summary.md)) | I-SPY 1: at matched yield ANCHOR = radiologic CR (6/82 misses each); they err differently: "both clear" misses 2/82 (NPV 0.82, 31% of pCR cleared) and inherits the guarantee; automated volume change beats radiologist diameter change at T1 / T2 |
+| **S2** subtype mix ([s2_summary.md](reports/s2_summary.md)) | TN / HER2-rich mixes push pooled FNR to 0.11–0.12; label-free mix-weighted CRC restores ≤ 0.10 (≤ 4 points yield); mix does not explain I-SPY 1 (within-subtype: 3/6 HER2-enriched misses under every threshold) |
+| **F1** statistics pack ([f1_summary.md](reports/f1_summary.md)) | v2 gain not significant (p = 0.21); models under-confident (slope 1.3–1.7); external guarantee holds only up to α = 0.10; no subgroup has enough residual cases for a precise FNR; TRIPOD+AI / CLAIM map ([reporting_checklists.md](reports/reporting_checklists.md)) |
+| **P4** abbreviated protocol ([p4_abbreviated.md](reports/p4_abbreviated.md)) | No late phase (drop SER / washout): tabular cal yield unchanged (34%), same external misses |
+| **X5** interpretability ([x5_summary.md](reports/x5_summary.md)) | Yield comes from the trajectory block (persistence); CNN attention 1.5–2.6× enriched in the bed and blanking the bed raises risk only in cleared patients; misses look like responders to both branches; 3 TN misses show new T3 enhancement after a strong early response |
 | **ANCHOR v2** (pre-registered; [v2_summary.md](reports/v2_summary.md)) | Frozen tab-core inputs + 7 trajectory features. I-SPY 2 test: FNR 0.061 (0.025–0.121), **42% of pCR cleared vs 32%** (frozen). I-SPY 1: FNR 0.134 (0.069–0.227), 67% vs 60%; extra misses all TN. Staged rule (δ = 0.1): 10% of pCR certified at 12 weeks on test |
 | **B5** four-visit CNN ([b5_summary.md](reports/b5_summary.md)) | No gain over its T0 + T3 control (cal yield 16% vs 18%, test AUROC 0.738 vs 0.745); transfers worse (I-SPY 1 AUROC 0.64); not included in v2 |
 | **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Deferred: no receptor status, last scan not always pre-surgery, no DCE masks |
