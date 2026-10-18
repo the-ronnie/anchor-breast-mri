@@ -11,3 +11,4 @@ utc_time,user,gate,pred_file,reason
 2026-10-18T05:06:46+00:00,ekansh-the-great,v2_posthoc,preds/ANCHOR_v2.csv (test) + preds/ANCHOR_v2_ext_ispy1.csv,"Post hoc: shift screen of trajectory features, binomial test, OOF-augmented pooled threshold"
 2026-10-18T05:15:30+00:00,ekansh-the-great,r1_radiologist,I-SPY 1 labels + radiologist MRI LD (clinical sheet),R1: ANCHOR vs radiologic complete response
 2026-10-18T05:15:49+00:00,ekansh-the-great,r1_radiologist,I-SPY 1 labels + radiologist MRI LD (clinical sheet),R1: ANCHOR vs radiologic complete response
+2026-10-18T05:22:03+00:00,ekansh-the-great,s2,I-SPY 1 + NACT-Pilot labels (fused / v2 scores),"S2 subtype mix, per reports/s2_preregistration.md"
