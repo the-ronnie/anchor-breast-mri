@@ -6,3 +6,6 @@ utc_time,user,gate,pred_file,reason
 2026-10-14T11:03:43+00:00,ronnie,final,"preds/{ANCHOR_fused,ANCHOR_tab_core,B2,B1,B0}.csv","Final gate: subgroup audit, decision curves, failure list, T2.3 re-split variance (frozen models)"
 2026-10-16T17:20:03+00:00,ekansh-the-great,e2_external_nact,SharedClinicalAndRFS.xls,"E2 one-shot NACT-Pilot external test (tabular models; deep / fused pending GPU), per reports/e2_nact_preregistration.md"
 2026-10-17T12:24:10+00:00,ekansh-the-great,e2_external_nact,SharedClinicalAndRFS.xls,"E2: add pre-specified deep (Siamese, B5) and fused ANCHOR scores (frozen weights, scored 17 Oct); tabular rows unchanged"
+2026-10-18T05:05:06+00:00,ekansh-the-great,v2,preds/ANCHOR_v2.csv (test) + I-SPY 1,"Pre-registered ANCHOR v2 (reports/v2_preregistration.md): deep-branch rule applied on cal (not included) -> v2 = v2-tab; one look at I-SPY 2 test + I-SPY 1 transfer, staged rule delta 0.1, per-subtype"
+2026-10-18T05:05:53+00:00,ekansh-the-great,b5,"preds/{anchor,anchor_t0t3_64,anchor_seq}.csv (test) + I-SPY 1",B5 exploratory: deep models on I-SPY 2 test + I-SPY 1 after the pre-registered v2 decision (cal only) and the v2 unlock
+2026-10-18T05:06:46+00:00,ekansh-the-great,v2_posthoc,preds/ANCHOR_v2.csv (test) + preds/ANCHOR_v2_ext_ispy1.csv,"Post hoc: shift screen of trajectory features, binomial test, OOF-augmented pooled threshold"

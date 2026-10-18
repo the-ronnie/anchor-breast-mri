@@ -21,6 +21,7 @@ Course project, *Topics in AI for Healthcare* (IIIT Hyderabad), with MNJ Institu
 - With biopsy: ANCHOR triage + a 50%-sensitive core biopsy misses 2–4% of residual cancers, with 13–21 biopsies per 100 patients sparing 10–15 surgeries ([A5](reports/a5_summary.md)).
 - Deployment tools: ~30 labelled local patients re-certify a broken threshold, an anytime-valid monitor flags a broken guarantee within ~70 patients, and the guarantee transfers across trial-site collections but is weaker on held-out Siemens / Philips scanners ([A1](reports/a1_summary.md), [E3](reports/e3_c3b_summary.md)).
 - Four-visit study (T0–T3, 865 patients): the segmenter's false "tumour" rate in pCR stays ≥ 90% through treatment; a staged rule certifies 18% of pCR patients at 12 weeks; trajectory features raise the certified yield ([B1–B4](reports/b_summary.md)).
+- **ANCHOR v2** (pre-registered; frozen inputs + T1 / T2 trajectory features): on the I-SPY 2 test split the guarantee holds (FNR 0.061) and **42% of pCR patients are cleared vs 32%**; on I-SPY 1 the yield rises 60% → 67% but the miss rate drifts to 0.134 (not significant), all extra misses in TN. A CNN on all four visits adds nothing ([v2](reports/v2_summary.md), [B5](reports/b5_summary.md)).
 - The rule is a **triage to biopsy**, not an omission rule: the misses are mostly RCB II–III and half relapse ([C5](reports/c5_summary.md)).
 
 Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_gate.md`, extension results in `reports/*_summary.md`.
@@ -32,9 +33,10 @@ Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_ga
 | `src/anchor/pipeline.py` | Frozen per-patient T0 + T3 pipeline: VOLSER decode, features, ANTs SyN registration, tumour bed, nnU-Net, 96³ crops |
 | `src/anchor/longitudinal.py` | Four-visit (T0 → T1 → T2 → T3) pipeline: per-visit features, chained registration, beds, change / shrinkage-pattern features, 64³ crops |
 | `src/anchor/models/deep.py` | 3D ResNet-18 baselines and the Siamese T0/T3 model |
+| `src/anchor/models/deep_long.py` | B5 four-visit Siamese model and its T0 + T3 control (64³ crops) |
 | `src/anchor/conformal/crc.py` | Conformal risk control, Neyman–Pearson and Mondrian thresholds (unit-tested) |
 | `src/anchor/eval/`, `src/anchor/io/` | Metrics (bootstrap, DeLong, Clopper–Pearson), prediction-file format, DICOM / SEG readers, I-SPY 1 loader |
-| `scripts/` | Tier scripts (`baselines_tier1.py`, `tier2_rule_out.py`, `tier3_analysis.py`, `evaluate_test.py`, `evaluate_external.py`, `tier4_reports.py`), extension analyses (`a1_*`, `a3_*`, `a4_*`, `a5_*`, `a6_*`, `c1_*`, `c3_*`, `c5_*`), Ada job scripts (`ada_*.sbatch`), `restore_backup.sh` |
+| `scripts/` | Tier scripts (`baselines_tier1.py`, `tier2_rule_out.py`, `tier3_analysis.py`, `evaluate_test.py`, `evaluate_external.py`, `tier4_reports.py`), extension analyses (`a*_*`, `b_longitudinal.py`, `c*_*`, `d3_*`, `e3_*`), ANCHOR v2 (`v2_evaluate.py`, `v2_posthoc.py`, `b5_evaluate.py`), external scoring with saved weights (`score_external_deep.py`, `score_external_long.py`), Ada job scripts (`ada_*.sbatch`), `restore_backup.sh` |
 | `splits/ispy2_split_v1.csv` | Frozen split: 517 train / 173 cal / 175 test, stratified by subtype × pCR |
 | `preds/` | Frozen per-patient prediction files for every model (train out-of-fold, cal, test; I-SPY 1 scores) |
 | `reports/` | Gate reports, data card, figures, extension summaries |

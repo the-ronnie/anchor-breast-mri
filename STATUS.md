@@ -1,30 +1,23 @@
-# STATUS (last updated Sat 17 Oct 2026, 19:45 IST)
+# STATUS (last updated Sun 18 Oct 2026, 11:30 IST)
 
 **Owner from 16 Oct: Ekansh** (all remaining work; Rohan did Tiers 0–4, 12–14 Oct, see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). Final formal report due **end of November 2026**; until then the focus is experiments. MNJ data is not expected and nothing depends on it.
 
 Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md](CHECKLIST.md) (item by item) · [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) (menu + status box) · [ADA_SETUP.md](ADA_SETUP.md) (cluster, section 7 = second-account lessons) · [reports/DATA_CARD.md](reports/DATA_CARD.md) · proposal PDF in `docs/`.
 
-## ▶ Resume here (17 Oct, 19:45 IST)
+## ▶ Resume here (18 Oct, 11:30 IST)
 
-**Where things live.** Code: GitHub `the-ronnie/anchor-breast-mri` (`master`; all work is pushed). Laptop working copy: `~/Music/Topic in Ai/anchor-breast-mri` (quote the path: it has spaces). Laptop heavy-tool env: `~/anchor_work/nactenv` (Python 3.12, ANTsPy, idc-index, gradio; keep envs / downloads / `TMPDIR` out of `/tmp`, which is RAM). Ada: project account via `ssh ada2`, project at `~/anchor`, env `~/envs/anchor` (only on compute nodes), **submit jobs from `~/anchor`** (relative log paths), QoS allows **4 jobs** at a time. Big laptop ↔ Ada transfers only on the IIIT LAN (VPN ≈ 0.1 MB/s); small files (features, preds, logs) are fine over VPN.
+**Where things live.** Code: GitHub `the-ronnie/anchor-breast-mri` (`master`; all work is pushed). Laptop working copy: `~/Music/Topic in Ai/anchor-breast-mri` (quote the path: it has spaces). Laptop heavy-tool env: `~/anchor_work/nactenv` (Python 3.12, ANTsPy, idc-index, gradio; keep envs / downloads / `TMPDIR` out of `/tmp`, which is RAM). Ada: project account via `ssh ada2`, project at `~/anchor` (a copy, not a git clone: update scripts with `scp`), env `~/envs/anchor` (only on compute nodes), **submit jobs from `~/anchor`** (relative log paths), QoS allows **4 jobs** at a time. Big laptop ↔ Ada transfers only on the IIIT LAN (VPN ≈ 0.1 MB/s); small files (features, preds, logs) are fine over VPN.
 
-**Running on Ada (check with `ssh ada2 'squeue -u $USER'`):**
+**Nothing is running.** All round-2 experiments, B5 and the pre-registered ANCHOR v2 are finished and written up. The v2 test look has been used (log entry 18 Oct 05:05 UTC); no further test-split analyses are planned.
 
-| Job | What | ETA (IST) | Output |
-|---|---|---|---|
-| 25354 `anchor_dlong` | B5 control: T0 + T3 Siamese on 64³ crops (`--model anchor_t0t3_64`) | Sun 18 Oct ≈ 02:30 | `~/anchor/preds/anchor_t0t3_64{,_seeds}.csv`, weights in `~/anchor/models` |
-| 25353 `anchor_dlong` | B5 four-visit model (`--model anchor_seq`) | Sun 18 Oct ≈ 06:00–06:30 | `~/anchor/preds/anchor_seq{,_seeds}.csv` |
-| 25437 `long_i1` (2 shards) | four-visit pipeline on I-SPY 1 (`anchor.longitudinal --cohort ispy1`, `ANCHOR_DERIVED=~/anchor/data/derived_ispy1`); pilot on 2 patients matched the frozen features exactly | Sat 17 Oct ≈ 23:00 | `~/anchor/data/derived_ispy1/long/{features,crops,logs}` |
+**Latest results (18 Oct):**
+- **ANCHOR v2** ([v2_summary.md](reports/v2_summary.md)): I-SPY 2 test FNR 7/115 = 0.061 with **42% of pCR cleared vs 32%** for the frozen ANCHOR. On I-SPY 1, 11/82 = 0.134 (CI includes 0.10, p = 0.19) with 67% vs 60% cleared. The extra I-SPY 1 misses are all TN. Staged rule: 10% of pCR certified at 12 weeks on test without losing total yield.
+- **B5** ([b5_summary.md](reports/b5_summary.md)): the four-visit CNN = its T0 + T3 control (test AUROC 0.738 vs 0.745) and transfers worse (I-SPY 1 0.64). It failed the pre-registered rule, so v2 has no deep branch.
 
-Progress: `grep -h "fold\|seed" ~/anchor/logs/anchor_dlong_2535*.out`, `ls ~/anchor/data/derived_ispy1/long/features | wc -l`. A died job can be resubmitted; finished patients / outputs are skipped or rewritten.
-
-**Next steps, in order:**
-1. When `long_i1` ends: pull `data/derived_ispy1/long/{features,logs}` to the laptop (small; `ssh ada2 'cd ~/anchor/data/derived_ispy1/long && tar czf - features logs' | tar xzf - -C data/derived_ispy1/long`).
-2. When both B5 jobs end: copy `preds/anchor_seq*.csv`, `preds/anchor_t0t3_64*.csv` to the laptop `preds/` (force-add to git: `preds/` is gitignored).
-3. `python3 scripts/v2_evaluate.py --check` → applies the **pre-registered** deep-branch rule ([reports/v2_preregistration.md](reports/v2_preregistration.md)) on train / cal only. Current check without B5: v2-tab cal AUROC 0.793 vs frozen fused 0.786; cal-halves yield 36% vs 33%.
-4. `python3 scripts/v2_evaluate.py --unlock --reason "..."` → **one** logged look at the I-SPY 2 test split + I-SPY 1 transfer → write `reports/v2_summary.md`; also evaluate the B4 staged rule externally on I-SPY 1 with the new I-SPY 1 four-visit features (post hoc unless added to the pre-registration first).
-5. Write the B5 result (four-visit CNN vs its T0 + T3 control, and vs the frozen Siamese) as `reports/b5_summary.md`.
-6. Parked until experiments are finished: demo app (`app/anchor_demo.py`, works with NACT crops; I-SPY crops need a LAN copy), report (draft v0.1 in `report/`).
+**Next steps:**
+1. Demo app (`app/anchor_demo.py`): add I-SPY 2 test + I-SPY 1 crops (**copy on the LAN**: `~/anchor/data/derived/crops` for the test patients, `~/anchor/data/derived_ispy1/crops`), add a v2 / staged-rule view, then screenshot it for the report.
+2. Report (due end of November; draft v0.1 in `report/`): fold in the round-2 results, B5 and v2.
+3. Optional follow-up worth a pre-registration if there is time: v2 with a TN guard (frozen score in TN), tested on NACT-Pilot (mostly residual disease, so mainly a miss-rate check).
 
 ## Results so far (all committed; each row links its summary)
 
@@ -49,6 +42,8 @@ Progress: `grep -h "fold\|seed" ~/anchor/logs/anchor_dlong_2535*.out`, `ls ~/anc
 | **C7** learning curve ([c7_summary.md](reports/c7_summary.md)) | Internal guarantee / yield already fine at 50 training patients; external FNR improves 0.19 → 0.12 and stabilises with more training data |
 | **A7** subtype-aware models ([a7_summary.md](reports/a7_summary.md)) | Interactions / separate models do not fix TN / HER2+ protection (trade misses between subtypes, worse transfer) |
 | **A8** three-way decision ([a8_summary.md](reports/a8_summary.md)) | Joint high-probability guarantee (LTT) valid; deferral adds little; high-probability rule transfers well (I-SPY 1 FNR 0.073) |
+| **ANCHOR v2** (pre-registered; [v2_summary.md](reports/v2_summary.md)) | Frozen tab-core inputs + 7 trajectory features. I-SPY 2 test: FNR 0.061 (0.025–0.121), **42% of pCR cleared vs 32%** (frozen). I-SPY 1: FNR 0.134 (0.069–0.227), 67% vs 60%; extra misses all TN. Staged rule (δ = 0.1): 10% of pCR certified at 12 weeks on test |
+| **B5** four-visit CNN ([b5_summary.md](reports/b5_summary.md)) | No gain over its T0 + T3 control (cal yield 16% vs 18%, test AUROC 0.738 vs 0.745); transfers worse (I-SPY 1 AUROC 0.64); not included in v2 |
 | **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Deferred: no receptor status, last scan not always pre-surgery, no DCE masks |
 | Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
 | **Segmentation shift (N3), interim n = 187** | At T3 nnU-Net is **non-empty in 93% of pCR patients**; T3 Dice vs UCSF FTV ≈ 0.006 |
@@ -70,7 +65,7 @@ Tier-level headline (Tiers 0–4, Rohan): ANCHOR (fused) I-SPY 2 test AUROC 0.84
 - Data restored on the project Ada account from the OneDrive backup (`scripts/restore_backup.sh`, sha256 verified); Tier 1 / Tier 3 scripts reproduce the committed predictions.
 - Pipeline fixes: nnU-Net weights unpacked privately then renamed (shards on one node raced); ANTs transforms deleted after each patient (they filled RAM-backed `/tmp` on the laptop and caused OOM kills).
 - NACT-Pilot was processed on the laptop CPU (`--cohort nact --no-nnunet`) inside `systemd-run --user --property=MemoryMax=5G`; crops were uploaded to Ada on the LAN for deep scoring (`scripts/score_external_deep.py`, I-SPY 1 re-score reproduces the committed scores to 3e-8).
-- Test-split / outcome accesses are all logged in `reports/test_access_log.csv` (Tier gates ×4, I-SPY 1 unlock, NACT ×2).
+- Test-split / outcome accesses are all logged in `reports/test_access_log.csv` (Tier gates ×4, I-SPY 1 unlock, NACT ×2, v2, B5 exploratory, v2 post hoc).
 
 ## Decisions made (don't revisit without reason)
 

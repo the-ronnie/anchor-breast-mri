@@ -146,15 +146,15 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)
 - [x] C2 bed margin (`reports/c2_summary.md`)
-- [~] B5 trajectory-aware deep model (running, jobs 25353 / 25354; ETA Sun 18 Oct 02:30 / 06:30)
+- [x] B5 trajectory-aware deep model (jobs 25353 / 25354, 18 Oct): four-visit CNN = its T0 + T3 control, transfers worse; not in v2 ([b5_summary.md](reports/b5_summary.md))
 - [ ] C4 phase-count robustness
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
 - [x] E1 QIN-Breast feasibility checked 17 Oct: deferred (`reports/e1_qin_feasibility.md`: no subtype, last scan not always pre-surgery, no DCE masks)
 - [x] Round 2 (17 Oct): E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC (`reports/e3_c3b_summary.md`, `reports/c6_d3_summary.md`)
 - [x] Round 2: C7 learning curve, A7 subtype-aware models, A8 three-way decision (`reports/c7_summary.md`, `a7_summary.md`, `a8_summary.md`)
 - [x] Demo app (`app/anchor_demo.py`, Gradio; NACT locally, I-SPY crops to copy on LAN)
-- [~] I-SPY 1 four-visit features (`anchor.longitudinal --cohort ispy1`, job 25437, ETA 17 Oct 23:00)
-- [ ] ANCHOR v2: pre-registered (`reports/v2_preregistration.md`), `scripts/v2_evaluate.py` ready; check + one logged test after B5
+- [x] I-SPY 1 four-visit features (`anchor.longitudinal --cohort ispy1`, job 25437): 121 / 121, 0 errors; B5 models scored on I-SPY 1 (`scripts/score_external_long.py`)
+- [x] ANCHOR v2 (pre-registered; one logged look 18 Oct): I-SPY 2 test FNR 0.061, 42% of pCR cleared (frozen 32%); I-SPY 1 FNR 0.134, 67% (frozen 60%), extra misses all TN; staged rule 10% at T2 ([v2_summary.md](reports/v2_summary.md), post hoc [v2_posthoc.md](reports/v2_posthoc.md))
 - [ ] Demo app crops for I-SPY 2 / I-SPY 1 (parked to the end; needs LAN)
 - [ ] D1, D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 
