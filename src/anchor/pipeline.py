@@ -207,8 +207,9 @@ def expert_ispy2(pid, ref):
     return load_expert_on_grid(ep, ref) if ep.exists() else None
 
 
-def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lambda p: f"ISPY2_{p}"):
-    """load_tp(tp) -> dict(dce, ref, ftv, voi, bg, pe_u, ser_u, variant) for tp in T0 / T3 (cohort-specific)."""
+def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lambda p: f"ISPY2_{p}", stages=None):
+    """load_tp(tp) -> dict(dce, ref, ftv, voi, bg, pe_u, ser_u, variant) for tp in T0 / T3 (cohort-specific).
+    stages: optional dict, filled with 2D views of each step (demo, --demo-stages); no effect on features or crops."""
     import ants
     t_start = time.time()
     r = {"pid": pid if isinstance(pid, str) else int(pid)}
@@ -312,6 +313,22 @@ def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lam
                 r["nn_T3_frac_in_bed"] = float((ma & b).sum() / ma.sum()) if ma.any() else np.nan
                 d["nn"] = m
 
+    if stages is not None:  # 2D views of each step for the demo
+        z3 = int(np.argwhere(b).mean(0)[0]) if b.any() else arr(T3["ref"]).shape[0] // 2
+        p0 = arr(prior_src).astype(bool)
+        z0 = int(np.argwhere(p0).mean(0)[0]) if p0.any() else arr(T0["ref"]).shape[0] // 2
+        sl3 = lambda im: arr(im)[z3]  # noqa: E731
+        stages.update({
+            "t0_pre": arr(T0["dce"][0])[z0], "t0_early": arr(e(T0))[z0], "t0_late": arr(T0["dce"][-1])[z0],
+            "t0_pe": T0["pe"][z0], "t0_ser": T0["ser"][z0], "t0_ftv": arr(T0["ftv"])[z0], "t0_prior": p0[z0],
+            "t3_pre": sl3(T3["dce"][0]), "t3_early": sl3(e(T3)), "t3_late": sl3(T3["dce"][-1]),
+            "t3_pe": T3["pe"][z3], "t3_ser": T3["ser"][z3], "t3_ftv": ftv3[z3],
+            "t0_on_t3_unregistered": sl3(resample_to(e(T0), T3["ref"])), "t0_on_t3_registered": sl3(warp(e(T0))),
+            "prior_unregistered": bid[z3], "bed0": arr(bed0).astype(bool)[z3], "bed": b[z3],
+            "t3_nn": arr(T3["nn"]).astype(bool)[z3] if "nn" in T3 else np.zeros_like(b[z3]),
+            "spacing_t0": np.array(T0["ref"].GetSpacing()), "spacing_t3": np.array(T3["ref"].GetSpacing()),
+            "nphases": np.array([len(T0["dce"]), len(T3["dce"])])})
+
     # 96^3 crop at 1 mm around the bed centroid (fallback: T3 VOI centroid)
     reg_ok = b.any() and r["bed_overlap_t3voi"] > 0.2
     r["crop_center"] = "bed" if reg_ok else "t3_voi"
@@ -367,7 +384,11 @@ def main():
     ap.add_argument("--chunk", type=int, default=6)
     ap.add_argument("--no-nnunet", action="store_true")
     ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1", "nact"])
+    ap.add_argument("--demo-stages", action="store_true",
+                    help="also save 2D views of each step to $ANCHOR_DERIVED/demo/<pid>.npz (use a separate ANCHOR_DERIVED)")
     a = ap.parse_args()
+    if a.demo_stages:
+        (OUT / "demo").mkdir(parents=True, exist_ok=True)
     for sub in ("features", "crops", "qc", "logs"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
     from idc_index import IDCClient
@@ -407,9 +428,9 @@ def main():
 
     if a.cohort == "ispy2":
         sel = series_table(client, pids)
-        def run(pid, dl, qc):
+        def run(pid, dl, qc, stages=None):
             s = sel[sel.pid == pid].set_index(["tp", "kind"])
-            return process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), seg, qc=qc)
+            return process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), seg, qc=qc, stages=stages)
     else:  # I-SPY 1 and NACT-Pilot share the UCSF loaders; expert masks need a y-flip in both (checked on 10 / 3 patients)
         sel = tab[tab.pid.isin(pids)]
         def load_tp_ispy1(dl, s, tp):
@@ -417,10 +438,11 @@ def main():
         def expert_ispy1(pid, ref):
             ep = EXPERT / (f"NACT_{pid.split('-')[-1]}.nii.gz" if a.cohort == "nact" else f"{pid}.nii.gz")
             return (ispy1.expert_on_grid(ep, ref, flips=(0, 1, 0)), "index(fy=1)") if ep.exists() else None
-        def run(pid, dl, qc):
+        def run(pid, dl, qc, stages=None):
             s = sel[sel.pid == pid].set_index(["tp", "kind"])
             return process_patient(pid, lambda tp: load_tp_ispy1(dl, s, tp), seg, qc=qc, expert=expert_ispy1,
-                                   nn_key=(lambda p: f"NACT_{p.split('-')[-1]}") if a.cohort == "nact" else (lambda p: p))
+                                   nn_key=(lambda p: f"NACT_{p.split('-')[-1]}") if a.cohort == "nact" else (lambda p: p),
+                                   stages=stages)
     seg = None if a.no_nnunet else Segmenter()
     chunks = [pids[i:i + a.chunk] for i in range(0, len(pids), a.chunk)]
     shard_scr = SCR / f"shard{a.shard}"
@@ -446,8 +468,11 @@ def main():
         for pid in chunk:
             try:
                 n_qc = len(list((OUT / "qc").glob("*.png")))
-                r = run(pid, dl, n_qc < 40)
+                st = {} if a.demo_stages else None
+                r = run(pid, dl, n_qc < 40, stages=st)
                 (OUT / "features" / f"{pid}.json").write_text(json.dumps(r, default=float))
+                if st:
+                    np.savez_compressed(OUT / "demo" / f"{pid}.npz", **st)
                 print(f"ok {pid} {r['total_sec']}s", flush=True)
                 del r
                 gc.collect()
