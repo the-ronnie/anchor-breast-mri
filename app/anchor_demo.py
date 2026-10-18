@@ -68,6 +68,17 @@ def outline(a, mask, color, lw=1.2):
         a.contour(np.asarray(mask, float), [0.5], colors=color, linewidths=lw)
 
 
+def zoom_box(mask, spacing, half_mm=65):
+    """Slices for a window of about 2 x half_mm around a mask (whole image if the mask is empty)."""
+    m = np.asarray(mask, bool)
+    if not m.any():
+        return slice(None), slice(None)
+    (y0, x0), (y1, x1) = np.argwhere(m).min(0), np.argwhere(m).max(0)
+    cy, cx = (y0 + y1) // 2, (x0 + x1) // 2
+    h = int(max(half_mm / float(spacing[0]), (max(y1 - y0, x1 - x0) // 2) + 10))
+    return slice(max(cy - h, 0), cy + h), slice(max(cx - h, 0), cx + h)
+
+
 def render(c):
     """All step images for one case (rendered once, then revealed step by step)."""
     m = c["meta"]
@@ -86,30 +97,34 @@ def render(c):
     show(ax[3], c["t3_ser"], "T3 washout (SER)", cmap="magma", vmin=0, vmax=1.6)
     out["Contrast kinetics"] = to_array(fig)
 
+    z0 = zoom_box(c["t0_prior"], c["spacing_t0"])
+    z3 = zoom_box(c["bed"], c["spacing_t3"])
+    Z0 = lambda k: np.asarray(c[k])[z0]  # noqa: E731
+    Z3 = lambda k: np.asarray(c[k])[z3]  # noqa: E731
     fig, ax = panel(2)
-    show(ax[0], norm(c["t0_early"]), "T0 early phase"); show(ax[1], norm(c["t0_early"]), "Tumour outline + enhancing part")
-    outline(ax[1], c["t0_prior"], "#39ff88", 1.6); outline(ax[1], c["t0_ftv"], "#ffcc00", 0.9)
+    show(ax[0], norm(Z0("t0_early")), "T0 early phase"); show(ax[1], norm(Z0("t0_early")), "Tumour outline + enhancing part")
+    outline(ax[1], Z0("t0_prior"), "#39ff88", 1.6); outline(ax[1], Z0("t0_ftv"), "#ffcc00", 0.9)
     out["Baseline tumour"] = to_array(fig)
 
     fig, ax = panel(2)
-    t3 = norm(c["t3_early"])
-    for a, key, msk, title in ((ax[0], "t0_on_t3_unregistered", c["prior_unregistered"], "Before registration"),
-                               (ax[1], "t0_on_t3_registered", c["bed0"], "After registration (ANTs SyN)")):
-        fused = np.dstack([norm(c[key]), t3, norm(c[key])])  # magenta = T0, green = T3; grey where they agree
-        a.imshow(fused); a.set_title(title, fontsize=9, color=FG); outline(a, msk, "#ffffff", 1.2)
+    t3 = norm(Z3("t3_early"))
+    for a, key, msk, title in ((ax[0], "t0_on_t3_unregistered", "prior_unregistered", "Before registration"),
+                               (ax[1], "t0_on_t3_registered", "bed0", "After registration (ANTs SyN)")):
+        fused = np.dstack([norm(Z3(key)), t3, norm(Z3(key))])  # magenta = T0, green = T3; grey where they agree
+        a.imshow(fused); a.set_title(title, fontsize=9, color=FG); outline(a, Z3(msk), "#ffffff", 1.2)
     out["Registration"] = to_array(fig)
 
     fig, ax = panel(2)
     show(ax[0], t3, "T3 early phase"); show(ax[1], t3, "Tumour bed + residual enhancement")
-    outline(ax[1], c["bed"], "#ffd400", 1.5); outline(ax[1], c["t3_ftv"], "#00e5ff", 1.0)
-    resid = np.asarray(c["t3_ftv"], bool) & np.asarray(c["bed"], bool)
+    outline(ax[1], Z3("bed"), "#ffd400", 1.5); outline(ax[1], Z3("t3_ftv"), "#00e5ff", 1.0)
+    resid = np.asarray(Z3("t3_ftv"), bool) & np.asarray(Z3("bed"), bool)
     if resid.any():
         ax[1].imshow(np.ma.masked_where(~resid, resid), cmap="cool", alpha=0.6)
     out["Tumour bed"] = to_array(fig)
 
     fig, ax = panel(2)
-    show(ax[0], t3, "Segmenter's 'tumour' (nnU-Net)"); outline(ax[0], c["t3_nn"], "#ff4d4d", 1.4)
-    show(ax[1], t3, "Actual enhancing tissue"); outline(ax[1], c["t3_ftv"], "#00e5ff", 1.2)
+    show(ax[0], t3, "Segmenter's 'tumour' (nnU-Net)"); outline(ax[0], Z3("t3_nn"), "#ff4d4d", 1.4)
+    show(ax[1], t3, "Actual enhancing tissue"); outline(ax[1], Z3("t3_ftv"), "#00e5ff", 1.2)
     out["Segmenter check"] = to_array(fig)
 
     fig, ax = panel(2)
@@ -207,7 +222,7 @@ def case_list():
 def header_md(m):
     return (f"### Patient {m['pid']} · {m['cohort']} · {m['subtype']}\n"
             f"<span class='muted'>Stages: saved outputs of the ANCHOR pipeline for this patient "
-            f"(full run ≈ {int(m['pipeline_sec'] or 200) // 60 + 1} min on CPU); decision computed live.</span>")
+            f"(full run ≈ {int(m['pipeline_sec'] or 200) // 60 + 1} min per patient on the cluster); decision computed live.</span>")
 
 
 def run(upload, pick, speed, alpha, reveal):
