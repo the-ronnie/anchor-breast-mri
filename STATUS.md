@@ -8,7 +8,7 @@ Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md
 
 **Where things live.** Code: GitHub `the-ronnie/anchor-breast-mri` (`master`; all work is pushed). Laptop working copy: `~/Music/Topic in Ai/anchor-breast-mri` (quote the path: it has spaces). Laptop heavy-tool env: `~/anchor_work/nactenv` (Python 3.12, ANTsPy, idc-index, gradio; keep envs / downloads / `TMPDIR` out of `/tmp`, which is RAM). Ada: project account via `ssh ada2`, project at `~/anchor` (a copy, not a git clone: update scripts with `scp`), env `~/envs/anchor` (only on compute nodes), **submit jobs from `~/anchor`** (relative log paths), QoS allows **4 jobs** at a time. Big laptop ↔ Ada transfers only on the IIIT LAN (VPN ≈ 0.1 MB/s); small files (features, preds, logs) are fine over VPN.
 
-**Round 3 (18 Oct, user-approved, in this order):** R1 radiologist benchmark ✅ · S2 subtype mix ✅ · F1 statistics pack + TRIPOD/CLAIM map ✅ · P4 abbreviated protocol (tabular ✅, deep running) · X5 interpretability ✅ · X6 MedicalNet-pretrained Siamese (running) · G7 v2 / TN guard on NACT-Pilot (pre-registered; NACT four-visit run going) · X8 synthetic robustness ✅.
+**Round 3 (18 Oct, user-approved, in this order):** R1 radiologist benchmark ✅ · S2 subtype mix ✅ · F1 statistics pack + TRIPOD/CLAIM map ✅ · P4 abbreviated protocol (tabular ✅, deep running) · X5 interpretability ✅ · X6 MedicalNet-pretrained Siamese (running) · G7 v2 / TN guard on NACT-Pilot ✅ · X8 synthetic robustness ✅.
 
 **Running on Ada:**
 
@@ -16,7 +16,7 @@ Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md
 |---|---|---|---|
 | 26009 `anchor_deep` | X6: `--model anchor_mednet` (+ I-SPY 1 scoring) | `preds/anchor_mednet{,_seeds,_ext_ispy1}.csv` | compare with `anchor` on cal + I-SPY 1 (no test) |
 | 26040 `anchor_deep` | P4 deep: `--model anchor_ap` (no late phase) | `preds/anchor_ap*.csv` | fused-AP on cal + I-SPY 1 |
-| 26039 `long_nact` | `anchor.longitudinal --cohort nact` (`ANCHOR_DERIVED=data/derived_nact`) | `data/derived_nact/long/features` | `scripts/g7_nact_v2.py` (one logged look) |
+| 26417 `anchor_demo` | demo export: `--demo-stages` re-run of 9 demo cases + Grad-CAM | `data/demo_run` | copy to laptop, `scripts/demo_build.py` |
 
 The v2 test look has been used (log entry 18 Oct 05:05 UTC); round-3 analyses use cal, re-splits, I-SPY 1 / NACT (logged) or simulation.
 
@@ -56,6 +56,7 @@ The v2 test look has been used (log entry 18 Oct 05:05 UTC); round-3 analyses us
 | **S2** subtype mix ([s2_summary.md](reports/s2_summary.md)) | TN / HER2-rich mixes push pooled FNR to 0.11–0.12; label-free mix-weighted CRC restores ≤ 0.10 (≤ 4 points yield); mix does not explain I-SPY 1 (within-subtype: 3/6 HER2-enriched misses under every threshold) |
 | **F1** statistics pack ([f1_summary.md](reports/f1_summary.md)) | v2 gain not significant (p = 0.21); models under-confident (slope 1.3–1.7); external guarantee holds only up to α = 0.10; no subgroup has enough residual cases for a precise FNR; TRIPOD+AI / CLAIM map ([reporting_checklists.md](reports/reporting_checklists.md)) |
 | **P4** abbreviated protocol ([p4_abbreviated.md](reports/p4_abbreviated.md)) | No late phase (drop SER / washout): tabular cal yield unchanged (34%), same external misses |
+| **G7** v2 on NACT-Pilot (pre-registered; [g7_summary.md](reports/g7_summary.md)) | v2 misses 1/41 (0.024; guarantee held; miss is HER2-enriched); TN guard same on NACT, costs 5 points cal yield, removes 4/11 v2 misses on I-SPY 1 (descriptive); staged rule 1/41 missed |
 | **X8** synthetic acquisition shifts ([x8_summary.md](reports/x8_summary.md)) | 13 perturbations (noise, blur, resolution, enhancement, late-phase timing, bias field) on cal: fused FNR ≤ 0.096 throughout; degradation makes ANCHOR more conservative; risky direction only via late-phase kinetics (earlier late phase: tab 0.114) |
 | **X5** interpretability ([x5_summary.md](reports/x5_summary.md)) | Yield comes from the trajectory block (persistence); CNN attention 1.5–2.6× enriched in the bed and blanking the bed raises risk only in cleared patients; misses look like responders to both branches; 3 TN misses show new T3 enhancement after a strong early response |
 | **ANCHOR v2** (pre-registered; [v2_summary.md](reports/v2_summary.md)) | Frozen tab-core inputs + 7 trajectory features. I-SPY 2 test: FNR 0.061 (0.025–0.121), **42% of pCR cleared vs 32%** (frozen). I-SPY 1: FNR 0.134 (0.069–0.227), 67% vs 60%; extra misses all TN. Staged rule (δ = 0.1): 10% of pCR certified at 12 weeks on test |
