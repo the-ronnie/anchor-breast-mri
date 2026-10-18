@@ -320,7 +320,7 @@ def main():
     ap.add_argument("--pids", default="")
     ap.add_argument("--chunk", type=int, default=4)
     ap.add_argument("--no-nnunet", action="store_true")
-    ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1"])
+    ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1", "nact"])
     a = ap.parse_args()
     for sub in ("features", "crops", "qc", "logs"):
         (LONG / sub).mkdir(parents=True, exist_ok=True)
@@ -330,7 +330,7 @@ def main():
         split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
         allp = sorted(split.patient_id.tolist())
         pids = [int(x) for x in a.pids.split(",")] if a.pids else allp[a.shard::a.nshards]
-    else:  # I-SPY 1: MRI visits 1..4 by StudyDate -> T0..T3, same eligibility as the frozen pipeline (T0 and T3)
+    elif a.cohort == "ispy1":  # MRI visits 1..4 by StudyDate -> T0..T3, same eligibility as the frozen pipeline (T0 and T3)
         from anchor.io import ispy1
         tab = ispy1.series_table(client)
         tab = tab[tab.visit.isin([1, 2, 3, 4])].assign(tp=lambda t: t.visit.map({1: "T0", 2: "T1", 3: "T2", 4: "T3"}))
@@ -338,6 +338,36 @@ def main():
                                                                  values="SeriesInstanceUID", aggfunc="first")
         ok = ok.dropna(subset=["dce", "ftv_voi"]).reset_index()
         allp = sorted(set(ok[ok.tp == "T0"].pid) & set(ok[ok.tp == "T3"].pid))
+        pids = a.pids.split(",") if a.pids else allp[a.shard::a.nshards]
+    if a.cohort == "nact":  # NACT-Pilot (UCSF, I-SPY 1 layout): 2-4 visits; T0 = visit 1, T3 = last visit (frozen definition)
+        from anchor.io import ispy1
+        tab = ispy1.series_table(client, collection="breast_mri_nact_pilot")
+        good = tab[tab.kind.isin(["dce", "ftv_voi"])].pivot_table(index=["pid", "visit"], columns="kind",
+                                                                 values="SeriesInstanceUID", aggfunc="first")
+        good = good.dropna(subset=["dce", "ftv_voi"]).reset_index()
+        d = client.index[client.index.collection_id == "breast_mri_nact_pilot"]
+        st = d.groupby(["PatientID", "StudyInstanceUID"]).StudyDate.first().dropna().reset_index()
+        st["visit"] = st.groupby("PatientID").StudyDate.rank(method="first").astype(int)  # as in series_table
+        st["date"] = pd.to_datetime(st.StudyDate)
+        date = st.set_index(["PatientID", "visit"]).date
+        tpmap = {}
+        for pid, g in good.groupby("pid"):
+            v = sorted(g.visit)
+            if v[0] != 1 or len(v) < 2:
+                continue
+            d0, d3 = date[(pid, v[0])], date[(pid, v[-1])]
+            tpmap[(pid, v[0])], tpmap[(pid, v[-1])] = "T0", "T3"
+            # middle visits by timing (I-SPY schedule: T1 ~ 0.1-0.15, T2 ~ 0.5-0.6 of the T0 -> T3 interval)
+            slot = {}
+            for x in v[1:-1]:
+                f = (date[(pid, x)] - d0) / (d3 - d0) if d3 > d0 else 0.5
+                k, target = ("T1", 0.12) if f < 1 / 3 else ("T2", 0.55)
+                if k not in slot or abs(f - target) < abs(slot[k][1] - target):
+                    slot[k] = (x, f)
+            for k, (x, _) in slot.items():
+                tpmap[(pid, x)] = k
+        tab = tab.assign(tp=[tpmap.get((p, v)) for p, v in zip(tab.pid, tab.visit)]).dropna(subset=["tp"])
+        allp = sorted({p for p, _ in tpmap})
         pids = a.pids.split(",") if a.pids else allp[a.shard::a.nshards]
     pids = [p for p in pids if not (LONG / "features" / f"{p}.json").exists()]
     if a.limit:
@@ -380,11 +410,14 @@ def main():
                     if visits[0] != "T0" or visits[-1] != "T3":
                         raise ValueError(f"needs T0 and T3, has {visits}")
 
-                    def expert_i1(p, ref):  # same y-flip as the frozen I-SPY 1 run (checked on 10 patients)
-                        ep = EXPERT / f"{p}.nii.gz"
+                    nact = a.cohort == "nact"
+                    key = (lambda p: f"NACT_{p.split('-')[-1]}") if nact else (lambda p: p)
+
+                    def expert_i1(p, ref):  # same y-flip as the frozen I-SPY 1 / NACT runs (checked on 10 / 3 patients)
+                        ep = EXPERT / f"{key(p)}.nii.gz"
                         return (ispy1.expert_on_grid(ep, ref, flips=(0, 1, 0)), "index(fy=1)") if ep.exists() else None
                     r = process_patient(pid, lambda tp: ispy1.load_visit(dl, s.loc[tp]), visits, seg, qc=n_qc < 30,
-                                        expert=expert_i1, nn_key=lambda p: p)
+                                        expert=expert_i1, nn_key=key)
                 (LONG / "features" / f"{pid}.json").write_text(json.dumps(r, default=float))
                 print(f"ok {pid} {''.join(v[1] for v in visits)} {r['total_sec']}s", flush=True)
                 del r
