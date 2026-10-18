@@ -9,3 +9,5 @@ utc_time,user,gate,pred_file,reason
 2026-10-18T05:05:06+00:00,ekansh-the-great,v2,preds/ANCHOR_v2.csv (test) + I-SPY 1,"Pre-registered ANCHOR v2 (reports/v2_preregistration.md): deep-branch rule applied on cal (not included) -> v2 = v2-tab; one look at I-SPY 2 test + I-SPY 1 transfer, staged rule delta 0.1, per-subtype"
 2026-10-18T05:05:53+00:00,ekansh-the-great,b5,"preds/{anchor,anchor_t0t3_64,anchor_seq}.csv (test) + I-SPY 1",B5 exploratory: deep models on I-SPY 2 test + I-SPY 1 after the pre-registered v2 decision (cal only) and the v2 unlock
 2026-10-18T05:06:46+00:00,ekansh-the-great,v2_posthoc,preds/ANCHOR_v2.csv (test) + preds/ANCHOR_v2_ext_ispy1.csv,"Post hoc: shift screen of trajectory features, binomial test, OOF-augmented pooled threshold"
+2026-10-18T05:15:30+00:00,ekansh-the-great,r1_radiologist,I-SPY 1 labels + radiologist MRI LD (clinical sheet),R1: ANCHOR vs radiologic complete response
+2026-10-18T05:15:49+00:00,ekansh-the-great,r1_radiologist,I-SPY 1 labels + radiologist MRI LD (clinical sheet),R1: ANCHOR vs radiologic complete response
