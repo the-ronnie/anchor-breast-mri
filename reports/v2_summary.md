@@ -2,6 +2,8 @@
 
 Pre-registration: [v2_preregistration.md](v2_preregistration.md) (pushed 17 Oct, before any B5 or v2 test result). Script: `scripts/v2_evaluate.py` (`--check` on train / cal, then one `--unlock`, logged 18 Oct 05:05 UTC, gate "v2"). Full output: [v2_results.md](v2_results.md). Post hoc follow-up: [v2_posthoc.md](v2_posthoc.md) (`scripts/v2_posthoc.py`). Predictions: `preds/ANCHOR_v2.csv`, `preds/ANCHOR_v2_ext_ispy1.csv`.
 
+> **Update 18 Oct (E9, pre-registered):** over 200 random re-splits of I-SPY 2 the trajectory features add only +0.6 points of certified yield on average (v2-tab clears more in 52% of re-splits). The +10-point gain on the frozen test split below was mostly split luck. See [e9_summary.md](e9_summary.md). The guarantee, the external results and the staged rule below stand.
+
 **Model.** v2-tab = L2 logistic on the 15 frozen ANCHOR-tab-core inputs + 7 T1 / T2 trajectory features (ΔFTV T0→T1, T0→T2, bed residue at T2, persistence T1→T2 and T2→T3, new enhancement T2→T3, radial position of T3 enhancement) + subtype, fit on I-SPY 2 train; CRC α = 0.10 on I-SPY 2 cal.
 
 **Deep-branch decision (cal only, pre-registered).** The four-visit CNN cleared fewer pCR patients on cal halves (16%) than the frozen Siamese (19%) and its own T0 + T3 control (18%), so the first condition failed and **v2 = v2-tab** (no deep branch). See [b5_summary.md](b5_summary.md).
