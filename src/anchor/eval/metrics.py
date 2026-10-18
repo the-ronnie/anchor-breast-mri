@@ -69,9 +69,14 @@ def clopper_pearson(k: int, n: int, level: float = 0.95):
 
 def calibration_slope_intercept(y, p, eps: float = 1e-6):
     """Logistic recalibration: logit(P(y=1)) = a + b * logit(p)."""
-    import statsmodels.api as sm
     p = np.clip(np.asarray(p, float), eps, 1 - eps)
     lp = np.log(p / (1 - p))
+    try:
+        import statsmodels.api as sm
+    except ImportError:  # same maximum-likelihood fit without statsmodels
+        from sklearn.linear_model import LogisticRegression
+        fit = LogisticRegression(penalty=None, max_iter=1000).fit(lp[:, None], np.asarray(y))
+        return {"intercept": float(fit.intercept_[0]), "slope": float(fit.coef_[0, 0])}
     fit = sm.GLM(np.asarray(y), sm.add_constant(lp), family=sm.families.Binomial()).fit()
     return {"intercept": float(fit.params[0]), "slope": float(fit.params[1])}
 

@@ -13,7 +13,7 @@ Pre-registration: [v2_preregistration.md](v2_preregistration.md) (pushed 17 Oct,
 | frozen ANCHOR (fused) | 0.846 (0.78–0.90) | 6/115 = 0.052 (0.019–0.110) | 32% |
 | **ANCHOR v2** | 0.844 (0.78–0.90) | 7/115 = 0.061 (0.025–0.121) | **42%** |
 
-**The guarantee holds and v2 clears 10 points more pCR patients (32% → 42%, about a third more) for one extra miss.** AUROC is unchanged: the gain is in the low-risk tail that the threshold acts on, which is where the trajectory features (early shrinkage, low persistence) help. Calibration predicted this (cal halves 33% → 36%).
+**The guarantee holds and v2 clears 10 points more pCR patients (32% → 42%) for one extra miss.** The gain is not statistically significant on its own: 11 pCR patients are cleared only by v2 and 5 only by the frozen model (exact McNemar p = 0.21; paired bootstrap 95% CI for the difference −3 to +23 points; [f1_stats_pack.md](f1_stats_pack.md)). AUROC is unchanged: the gain is in the low-risk tail that the threshold acts on, which is where the trajectory features (early shrinkage, low persistence) help. Calibration predicted this (cal halves 33% → 36%).
 
 ## Secondary
 
@@ -49,6 +49,6 @@ On I-SPY 2 test the staged rule keeps the total yield of v2 (42%) while one in t
 - **It is triple-negative disease:** v2 clears 10 I-SPY 1 patients the frozen ANCHOR did not; 5 of them had residual disease, **all 5 TN**. TN tumours that shrink fast early but leave residue look like responders on trajectory features. This is the same subtype unevenness found in A3 (pooled FNR 0.17 in TN on I-SPY 2 re-splits), made worse by trajectory features in the one subtype where early shrinkage is least specific.
 
 ## Conclusions
-1. **ANCHOR v2 is the better I-SPY 2 model:** same guarantee, a third more pCR patients cleared, with the trajectory features doing the work; the four-visit CNN adds nothing.
+1. **ANCHOR v2 is the better I-SPY 2 model on point estimates:** same guarantee, 10 points more pCR patients cleared (consistent with calibration, 33% → 36%), with the trajectory features doing the work. The test split (60 pCR patients) is too small to make the gain significant (p = 0.21). The four-visit CNN adds nothing.
 2. **On the external cohort the gain is smaller (60% → 67%) and the miss rate drifts above α in TN.** For deployment the frozen ANCHOR remains the safer default; v2 should be used with a subtype guard, e.g. falling back to the frozen score in TN (not tested here; would need its own pre-registration).
 3. **The staged rule works prospectively on the I-SPY 2 test split:** 10% of pCR patients certified at 12 weeks without losing total yield.
