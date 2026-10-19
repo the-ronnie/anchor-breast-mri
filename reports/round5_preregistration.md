@@ -62,3 +62,15 @@ Written 19 Oct 2026, before any H1–H3 result existed. Motivation: [FUTURE_WORK
 - its mean total FNR is ≤ 0.10;
 - it certifies ≥ 5% of pCR patients at T2 on average;
 - its total yield is within 5 points of T3-only.
+
+## H4 (added 19 Oct, before any H4 result): can a post-treatment segmenter fix the segmentation shift?
+- **Model:** nnU-Net v2 (3d_fullres, 250 epochs, fold "all") trained on the I-SPY 2 *train* T3 scans with the trial's T3 FTV mask as the label. The input is the same as the MAMA-MIA segmenter's: first post-contrast phase, z-scored, 1 mm iso.
+- **Prediction:** the I-SPY 2 *cal* T3 scans; no test data.
+- **Endpoints** on cal, vs the MAMA-MIA pre-treatment nnU-Net and the tumour-bed features:
+  1. share of pCR patients with a predicted "tumour" > 0.1 mL;
+  2. Dice vs FTV;
+  3. AUROC of the predicted volume for residual disease;
+  4. certified yield at CRC α = 0.10 (200 cal halves).
+- **Reading:**
+  - If the trained segmenter calls "tumour" in < 50% of pCR patients and its volume matches the tumour-bed features in yield, then segmentation failure is a *training-data* problem, fixable with post-treatment labels.
+  - Otherwise the tumour-bed approach remains the better route.
