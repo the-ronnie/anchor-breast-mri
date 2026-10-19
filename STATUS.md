@@ -13,7 +13,7 @@
 
 ## ▶ Resume here (19 Oct)
 
-**State.** Rounds 1–4 and H2 / H3 (round 5) are finished; H1 and H4 are running on Ada. All planned experiments (rounds 1–4) are finished, written up and pushed. Nothing is running on Ada. The next things to do:
+**State (19 Oct, 15:00).** Rounds 1–4 are finished. Round 5: H2 / H3, H6, H7, the report draft v1 and the numbers audit are done; **H1 (automation) and H4 (post-treatment segmenter) are running on Ada.** Everything is written up and pushed. Nothing is running on Ada. The next things to do:
 - the report;
 - the weekly presentations (map below);
 - whichever items are picked from the review in [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) §0.
@@ -104,6 +104,7 @@
 | **H2 / H3** ([h2_h3_summary.md](reports/h2_h3_summary.md)) | Pre-registered, 200 re-splits. Staged 12-week rule robust (FNR 0.096, 10% of pCR certified at T2, yield −0.1). Treatment class matters through subtype (HER2-targeted 0.16; immunotherapy 0/33 held out); **age ≥ 60 a new weak spot (0.16) not explained by subtype**; Asian 0.17 (37 residual, partly HER2-enriched); Black 0.07 |
 | **H6** prognosis ([h6_summary.md](reports/h6_summary.md)) | Negative: ANCHOR score not prognostic for I-SPY 1 RFS (HR 1.00 per SD, C 0.51; also within residual disease); RCB is (C 0.64) |
 | **H7** MNJ validation protocol ([h7_mnj_protocol.md](reports/h7_mnj_protocol.md)) | Document: mix weighting → recertify after about 30 patients → monitor; radiologist second reader; about 62 residual cases (80–90 patients) for an upper bound of 0.20 |
+| Numbers audit ([audit_2026-10-19.md](reports/audit_2026-10-19.md)) | 35 scripts re-run: tables reproduce; 27/27 headline numbers verified |
 | **E9** re-splits ([e9_summary.md](reports/e9_summary.md)) | Pre-registered, 200 re-splits: trajectory gain +0.6 points; yield range 23–52%; mean FNR = α |
 
 ### Deployment and guarantees

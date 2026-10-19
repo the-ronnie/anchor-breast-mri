@@ -37,7 +37,12 @@ Everything in §3 below has been run except D2 (multi-task Siamese), D4 (kinetic
 | "Is the staged rule robust?" | Single splits only (B4 cal halves, v2 test, G7). E9 showed single splits mislead |
 | "Can someone reproduce your numbers?" | Scripts exist per experiment, but there is no one-command rebuild and no audit that every number in the summaries matches its script |
 
-### 0.3 Round 5 menu (ranked by value; all genuinely open)
+### 0.3 Round 5 menu (ranked by value)
+
+**Progress (19 Oct, 15:00):**
+- Done: report v1, H2 / H3, H6 (negative), H7, numbers audit (H5, slim version).
+- Running on Ada: H1, H4.
+
 | # | Item | Why it adds value | Data / compute | Effort |
 |---|---|---|---|---|
 | 1 | **Report draft v1** (all sections, figures, TRIPOD+AI / CLAIM) | The graded deliverable; the work exists, the story is clear; writing it now exposes gaps while there is time | none | 4–6 days |
