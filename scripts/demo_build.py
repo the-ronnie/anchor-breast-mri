@@ -51,6 +51,12 @@ def main():
             pid = f.stem
             st = dict(np.load(f))
             cam = dict(np.load(RUN / "cam" / f"{pid}.npz"))
+            of = RUN / "occl" / f"x5b_occlusion_{pid}.npz"  # occlusion map (X5b; replaces Grad-CAM in the app)
+            if of.exists():
+                o = np.load(of)
+                kidx = json.loads((RUN / "occl" / "k.json").read_text()) if (RUN / "occl" / "k.json").exists() else {}
+                k = int(o["k"]) if "k" in o.files else int(kidx[pid])
+                cam["occl"] = np.nan_to_num(o["occlusion"][k].astype(np.float32)).astype(np.float16)
             feats = json.loads((RUN / coh / "features" / f"{pid}.json").read_text())
             frozen = ROOT / ("data/derived" if coh == "ispy2" else f"data/derived_{coh}")
             ft = frozen / "features_table.csv"

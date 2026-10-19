@@ -33,7 +33,7 @@ def main():
     W, top, h = 0.11, 0.17, 0.62
     xs = [0.008, 0.133, 0.258, 0.383, 0.508]
     titles = ["1  Before chemo (T0)\nexpert tumour outline", "2  Before surgery (T3)", "3  Register T0 → T3\n(overlay)",
-              "4  Tumour bed\n+ residual enhancement", "5  CNN: occlusion map\n(what the score uses)"]
+              "4  Tumour bed\n+ residue", "5  Siamese 3D CNN\n(occlusion)"]
     for i, (x, t) in enumerate(zip(xs, titles)):
         ax = fig.add_axes([x, top, W, h]); ax.axis("off"); ax.set_title(t, fontsize=10.5, color=INK)
         if i == 0:

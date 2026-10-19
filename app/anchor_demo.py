@@ -130,9 +130,14 @@ def render(c):
     fig, ax = panel(2)
     show(ax[0], norm(c["crop_t3"].astype(float)), "CNN input (T3 crop)")
     outline(ax[0], c["crop_bed"], "#ffd400", 1.0)
-    cam = c["cam"].astype(float)
-    show(ax[1], norm(c["crop_t3"].astype(float)), "Where the CNN looks")
-    ax[1].imshow(np.ma.masked_less(cam / (cam.max() + 1e-9), 0.25), cmap="jet", alpha=0.45, vmin=0, vmax=1)
+    if "occl" in c:  # occlusion: drop in P(residual) when each region is blanked (X5b); Grad-CAM proved unfaithful
+        v = np.clip(c["occl"].astype(float), 0, None)
+        show(ax[1], norm(c["crop_t3"].astype(float)), "What the score depends on")
+        ax[1].imshow(np.ma.masked_less(v / (v.max() + 1e-9), 0.2), cmap="jet", alpha=0.45, vmin=0, vmax=1)
+    else:
+        cam = c["cam"].astype(float)
+        show(ax[1], norm(c["crop_t3"].astype(float)), "Grad-CAM (approximate)")
+        ax[1].imshow(np.ma.masked_less(cam / (cam.max() + 1e-9), 0.25), cmap="jet", alpha=0.45, vmin=0, vmax=1)
     outline(ax[1], c["crop_bed"], "#ffffff", 0.8)
     out["Models"] = to_array(fig)
     return out
@@ -324,7 +329,7 @@ with gr.Blocks(title="ANCHOR demo") as demo:
             feat = gr.HTML()
     with gr.Row():
         with gr.Column():
-            i8 = box("8 · Models: Siamese CNN attention", height=240)
+            i8 = box("8 · Models: what the Siamese CNN score depends on (occlusion)", height=240)
         with gr.Column():
             gr.Markdown("**8 · Model scores**", elem_classes="ptitle")
             mods = gr.HTML()
