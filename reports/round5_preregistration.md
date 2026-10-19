@@ -1,0 +1,64 @@
+# Round 5 pre-registration: H1 (automation), H2 (treatment arm and demographics), H3 (staged-rule robustness)
+
+Written 19 Oct 2026, before any H1–H3 result existed. Motivation: [FUTURE_WORK_REVIEW.md](../FUTURE_WORK_REVIEW.md) §0.2. No new look at the frozen I-SPY 2 test split is planned except where a method pools all I-SPY 2 patients over re-splits (H2, H3, as in E9); every outcome access is logged.
+
+## H1: does ANCHOR need an expert tumour outline?
+**Pipeline.**
+- The frozen pipeline is re-run with `--prior nnunet`: the tumour bed is built from the MAMA-MIA nnU-Net T0 segmentation (each patient's held-out fold) instead of the expert T0 mask. It falls back to the T0 FTV if nnU-Net finds < 0.1 mL.
+- Everything else is unchanged (registration, 5 mm dilation, features, crops).
+- Cohorts: I-SPY 2 train + cal (690), I-SPY 1 (121), NACT-Pilot (64). Separate output folders; the frozen data are untouched.
+
+**Scores.**
+- (a) **Drop-in:** the frozen ANCHOR (tab-core model + Siamese weights + stacker, unchanged) applied to the automatic beds.
+- (b) **Refit:** tab-core refit on train with automatic-bed features, fused with the frozen Siamese scored on automatic crops; stacker refit on train OOF.
+- Both are calibrated by CRC α = 0.10 on I-SPY 2 cal using automatic-pipeline scores, as an automatic deployment would be.
+
+**Endpoints.**
+1. Agreement of the nnU-Net T0 outline with the expert mask (Dice; train + cal).
+2. **Primary:** I-SPY 2 cal halves (200), mean FNR and % pCR cleared, automatic vs frozen expert pipeline, on the same patients.
+3. External: misses on I-SPY 1 and NACT-Pilot at the cal threshold (Clopper–Pearson), % pCR cleared; vs the expert pipeline.
+
+**Criterion.** The automatic pipeline is called *acceptable* if:
+- the cal-halves mean FNR is ≤ 0.10;
+- its yield is within 5 points of the expert pipeline;
+- the guarantee holds externally (lower CI bound ≤ 0.10 on I-SPY 1 and NACT).
+
+## H2: does the guarantee hold across treatment arms and patient groups?
+**Groups (I-SPY 2 clinical table, IDC):**
+- **Treatment class:**
+  - chemotherapy only (paclitaxel control);
+  - HER2-targeted (neratinib; any trastuzumab, pertuzumab or T-DM1 arm);
+  - immunotherapy (pembrolizumab);
+  - PARP + platinum (ABT-888 + carboplatin);
+  - other targeted without HER2 agents (AMG 386, ganitumab, ganetespib, MK-2206).
+- **Race:** White / Black / Asian / other or unknown.
+- **Age:** < 40, 40–49, 50–59, ≥ 60.
+- **Menopausal status:** pre / peri / post / not applicable.
+- **MammaPrint:** high-1 / high-2.
+
+**Method.**
+1. The E9 re-splits (200 random 517 / 173 / 175 splits of all 865, stratified by subtype × outcome; tab-core refit per split, CRC α = 0.10 on cal). Per group: mean realised FNR on test across re-splits (2.5–97.5 pct) and mean % pCR cleared.
+2. Leave-one-treatment-class-out: fit and calibrate tab-core on the other classes (train + cal split 3 : 1), then evaluate on the held-out class.
+
+**Endpoints.** Per-group mean FNR and yield, and leave-one-out FNR (Clopper–Pearson).
+
+**Reading.**
+- A group is flagged if its mean FNR exceeds 0.15 (the subtype-level threshold of concern in A3), with its number of residual cases stated.
+- Groups with < 30 residual cases in the cohort are descriptive only.
+- No per-group thresholds are fitted here (A3 showed they do not transfer).
+
+## H3: is the staged 12-week rule robust?
+**Method.**
+- The same 200 re-splits as E9 / H2.
+- Per split:
+  - tab-core (T3 score) refit on train;
+  - the B4 T2 model refit on train patients with a T2 scan;
+  - the joint staged rule with δ = 0.1 (pre-specified in v2) and δ = ∞ (T3 only), calibrated by CRC α = 0.10 on cal;
+  - evaluation on test.
+
+**Endpoints.** Mean total FNR, mean % pCR cleared (total and at T2), and the paired yield difference staged − T3-only.
+
+**Criterion.** The staged rule is *robust* if:
+- its mean total FNR is ≤ 0.10;
+- it certifies ≥ 5% of pCR patients at T2 on average;
+- its total yield is within 5 points of T3-only.

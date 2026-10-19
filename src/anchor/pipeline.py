@@ -207,9 +207,11 @@ def expert_ispy2(pid, ref):
     return load_expert_on_grid(ep, ref) if ep.exists() else None
 
 
-def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lambda p: f"ISPY2_{p}", stages=None):
+def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lambda p: f"ISPY2_{p}", stages=None,
+                    prior="expert"):
     """load_tp(tp) -> dict(dce, ref, ftv, voi, bg, pe_u, ser_u, variant) for tp in T0 / T3 (cohort-specific).
-    stages: optional dict, filled with 2D views of each step (demo, --demo-stages); no effect on features or crops."""
+    stages: optional dict, filled with 2D views of each step (demo, --demo-stages); no effect on features or crops.
+    prior: "expert" (frozen: MAMA-MIA expert T0 mask) or "nnunet" (automatic: held-out-fold nnU-Net T0 mask; H1 audit)."""
     import ants
     t_start = time.time()
     r = {"pid": pid if isinstance(pid, str) else int(pid)}
@@ -261,6 +263,16 @@ def process_patient(pid, load_tp, seg, qc=False, expert=expert_ispy2, nn_key=lam
     else:
         r["expert_method"] = "missing->T0_FTV"
         prior_src = T0["ftv"]
+    r["prior_method"] = "expert" if ex is not None else "T0_FTV"
+    if prior == "nnunet" and seg is not None:  # fully automatic tumour outline at T0 (no expert input)
+        m0, _ = seg(T0["dce"], nn_key(pid))
+        r["prior_nn_ml"] = volume_ml(m0)
+        r["prior_nn_dice_vs_expert"] = dice(arr(m0), arr(exp)) if ex is not None else np.nan
+        r["prior_nn_dice_vs_ftv_T0"] = dice(arr(m0), arr(T0["ftv"]))
+        if r["prior_nn_ml"] > 0.1:
+            prior_src, r["prior_method"] = m0, "nnunet_T0"
+        else:
+            prior_src, r["prior_method"] = T0["ftv"], "nnunet_empty->T0_FTV"
 
     # registration T0 pre-contrast -> T3 pre-contrast
     t = time.time()
@@ -384,6 +396,9 @@ def main():
     ap.add_argument("--chunk", type=int, default=6)
     ap.add_argument("--no-nnunet", action="store_true")
     ap.add_argument("--cohort", default="ispy2", choices=["ispy2", "ispy1", "nact"])
+    ap.add_argument("--prior", default="expert", choices=["expert", "nnunet"],
+                    help="tumour-bed prior: expert T0 mask (frozen) or nnU-Net T0 mask (automatic; use a separate ANCHOR_DERIVED)")
+    ap.add_argument("--splits", default="", help="I-SPY 2 only: comma-separated split names to process (e.g. train,cal)")
     ap.add_argument("--demo-stages", action="store_true",
                     help="also save 2D views of each step to $ANCHOR_DERIVED/demo/<pid>.npz (use a separate ANCHOR_DERIVED)")
     a = ap.parse_args()
@@ -395,6 +410,8 @@ def main():
     client = IDCClient()
     if a.cohort == "ispy2":
         split = pd.read_csv(ROOT / "splits/ispy2_split_v1.csv")
+        if a.splits:
+            split = split[split.split.isin(a.splits.split(","))]
         allp = sorted(split.patient_id.tolist())
         pids = [int(x) for x in a.pids.split(",")] if a.pids else allp[a.shard::a.nshards]
     elif a.cohort == "ispy1":  # I-SPY 1 external cohort: MRI1 (T0) + MRI4 (T3) with DCE and VOI FTV
@@ -430,7 +447,7 @@ def main():
         sel = series_table(client, pids)
         def run(pid, dl, qc, stages=None):
             s = sel[sel.pid == pid].set_index(["tp", "kind"])
-            return process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), seg, qc=qc, stages=stages)
+            return process_patient(pid, lambda tp: load_tp_ispy2(dl, s, tp), seg, qc=qc, stages=stages, prior=a.prior)
     else:  # I-SPY 1 and NACT-Pilot share the UCSF loaders; expert masks need a y-flip in both (checked on 10 / 3 patients)
         sel = tab[tab.pid.isin(pids)]
         def load_tp_ispy1(dl, s, tp):
@@ -442,7 +459,7 @@ def main():
             s = sel[sel.pid == pid].set_index(["tp", "kind"])
             return process_patient(pid, lambda tp: load_tp_ispy1(dl, s, tp), seg, qc=qc, expert=expert_ispy1,
                                    nn_key=(lambda p: f"NACT_{p.split('-')[-1]}") if a.cohort == "nact" else (lambda p: p),
-                                   stages=stages)
+                                   stages=stages, prior=a.prior)
     seg = None if a.no_nnunet else Segmenter()
     chunks = [pids[i:i + a.chunk] for i in range(0, len(pids), a.chunk)]
     shard_scr = SCR / f"shard{a.shard}"
