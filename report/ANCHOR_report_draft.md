@@ -249,7 +249,8 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
 - **Tumour-bed margin:** 0–10 mm all keep the guarantee on I-SPY 1, clearing 31–38% of pCR patients.
 - **Treatment arm and demographics** (pre-registered, 200 re-splits) [h2_h3_summary]:
   - Treatment class matters mostly through subtype. HER2-targeted arms have FNR 0.16 because they are HER2+ patients, and immunotherapy (a HER2-negative arm) was protected (0/33 held out).
-  - **Women ≥ 60 are a new weak spot not explained by subtype** (FNR 0.16).
+  - **Women ≥ 60 are a new weak spot not explained by subtype** (FNR 0.16). H8 shows why: their residual cancers are smaller (bed residue 0.25 vs 0.52 mL) and their background enhancement lower, so ANCHOR scores them lower overall [h8_summary].
+  - Weighting the calibration by the hospital's age mix (label-free, as for subtype) keeps the guarantee in older populations (pooled 0.104–0.108 → 0.093–0.095).
   - Asian patients show 0.17 on only 37 residual cases, partly because of more HER2-enriched disease.
   - No disparity for Black patients (0.07).
 

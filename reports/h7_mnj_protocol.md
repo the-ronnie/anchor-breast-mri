@@ -25,7 +25,7 @@
 ## 3. Procedure
 1. **Run the pipeline** (`anchor.pipeline`): registration T0 → T3, tumour bed, features, CNN, fused score.
    - **Defer** any patient whose registration QC fails (warped-VOI Dice < 0.1) to standard work-up [c1_summary].
-2. **Before any MNJ outcome is known: adjust for the subtype mix.**
+2. **Before any MNJ outcome is known: adjust for the subtype and age mix** (age-mix weighting kept FNR ≤ 0.10 in older populations [h8_summary]).
    - Compute MNJ's receptor-status mix (expected to have more TN than I-SPY 2; an Indian meta-analysis reports about 30%).
    - Use the label-free mix-weighted threshold, which kept FNR ≤ 0.10 in all simulated mixes, including an illustrative Indian mix, for ≤ 4 points of yield [s2_summary].
 3. **Local recertification.** After the first about 30 patients with known pathology (about 22 with residual disease at I-SPY-1-like prevalence), switch to a threshold calibrated on MNJ's own patients. Recalibrate as more arrive.
