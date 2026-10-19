@@ -74,3 +74,27 @@ Written 19 Oct 2026, before any H1–H3 result existed. Motivation: [FUTURE_WORK
 - **Reading:**
   - If the trained segmenter calls "tumour" in < 50% of pCR patients and its volume matches the tumour-bed features in yield, then segmentation failure is a *training-data* problem, fixable with post-treatment labels.
   - Otherwise the tumour-bed approach remains the better route.
+
+## H8 (added 19 Oct, after H2 and before any H8 result): women aged ≥ 60
+**Motivation.** H2 found a mean FNR of 0.16 in women ≥ 60, not explained by their subtype mix.
+
+**Part A (descriptive).** On all 865 I-SPY 2 patients, compare women ≥ 60 with < 60:
+- the frozen ANCHOR (fused) and tab-core scores (train out-of-fold, cal, test), among residual-disease and among pCR patients;
+- key MRI features of residual-disease patients (T0 / T3 FTV, change, bed residue and its fraction, T3 FTV inside the bed, BPE proxy);
+- treatment class.
+
+Mann–Whitney tests; descriptive only.
+
+**Part B (fix).** Age-mix-weighted CRC: the S2 method with age bands (< 40, 40–49, 50–59, ≥ 60) as groups.
+- The target residual mix is estimated label-free from the target's age distribution and I-SPY 2's residual rate per age band.
+- Also an age × subtype version (16 cells).
+- Calibration pool: I-SPY 2 cal + train out-of-fold (frozen fused scores), as in S2.
+- 500 random halves; target scenarios: the I-SPY 2 age mix, ≥ 60 ×2, ≥ 60 ×3, ≥ 60 ×0.5 (a younger population).
+- Endpoint: mean target FNR and % pCR cleared under pooled vs age-mix-weighted vs age × subtype weighted CRC.
+
+**Criterion.** Age-mix weighting is *useful* if:
+- it keeps the mean target FNR ≤ 0.10 in every scenario;
+- pooled CRC exceeds 0.10 in at least one older scenario;
+- it costs ≤ 5 points of yield at the I-SPY 2 mix.
+
+I-SPY 1 (few women ≥ 60) is described only.
