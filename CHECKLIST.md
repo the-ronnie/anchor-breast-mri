@@ -159,5 +159,10 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Round 3 (18 Oct): R1 radiologist benchmark, S2 subtype-mix CRC (pre-registered), F1 statistics pack + TRIPOD/CLAIM map, P4 abbreviated protocol, X5 interpretability, X6 MedicalNet Siamese, G7 v2 / TN guard on NACT (pre-registered), X8 synthetic shifts (`reports/{r1,s2,f1,x5,x6_p4,g7,x8}_summary.md`)
 - [x] Round 4 (18 Oct): E9 repeated re-splits (trajectory gain not robust) and N10 new-enhancement flag (negative), both pre-registered (`reports/e9_summary.md`, `reports/n10_summary.md`)
 - [x] NACT-Pilot four-visit features (`anchor.longitudinal --cohort nact`, job 26039): 64 / 64, 0 errors
-- [ ] D2, D4, G1–G4 (E3 MNJ: optional, not expected); next round: see FUTURE_WORK_REVIEW.md §0
+- [x] Round 5 (19 Oct, pre-registered in `reports/round5_preregistration.md`): H2 / H3 treatment arm, demographics and staged-rule robustness; H6 prognosis (negative); H7 MNJ protocol; H8 women ≥ 60; numbers audit; report draft v1 with figures and verified references
+- [x] X5b: occlusion shows the CNN uses the tumour bed; Grad-CAM unfaithful, withdrawn from figures (`reports/x5b_summary.md`)
+- [~] H1 automation audit (nnU-Net T0 outline instead of expert): running on Ada; evaluation script ready (`scripts/h1_evaluate.py`)
+- [~] H4 post-treatment nnU-Net: training on Ada; evaluation still to write
+- [~] Demo occlusion maps: computed on Ada (job 28957); pull + `scripts/demo_build.py` to finish
+- [ ] D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 

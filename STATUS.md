@@ -1,4 +1,4 @@
-# STATUS (last updated Mon 19 Oct 2026, 10:00 IST)
+# STATUS (last updated Mon 19 Oct 2026, 21:30 IST)
 
 **Owner from 16 Oct: Ekansh.** Ekansh owns all remaining work; Rohan did Tiers 0–4 on 12–14 Oct (see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). The formal report is due **end of November 2026**. MNJ data is not expected, and nothing depends on it.
 
@@ -13,10 +13,34 @@
 
 ## ▶ Resume here (19 Oct)
 
-**State (19 Oct, 15:00).** Rounds 1–4 are finished. Round 5: H2 / H3, H6, H7, H8, the report draft v1 (with figures, related work, verified references) and the numbers audit are done; **H1 (automation) and H4 (post-treatment segmenter) are running on Ada.** Everything is written up and pushed. The next things to do:
-- the report;
-- the weekly presentations (map below);
-- whichever items are picked from the review in [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) §0.
+**State (19 Oct, 21:30).**
+- Rounds 1–4 are finished.
+- Round 5 done: H2 / H3, H6, H7, H8, X5b (occlusion vs Grad-CAM), report draft v1 (figures, related work, verified references), numbers audit.
+- Everything is committed. **Commit `d7ce45f` (pipeline-figure titles + demo code switched to occlusion) may not be pushed yet** (network dropped): run `git push`.
+
+**Pending (pick up in this order).** The VPN was down at 21:30, so Ada state was last seen about 20:30.
+1. **H1 automation audit (Ada).**
+   - Jobs `27795` (I-SPY 2 train + cal, 3 shards: shard 0 done 230 / 230, shard 1 running, shard 2 queued), `27796` (I-SPY 1) and `27797` (NACT), all with `scripts/ada_auto_prior.sbatch`, writing to node scratch.
+   - Only features (`~/anchor/data/auto_<cohort>/features`) and frozen-Siamese scores (`~/anchor/preds/anchor_ext_auto_<cohort>_<shard>.csv`) come home.
+   - When `squeue -u $USER -n anchor_auto` is empty:
+     - pull them: `ssh ada2 'cd ~/anchor && tar cf - data/auto_ispy2 data/auto_ispy1 data/auto_nact preds/anchor_ext_auto_*.csv' | tar xf -`;
+     - run `~/anchor_work/nactenv/bin/python scripts/h1_evaluate.py` (pre-registered in `reports/round5_preregistration.md`; one deviation: the stacker is not refit);
+     - write `reports/h1_summary.md` and fill report §5.12.
+2. **H4 post-treatment segmenter (Ada job `27775`, `scripts/ada_h4.sbatch`).**
+   - Export (517 train / 173 cal T3 scans) and preprocessing are done; nnU-Net 3d_fullres 250 epochs started 19 Oct 17:14 (about 1–1.5 days). It ends by predicting cal and writing `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`.
+   - Then pull those and **write the H4 evaluation** (not yet written):
+     - % pCR with predicted "tumour" > 0.1 mL;
+     - Dice vs FTV;
+     - AUROC and cal-halves certified yield of the predicted volume, vs MAMA-MIA `nn_T3_ml` and the bed features (criteria in the pre-registration).
+3. **Demo occlusion maps.**
+   - Ada job `28957` finished: `~/anchor/preds/x5b_occlusion_<pid>.npz` for all 9 demo cases (5 seeds, GPU); results in its log `logs/anchor_occl_28957.out`.
+   - To finish:
+     1. Pull them to `data/demo_run/occl/`.
+     2. Write `data/demo_run/occl/k.json` for any case whose npz lacks a `k` key (likely the 6 I-SPY 2 cases) (largest-bed slice of `data/derived/crops/<pid>.npz`; 157270 → 50).
+     3. Run `~/anchor_work/nactenv/bin/python scripts/demo_build.py`, check the app, commit `app/demo_cases`.
+     4. Update `reports/x5b_summary.md` with the 9-case, 5-seed table (bed holds 18–50% of the score's sensitivity in 1–20% of the volume; Grad-CAM flip test as low as 0.28).
+   - The app code already shows occlusion when a case file has it.
+4. **Report and weekly decks.** Fill the pending report sections (H1, H4). Weekly decks follow the presentation map below; update 2 is done.
 
 **Where things live.**
 - **Code:** GitHub `the-ronnie/anchor-breast-mri`, branch `master`.

@@ -40,8 +40,8 @@ Everything in §3 below has been run except D2 (multi-task Siamese), D4 (kinetic
 ### 0.3 Round 5 menu (ranked by value)
 
 **Progress (19 Oct, 15:00):**
-- Done: report v1 (+ figures: evidence summary, pipeline, demo; related work; verified references), H2 / H3, H6 (negative), H7, H8 (women ≥ 60), numbers audit (H5, slim version).
-- Running on Ada: H1, H4.
+- Done: report v1 (+ figures: evidence summary, pipeline, demo; related work; verified references), H2 / H3, H6 (negative), H7, H8 (women ≥ 60), numbers audit (H5, slim version), X5b (occlusion vs Grad-CAM).
+- Running on Ada: H1, H4. Demo occlusion maps computed, still to pull (see STATUS.md, Pending).
 
 | # | Item | Why it adds value | Data / compute | Effort |
 |---|---|---|---|---|
