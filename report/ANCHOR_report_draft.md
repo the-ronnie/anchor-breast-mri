@@ -1,129 +1,367 @@
 # Certified rule-out of residual breast cancer after neoadjuvant chemotherapy from longitudinal DCE-MRI
 
-*Draft v0.1 (16 Oct 2026). Topics in AI for Healthcare, IIIT Hyderabad; clinical partner MNJ Institute of Oncology. Authors: Ekansh Goyal, Rohan Agarwal.*
+*Draft v1 (19 Oct 2026). Topics in AI for Healthcare, IIIT Hyderabad; clinical partner MNJ Institute of Oncology. Authors: Ekansh Goyal, Rohan Agarwal.*
 
-> Drafting notes: every number below is taken from a committed file in `reports/` (cited in brackets). Section 6 (four-visit study) is a placeholder until the Ada run (job 24250/24254) lands. Course format / length are not known yet; this draft targets ≈ 8–10 pages plus appendix. References marked † still need checking against the original paper.
+> **Drafting notes.**
+> - Every number is taken from a committed file in `reports/`, cited in brackets.
+> - Sections marked **[pending]** wait for round-5 runs (H1–H4, pre-registered in `reports/round5_preregistration.md`).
+> - The course format and length are not known yet; this draft targets about 12–15 pages plus appendix and will be cut to the required length.
+> - References marked † still need checking against the original paper.
+> - Figures marked **[to make]** do not exist yet.
 
 ## Abstract
 
-After neoadjuvant chemotherapy (NAC), 18% of breast-cancer patients overall and 30–50% of triple-negative (TN) and HER2-positive patients have no residual invasive cancer (pathological complete response, pCR), yet all undergo surgery. MRI alone has not been accurate enough to replace surgery. We ask a narrower, testable question: can MRI pick out patients for a biopsy work-up *with a guaranteed cap on the share of residual cancers that are missed*? We built ANCHOR on 865 public I-SPY 2 patients: the pre-treatment (T0) MRI is registered onto the pre-surgery (T3) MRI, the expert T0 tumour mask is carried forward as a tumour-bed prior, residual enhancement and kinetics are measured inside the bed, a Siamese 3D CNN reads T0/T3 crops, and the fused score is thresholded by conformal risk control (CRC) so that the false-negative rate (FNR) is ≤ α. On the held-out I-SPY 2 test split ANCHOR reached AUROC 0.846 with an observed FNR of 0.052 at α = 10%, clearing 32% of pCR patients; in a pre-registered one-shot external test on I-SPY 1 (n = 112) the guarantee held (FNR 0.098, 95% CI 0.043–0.183) and 60% of pCR patients were cleared. Models that used site-specific features (background parenchymal enhancement) broke the guarantee externally (FNR 0.22–0.23). A pretrained tumour segmenter marked "tumour" at T3 in 91% of pCR patients, motivating the bed prior. Extension analyses show that (i) ≈ 20–30 labelled patients at a new site re-certify a broken threshold and an anytime-valid monitor detects a broken guarantee within ≈ 70 patients; (ii) MRI triage followed by a 50%-sensitive core biopsy would miss 2–4% of residual cancers while sparing 10–15 surgeries per 100 patients; but (iii) the residual cancers the rule clears are mostly RCB II–III and half relapse, so the rule is a triage-to-biopsy tool, not an omission rule.
+**Background.** After neoadjuvant chemotherapy (NAC), many breast-cancer patients have no residual invasive cancer (pathological complete response, pCR): 34% in I-SPY 2, and 30–50% in triple-negative (TN) and HER2-positive disease. Yet all of them undergo surgery. MRI has not been accurate enough to replace surgery, and accuracy metrics such as AUROC do not say how many cancers a decision rule would miss.
+
+**Question.** Can MRI select patients for a biopsy work-up with a *guaranteed* cap on the share of residual cancers that are missed?
+
+**Methods.** We built ANCHOR on 865 public I-SPY 2 patients.
+- The pre-treatment (T0) MRI is registered to the pre-surgery (T3) MRI, and the expert T0 tumour outline is carried forward as a *tumour bed*.
+- Residual enhancement and kinetics are measured inside the bed, and a Siamese 3D CNN compares T0 and T3.
+- The fused score is thresholded by conformal risk control (CRC), so that the expected false-negative rate (FNR) is at most α = 10%.
+
+**Results.**
+- On the held-out I-SPY 2 test split, ANCHOR missed 5.2% of residual cancers and cleared 32% of pCR patients (AUROC 0.846).
+- The guarantee held in a pre-registered one-shot external test on I-SPY 1 (FNR 0.098, 95% CI 0.043–0.183; 60% of pCR cleared), on NACT-Pilot (0/41 missed), and on average over 200 random re-splits.
+- A standard Youden cut-off would have missed 31% of cancers.
+- A pretrained tumour segmenter marked "tumour" in 90–93% of pCR patients after treatment, which motivates the tumour bed.
+- At matched yield, ANCHOR missed as many cancers as the radiologist's "complete response" call. Requiring both to agree missed 2 of 82 (NPV 0.82).
+- A local site can re-certify a broken threshold with about 30 labelled patients, correct for its subtype mix without labels, and monitor the guarantee online.
+- The rule also certifies some pCR patients at 12 weeks, and it works on an abbreviated (no late phase) protocol.
+- Image models (CNNs, four-visit models, pretraining) raised AUROC but never the certified yield. Protection is weaker in TN / HER2+ disease and on non-GE scanners. NPV stays near 0.7.
+
+**Conclusion.** ANCHOR is a certified *triage to biopsy*, not an omission rule.
 
 ## 1. Introduction
 
-- **Clinical problem.** pCR (ypT0/is ypN0) after NAC carries much better event-free and overall survival (CTNeoBC pooled analysis, Cortazar 2014†). Surgery-omission trials select candidates with imaging and confirm with image-guided biopsy (Kuerer 2022/2025†, MICRA, RESPONDER†, NRG-BR005); biopsy sensitivity for residual disease ranges from ≈ 50% (NRG-BR005, Basik 2025) to ≈ 95% (intelligent vacuum-assisted biopsy, Pfob 2022).
-- **What MRI models achieve.** Functional tumour volume (FTV) models reach AUC 0.70–0.81 on the pre-surgery scan (Hylton 2012†, Li 2020); deep radiomics did not beat volume + subtype in the multicentre LIMA study (Janse 2025). AUROC does not tell a surgeon how many cancers a decision rule would miss.
-- **Our framing.** Treat the model as a *rule-out*: clear a patient only if residual disease can be excluded at a pre-set miss rate α (10% primary, 5% secondary), with a finite-sample guarantee, and test whether the guarantee survives a change of cohort.
-- **Contributions.** N1: certified rule-out with conformal risk control on public data; N2: a tumour-bed-aware longitudinal model (T0 mask carried to T3); N3: evidence that pre-treatment segmenters fail after NAC; N4: pre-registered external validation and audit; plus extension analyses on deployment (recertification, monitoring, transportability), clinical pathway (biopsy) and failure severity (RCB, recurrence).
+**Clinical problem.**
+- pCR (ypT0/is ypN0) after NAC carries much better event-free and overall survival (CTNeoBC, Cortazar 2014†).
+- Surgery-omission trials select candidates with imaging and confirm with image-guided biopsy (Kuerer 2022†, MICRA, RESPONDER†, NRG-BR005).
+- Biopsy sensitivity for residual disease ranges from about 50% (NRG-BR005, Basik 2025) to about 95% (intelligent vacuum-assisted biopsy, Pfob 2022).
 
-## 2. Data
+**The gap.**
+- MRI response models reach AUROC 0.70–0.81 on the pre-surgery scan (Hylton 2012†; Li 2020).
+- Deep radiomics did not beat volume + subtype in the multicentre LIMA study (Janse 2025).
+- None of these reports how many residual cancers a decision rule would miss, or whether that number survives a change of hospital. A rule-out needs a miss-rate guarantee, not an AUROC.
+
+**Our framing.** Treat the model as a rule-out. Clear a patient only if residual disease can be excluded at a pre-set miss rate α, with a finite-sample guarantee. Then test whether the guarantee survives:
+- new cohorts;
+- subgroups;
+- scanners;
+- acquisition shifts.
+
+**Contributions.**
+1. A certified rule-out of residual disease after NAC, built on public data. We validated it on three cohorts and over repeated re-splits, with pre-registration and a logged test-access trail.
+2. A tumour-bed approach (the T0 outline carried to T3), motivated by the finding that pre-treatment segmenters fail after NAC (90–93% false "tumour" in pCR patients across four visits).
+3. A deployment toolkit, each part evaluated:
+   - local recertification and online monitoring;
+   - a label-free transportability screen and subtype-mix correction;
+   - registration-QC deferral;
+   - staged certification at 12 weeks;
+   - a biopsy-pathway model.
+4. An honest map of the limits:
+   - where the guarantee is weak (subtype, vendor, mix);
+   - what does not help (image models, trajectory features, decision-focused training);
+   - how ANCHOR compares with the radiologist.
+
+## 2. Related work [to expand]
+- **MRI response assessment after NAC:** FTV (Hylton 2012†, 2016), multi-feature models (Li 2020), longitudinal FTV (Onishi 2023), deep models (Jing 2024 ConvLSTM; LIMA, Janse 2025).
+- **Segmentation datasets and models:** MAMA-MIA (Garrucho 2025†). These are trained on pre-treatment scans.
+- **Conformal prediction and risk control:**
+  - CRC (Angelopoulos 2024);
+  - Neyman–Pearson / high-probability guarantees (Tong 2018†) and learn-then-test (LTT);
+  - covariate-shift weighting (Tibshirani 2019†);
+  - conformal selection (Jin & Candès 2023†);
+  - anytime-valid monitoring (e-processes).
+- **Surgery-omission trials and biopsy accuracy:** see §1.
+
+## 3. Data
 
 ![Cohort flow](../reports/fig_consort.png)
 
-- **Development: I-SPY 2 + ACRIN-6698** (TCIA / NCI Imaging Data Commons). 985 patients in Imaging Cohort 1 → 870 with a T3 MRI → **865 eligible** (UCSF analysis masks at T0 and T3, pCR known; pCR 34%) [DATA_CARD]. Subtypes: HR+/HER2− 340 (pCR 17%), HR+/HER2+ 139 (37%), HR−/HER2+ 73 (67%), TN 313 (43%). Frozen split v1 (seed 2026, stratified by subtype × pCR): 517 train (5 CV folds) / 173 calibration / 175 test.
-- **Expert T0 masks and segmenter:** MAMA-MIA (Synapse; 864 / 865 patients linked).
-- **External: I-SPY 1** (ACRIN 6657): 222 → 121 with T0 and T3 DCE + FTV segmentation → 117 after the pre-registered ≥ 3-phase rule → **112 labelled** (82 residual, 30 pCR; 27% pCR) [tier4_preregistration, tier4_external]. Older era, 3–6-phase DCE (I-SPY 2: 6–8), site-specific FTV thresholds.
-- **Label.** Positive class = residual disease (non-pCR). I-SPY 1 additionally provides RCB class and recurrence-free survival (RFS).
-- **Scanners.** Pre-surgery DCE vendor: I-SPY 2 GE 556 / Siemens 213 / Philips 98; I-SPY 1 GE 76 / Siemens 26 / Philips 10 [c3_vendor_audit].
+**Development: I-SPY 2 + ACRIN-6698** (TCIA / NCI Imaging Data Commons) [DATA_CARD].
+- 985 patients in Imaging Cohort 1 → 870 with a T3 MRI → **865 eligible**: UCSF analysis masks at T0 and T3, pCR known (34% pCR).
+- Subtypes: HR+/HER2− 340 (pCR 17%), HR+/HER2+ 139 (37%), HR−/HER2+ 73 (67%), TN 313 (43%).
+- Frozen split v1 (seed 2026, stratified by subtype × pCR): 517 train (5 CV folds) / 173 calibration / 175 test.
+- Four MRI visits (T0 baseline, T1 ≈ 3 weeks, T2 ≈ 12 weeks, T3 pre-surgery): T1 available for 850, T2 for 826, all four for 815.
+- 13 treatment arms (e.g. immunotherapy 64, HER2-targeted 257, PARP + platinum 62).
 
-## 3. Methods
+**Expert T0 masks and segmenter:** MAMA-MIA (864 / 865 patients linked; nnU-Net held-out folds).
 
-### 3.1 Imaging pipeline (frozen, `src/anchor/pipeline.py`)
-1. Decode the UCSF VOLSER analysis mask (inverse bit mask): FTV and the reader's volume of interest (VOI). Our FTV reproduces the published UCSF FTV exactly (Spearman 1.000 at T0, 0.997 at T3; n = 380) [tier1_gate].
-2. Recompute PE (first post-contrast vs pre) and SER (early vs late) from the DCE phases.
-3. Register T0 → T3 (ANTs SyNRA on the early phase, Mattes metric). Warped-VOI Dice median 0.71; residual T3 FTV inside the bed 53% vs 29% without registration.
-4. **Tumour bed** = expert T0 mask warped to T3 and dilated 5 mm. Bed features: residual FTV in the bed, its fraction of T0 FTV, PE / SER / washout in the bed, share of T3 FTV inside the bed.
-5. MAMA-MIA nnU-Net at T0 and T3 (held-out fold per patient) for the segmentation-shift study and baseline B4.
-6. 96³ × 1 mm crops (T0 warped into T3 space, T3, masks) for the deep models.
+**External 1: I-SPY 1** (ACRIN 6657) [tier4_preregistration, tier4_external].
+- 222 → 121 with T0 and T3 DCE + FTV segmentation → **112 labelled** (82 residual, 30 pCR).
+- An older era with 3–6-phase DCE (I-SPY 2 has 6–8) and site-specific FTV thresholds.
+- RCB class, recurrence-free survival (RFS) and the radiologist's longest diameter at every visit are available.
 
-### 3.2 Models
-- **Baselines** (L2 logistic unless stated): B0 clinical (subtype, age, MammaPrint, arm); B1 FTV at T3 (± change); B2 published-style multi-feature (FTV, diameter, sphericity, BPE proxy at T0/T3 + change + subtype); B3 radiomics (L1 logistic on 120 first-order + GLCM features of PE / SER in the bed); B4 nnU-Net T3 volumes + clinical; B5 3D ResNet-18 on T3.
-- **ANCHOR-tab** = B2 + bed features; **ANCHOR-tab-core** = ANCHOR-tab without the three features whose definitions depend on site-specific breast-tissue masks (BPE proxy at T0 / T3, bed enhancement fraction), pre-specified before the I-SPY 1 unlock.
-- **Siamese 3D CNN**: shared ResNet-18 encoder on T0 and T3 crops (pre / early / late) with the bed as a 4th channel; head on [f₃, f₃ − f₀]; 5-seed ensemble.
-- **ANCHOR (fused, primary)**: logistic stacker on [logit(ANCHOR-tab-core), logit(Siamese)], pre-specified before the Siamese results existed; frozen at tag `tier3-freeze`.
+**External 2: Breast-MRI-NACT-Pilot** (UCSF) [e2_summary]: 64 imaged, **46 labelled** with ≥ 3 DCE phases (41 residual, 5 pCR); 2–4 visits.
 
-### 3.3 Certified rule-out
-Scores s = P(residual disease). A patient is *cleared* if s < λ. With n₁ residual-disease calibration patients, CRC (Angelopoulos et al. 2024) chooses the largest λ with (n₁·FNR̂(λ) + 1)/(n₁ + 1) ≤ α, which guarantees E[FNR] ≤ α for a new exchangeable patient. Variants: per-subtype (Mondrian) thresholds and a high-probability version (Neyman–Pearson umbrella, Tong 2018†). Thresholds come from the calibration split only; the test split was scored by one logged script at tier gates; I-SPY 1 labels were opened once, after the model freeze [test_access_log]. Deferral: a patient is deferred when the 5 ensemble seeds fall on both sides of λ, or (extension C1) when the registration QC fails.
+**Diffusion: ACRIN-6698 subset** with ADC maps: 231 patients [c6_d3_summary].
 
-### 3.4 Evaluation
-AUROC with patient-level bootstrap CIs, DeLong tests, Clopper–Pearson CIs for observed FNR, % of pCR patients cleared ("yield"), NPV, decision curves, subgroup forest plots; variance over 100–200 random re-splits.
+**Label.** Positive class = residual disease (non-pCR). Scanners at the pre-surgery scan: I-SPY 2 GE 556 / Siemens 213 / Philips 98; I-SPY 1 GE 76 / Siemens 26 / Philips 10 [c3_summary].
 
-## 4. Results
+## 4. Methods
 
-### 4.1 Baselines reproduce the literature [tier1_gate, tier1_baselines]
+### 4.1 Imaging pipeline (frozen, `src/anchor/pipeline.py`)
+1. **Decode the masks.** Decode the UCSF VOLSER analysis mask into the FTV and the reader's volume of interest (VOI). Our FTV reproduces the published UCSF FTV (Spearman 1.000 at T0, 0.997 at T3) [tier1_gate].
+2. **Recompute PE and SER** from the DCE phases.
+3. **Register T0 → T3** (ANTs SyNRA on the early phase). QC = Dice of the warped T0 VOI with the T3 VOI.
+4. **Build the tumour bed:** the expert T0 mask warped to T3 and dilated 5 mm.
+   - Bed features: residual FTV in the bed and its fraction of T0 FTV; PE / SER / washout in the bed; the share of T3 FTV inside the bed.
+5. **Run nnU-Net** (MAMA-MIA, held-out fold) at T0 and T3. It is used for the segmentation-shift study and baseline B4.
+6. **Make crops:** 96³ × 1 mm (T0 warped into T3 space, T3, masks) for the deep models.
+7. **Four-visit pipeline** (`src/anchor/longitudinal.py`):
+   - per-visit features, chained registration and a bed at every visit;
+   - consecutive-visit change features (persistence, new enhancement, radial position);
+   - 64³ × 1.5 mm crops.
+
+   It ran on 865 / 121 / 64 patients (I-SPY 2 / I-SPY 1 / NACT) with 0 errors and identical shared T0 / T3 features.
+
+![Pipeline](figures/pipeline.png) **[to make: pipeline diagram]**
+
+### 4.2 Models
+**Baselines** (L2 logistic unless stated):
+- B0 clinical;
+- B1 FTV at T3 (± change);
+- B2 published-style multi-feature (FTV, longest diameter, sphericity, BPE proxy at T0 / T3 + change + subtype; our T0 / T3 re-implementation of Li 2020);
+- B3 radiomics (L1);
+- B4 nnU-Net T3 volumes;
+- B5 3D ResNet-18 on T3.
+
+**ANCHOR-tab** = B2 + bed features. **ANCHOR-tab-core** drops three features whose definitions depend on site-specific breast-tissue masks (BPE proxy at T0 / T3, bed enhancement fraction). This was pre-specified before the I-SPY 1 unlock.
+
+**Siamese 3D CNN:** a shared ResNet-18 encoder on T0 and T3 crops (pre / early / late) with the bed as a 4th channel; the head reads [f₃, f₃ − f₀]; a 5-seed ensemble.
+
+**ANCHOR (fused, primary):** a logistic stacker on [logit(tab-core), logit(Siamese)] (coefficients 0.87 / 0.27). It was pre-specified before the Siamese results existed and frozen at tag `tier3-freeze`.
+
+**Later variants** (none replaced the frozen model):
+- ANCHOR v2 (+ 7 trajectory features; pre-registered);
+- a four-visit CNN (B5);
+- a MedicalNet-initialised CNN (X6);
+- an abbreviated-protocol ANCHOR without the late phase (P4);
+- a decision-focused loss (A2);
+- subtype-specific models (A7).
+
+### 4.3 Certified rule-out
+- **Basic rule.** Score s = P(residual disease); a patient is *cleared* if s < λ. With n₁ residual-disease calibration patients, CRC (Angelopoulos 2024) picks the largest λ with (n₁·FNR̂(λ) + 1)/(n₁ + 1) ≤ α. This guarantees E[FNR] ≤ α for a new exchangeable patient, on average over calibration draws.
+- **High-probability and three-way rules.** A Neyman–Pearson / LTT high-probability version, and a three-way clear / defer / surgery decision with a joint guarantee [a8_summary].
+- **Group-conditional (Mondrian)** thresholds by subtype and vendor [a3_summary, c3_summary].
+- **Weighted CRC under covariate shift**, with label-free domain weights [a1_summary], and **subtype-mix-weighted / mix-robust CRC** using only the target hospital's receptor-status mix [s2_summary].
+- **Local recertification** with m labelled local patients, and an **anytime-valid e-process monitor** that detects a broken guarantee online [a1_summary].
+- **Conformal selection** to control the false-omission rate (1 − NPV) among cleared patients [a4_summary].
+- **Deferral rules:** seed disagreement across λ; registration QC (warped-VOI Dice < 0.1) [c1_summary, c6_d3_summary].
+- **Staged certification:** a joint one-parameter rule clears at T2 if s₂ < λ − δ, otherwise at T3 if s₃ < λ. CRC on the combined miss indicator controls the total FNR without a union bound [b_summary].
+
+### 4.4 Evaluation protocol
+- **Metrics:** AUROC (patient bootstrap CIs, DeLong); observed FNR with Clopper–Pearson CIs; % of pCR patients cleared ("yield"); NPV; decision curves; calibration slope / intercept [f1_summary].
+- **Calibration-set estimates:** 200 random calibration half-splits.
+- **Test-access discipline:**
+  - Thresholds come from the calibration split only.
+  - The test split is scored by logged scripts at gates.
+  - External labels are opened once after a written pre-registration (Tier 4, E2, v2, S2, G7, E9, N10, round 5).
+  - Every outcome access is in `reports/test_access_log.csv` (22 entries to date).
+- **Re-split evaluation** (E9): 200 random 517 / 173 / 175 re-splits of all 865 I-SPY 2 patients with refitting, because single-split yield comparisons proved unreliable (§5.9).
+- **How we label I-SPY 1 results.** I-SPY 1 labels were unlocked once (Tier 4) and later reused in descriptive analyses. Only the Tier 4 one-shot test and NACT-Pilot (E2, G7) are clean external tests, and every other I-SPY 1 number is labelled descriptive.
+
+## 5. Results
+
+### 5.1 Baselines reproduce the literature [tier1_gate, tier1_baselines]
 | Model | Train CV AUROC | Cal AUROC | Test AUROC (95% CI) | Published |
 |---|---|---|---|---|
-| B1 FTV at T3 | 0.682 | 0.662 | 0.717 (0.635–0.790) | 0.70 |
-| B2 multi-feature + subtype | 0.737 | 0.734 | 0.784 (0.715–0.848) | 0.81 |
+| B1 FTV at T3 | 0.682 | 0.662 | 0.717 (0.635–0.790) | 0.70 (Hylton 2012) |
+| B2 multi-feature + subtype | 0.737 | 0.734 | 0.784 (0.715–0.848) | 0.81 (Li 2020)* |
 
-The single strongest feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0.684 for T3 FTV).
+\* Li et al. used baseline values plus changes at all four visits, 384 complete-data patients, contralateral-breast BPE and repeated cross-validation. Our re-implementation uses T0 and T3 only, on all 865 patients.
 
-### 4.2 Segmentation shift (N3) [tier1_baselines]
-The MAMA-MIA nnU-Net segments the pre-treatment tumour well (T0 Dice vs expert 0.86), but at T3 it outputs a non-empty "tumour" in **91% of pCR patients** (n = 234; median 3.7 mL) and its Dice with the UCSF residual FTV is 0.009. A segmentation-first pipeline (B4) reaches only CV AUROC 0.700 and clears 25% of pCR patients at α = 10%. This motivates measuring enhancement inside the carried-forward bed instead of segmenting the post-NAC scan.
+The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0.684 for T3 FTV).
 
-### 4.3 Certified rule-out and the ANCHOR model [tier2_gate, tier3_gate, tier3_ablation]
-| Model (α = 10%, cal half-splits) | Mean FNR | % of pCR cleared |
-|---|---|---|
-| B0 clinical | 0.093 | 32% |
-| B2 multi-feature | 0.092 | 29% |
-| ANCHOR-tab-core | 0.098 | 34% |
-| Siamese deep only | 0.094 | 19% |
-| **ANCHOR (fused)** | 0.097 | 33% |
+### 5.2 Pre-treatment segmenters fail after chemotherapy [tier1_baselines, b_summary]
 
-- The guarantee holds for every model (mean FNR ≤ α). A conventional Youden cut-off on the fused model would miss 31% of residual cancers.
-- Fusion raises AUROC (cal 0.786 vs B2 0.734, DeLong p = 0.040) but not yield over ANCHOR-tab-core: the deep branch separates the middle of the score range, not the low-risk tail. The pre-registered "good" criterion (beat B2 in TN *and* HER2+) was not met (TN +6 points, HER2+ −4, intervals include 0), consistent with LIMA.
-- On the I-SPY 2 test split: ANCHOR (fused) AUROC 0.846, FNR 0.052 (0.019–0.110), 32% of pCR cleared, NPV 0.76 [tier4_final].
+![Segmentation shift across visits](../reports/fig_b3_segshift.png)
 
-### 4.4 External validation on I-SPY 1 (N4) [tier4_external, tier4_final]
-| Model (thresholds from I-SPY 2 cal, α = 10%) | AUROC | Observed FNR (95% CI) | % of pCR cleared | Guarantee |
+- The MAMA-MIA nnU-Net segments the untreated tumour well (T0 Dice vs expert 0.86).
+- After treatment it keeps reporting "tumour" where pathology later found none:
+  - in 100% → 96% → 93% → 90% of pCR patients at T0 → T1 → T2 → T3;
+  - while its Dice with the actual enhancing tissue collapses from 0.64 to 0.49, 0.08 and 0.008.
+- A segmentation-first rule (B4) clears only 25% of pCR patients at α = 10%.
+- We therefore measure enhancement inside the carried-forward tumour bed.
+- **[pending H4]** Whether a segmenter *trained on post-treatment scans* recovers.
+
+### 5.3 The certified rule-out on I-SPY 2 [tier2_gate, tier3_gate, tier3_ablation]
+| Model (α = 10%, cal half-splits) | Cal AUROC | Mean FNR | % of pCR cleared |
+|---|---|---|---|
+| B0 clinical | 0.704 | 0.093 | 32% |
+| B2 multi-feature | 0.734 | 0.092 | 29% |
+| ANCHOR-tab-core | 0.774 | 0.098 | 34% |
+| Siamese CNN only | 0.708 | 0.094 | 19% |
+| **ANCHOR (fused)** | **0.786** | 0.097 | 33% |
+
+- **The guarantee holds for every model.** A conventional Youden cut-off on the fused model would miss **31%** of residual cancers (vs 8.8% for CRC at α = 10%).
+- **Fusion raises AUROC but not yield.** Cal AUROC is 0.786 vs B2 0.734 (DeLong p = 0.040), with no yield gain over tab-core. The pre-registered "good" criterion (beat B2 in TN *and* HER2+) was not met.
+- **Test split (n = 175):** AUROC 0.846, FNR 0.052 (0.019–0.110), 32% of pCR cleared, NPV 0.76 [tier4_final].
+
+### 5.4 External validation [tier4_external, e2_summary, g7_summary]
+| Cohort (thresholds from I-SPY 2 cal, α = 10%) | AUROC | Missed / residual = FNR (95% CI) | % of pCR cleared | Guarantee |
 |---|---|---|---|---|
-| **ANCHOR (fused)** | 0.847 | **0.098 (0.043–0.183)** | 60% | held |
-| ANCHOR-tab-core | 0.835 | 0.122 (0.060–0.213) | 70% | held |
-| ANCHOR-tab (with BPE) | 0.819 | 0.220 (0.136–0.325) | 70% | broken |
-| B2 (with BPE) | 0.792 | 0.232 (0.146–0.338) | 63% | broken |
-| B1 FTV | 0.719 | 0.341 (0.240–0.454) | 63% | broken |
+| I-SPY 1, **ANCHOR (fused)**, pre-registered one-shot | 0.847 | 8/82 = **0.098 (0.043–0.183)** | 60% | held |
+| I-SPY 1, ANCHOR-tab-core | 0.835 | 0.122 (0.060–0.213) | 70% | held |
+| I-SPY 1, ANCHOR-tab (with BPE) | 0.819 | 0.220 (0.136–0.325) | 70% | broken |
+| I-SPY 1, B2 (with BPE) | 0.792 | 0.232 (0.146–0.338) | 63% | broken |
+| NACT-Pilot, ANCHOR (fused), pre-registered | – | 0/41 = **0.000 (0–0.086)** | 1/5 | held |
+| NACT-Pilot, ANCHOR v2, pre-registered | – | 1/41 = 0.024 (0.001–0.129) | 3/5 | held |
 
 ![Forest plot](../reports/fig_forest.png)
 
-- The pre-registered primary claim held under a change of era, protocol and prevalence.
-- Errors concentrate where pCR is common: FNR 0.14–0.50 in TN and HR−/HER2+ subgroups (wide CIs), ≈ 0 in HR+/HER2−.
-- FNR is not the cleared patient's risk: NPV was 0.69 on I-SPY 1. Decision curves show no model beats "operate on all" at 2–10% risk thresholds ([fig_dca](../reports/fig_dca.png)).
+- **The guarantee held under changes of era, protocol and prevalence for the transportable model.** Models with a site-dependent BPE feature broke it.
+- **Errors concentrate where pCR is common:** I-SPY 1 FNR 0.14–0.50 in TN and HR−/HER2+ (wide CIs), about 0 in HR+/HER2−.
+- **NPV was 0.69 on I-SPY 1.** Decision curves show no model beats "operate on all" at 2–10% risk thresholds ([fig_dca](../reports/fig_dca.png)).
+- **Only up to α = 10%.** On I-SPY 1 the external guarantee holds up to the pre-specified α = 10% but not above: FNR 0.159 at α = 0.12 and 0.329 at α = 0.20 ([fig_f1_alpha](../reports/fig_f1_alpha.png)) [f1_summary].
+- **Calibration.** Both models are under-confident (slope 1.3–1.7). The score is a ranking for the certified rule, not an absolute risk ([fig_f1_calibration](../reports/fig_f1_calibration.png)).
 
-## 5. Deployment, pathway and failure analyses (extensions)
+### 5.5 Against the radiologist [r1_summary] (I-SPY 1, descriptive)
+| Rule | Missed / residual | pCR cleared | NPV |
+|---|---|---|---|
+| Radiologic complete response (pre-surgery diameter = 0) | 6/82 | 45% | 0.68 |
+| ANCHOR, threshold matched to the radiologist's yield | 6/82 | 45% | 0.68 |
+| ANCHOR, certified (α = 10%) | 8/82 | 59% | 0.68 |
+| **Both clear** | **2/82** | 31% | **0.82** |
 
-| Question | Answer | Source |
-|---|---|---|
-| How many labelled local patients re-certify a broken threshold? | Local-only CRC brings the BPE models from FNR 0.22–0.23 to 0.06–0.07 at m = 20 and 0.08–0.09 at m = 30, clearing 32–40% of pCR patients; pooling with I-SPY 2 does not repair them; label-free covariate-shift weighting is safe but clears 13–23% | [a1_summary] |
-| Can a site detect a broken guarantee? | An anytime-valid e-process alarms on the broken models after a median 66–75 patients and on ANCHOR in only 2% of orderings; naive repeated testing over-alarms (22% at FNR = α) | [a1_summary] |
-| Can the guarantee hold per subtype? | Only with an enlarged calibration set (train OOF) and at a large yield cost (14% vs 43% of pCR cleared); it does not transfer | [a3_summary] |
-| Can we certify the share of cleared patients with cancer (1 − NPV)? | Conformal selection does so within a cohort, but NPV ≥ 0.85–0.90 is reached for only 4–9% of pCR patients, and the control breaks under shift | [a4_summary] |
-| What happens with biopsy? | ANCHOR triage + core biopsy (50%): pathway miss rate 2–4% with 13–21 biopsies / 100 patients sparing 10–15 surgeries; biopsy alone misses 50%; an OPTIMIST-style size/SER rule is unsafe (11–20%) | [a5_summary] |
-| Could a label-free screen have found the bad features? | A marginal-shift screen keeps the guarantee but does not flag the BPE means and costs yield (43% vs 70%); the failure came from features whose meaning changes with the site mask | [a6_summary] |
-| Does registration failure cause misses? | Deferring patients with warped-VOI Dice < 0.1 removes 2 of 8 I-SPY 1 misses (FNR 0.098 → 0.073) at the cost of one pCR patient | [c1_summary] |
-| Is protection even across scanners? | No: inside I-SPY 2, FNR 0.06 on GE but 0.14–0.15 on Siemens / Philips | [c3_summary] |
-| How bad are the misses? | 6 of 8 cleared residual cases on I-SPY 1 are RCB II–III and 4 relapsed; cleared patients do not have better RFS (65% vs 72% at 5 years) | [c5_summary] |
-| Does training for the decision help? | A tail-focused pairwise loss for the fusion layer gives no robust gain over log-loss | [a2_summary] |
+- **ANCHOR performs at the radiologist's level automatically,** with a threshold fixed in advance on another cohort.
+- **They make different errors,** so requiring both to agree misses only 2 of 82 residual cancers. That rule clears a subset of ANCHOR's patients, so it inherits ANCHOR's guarantee.
+- **Mid-treatment, volume beats diameter:** automated volume change predicts residual disease better than the radiologist's diameter change (AUROC 0.70 vs 0.63 at T1; 0.76 vs 0.64 at T2).
+
+### 5.6 Where the guarantee is weaker [a3_summary, c3_summary, e3_c3b_summary, s2_summary, f1_summary, x8_summary, p4_abbreviated, x6_p4_summary, c2_summary]
+- **Subtype.**
+  - Over re-splits, the pooled threshold gives FNR 0.35 in HR−/HER2+ and 0.17 in TN, vs 0.02 in HR+/HER2−.
+  - Per-subtype (Mondrian) thresholds restore control inside I-SPY 2 but clear only 14% of pCR patients and do not transfer to I-SPY 1.
+  - No subgroup has enough residual cases for a precise FNR: an upper bound of 0.20 needs about 62, and 0.15 needs about 185.
+- **Vendor and site.**
+  - GE scanners are protected (FNR 0.05–0.06); Siemens / Philips are not (0.14–0.17), including when a vendor is held out entirely (E3).
+  - The guarantee transfers across trial-site collections (0.063–0.082).
+  - Label-free intensity harmonisation repairs the BPE breakage on I-SPY 1 but hurts NACT, so it is not a safe default.
+- **Subtype mix** (pre-registered).
+  - If the new population has more TN / HER2+ disease, the pooled threshold misses 11–12%.
+  - Weighting the calibration by the hospital's receptor-status mix (no outcomes needed) restores ≤ 10% for at most 4 points of yield. This includes an illustrative Indian subtype mix.
+  - The I-SPY 1 shortfall is *within* subtype: 3 of 6 HR−/HER2+ residual cancers are missed under every threshold.
+- **Acquisition.**
+  - Thirteen synthetic shifts (noise, slice blur, resolution, enhancement strength, late-phase timing, bias field) never break the guarantee: fused FNR ≤ 0.096.
+  - Degraded images make ANCHOR *more* conservative. The only risky direction is an earlier late phase, through the SER / washout features.
+  - Removing the late phase altogether (abbreviated protocol) keeps the calibration performance (AUROC 0.781, 34% cleared) and the external guarantee (I-SPY 1 8/82, NACT 0/41).
+- **Tumour-bed margin:** 0–10 mm all keep the guarantee on I-SPY 1, clearing 31–38% of pCR patients.
+- **Treatment arm and demographics:** **[pending H2]** immunotherapy, HER2-targeted and PARP + platinum arms; race, age, menopausal status.
+
+### 5.7 Deployment toolkit [a1_summary, a6_summary, c1_summary, c6_d3_summary, a4_summary, a5_summary, a8_summary, c5_summary]
+| Question | Answer |
+|---|---|
+| How many labelled local patients re-certify a broken threshold? | Local CRC brings the BPE models from FNR 0.22–0.23 to 0.06–0.07 at m = 20 and 0.08–0.09 at m = 30, clearing 32–40% of pCR. Pooling with I-SPY 2 does not repair them; label-free weighting is safe but clears 13–23% |
+| Can a site detect a broken guarantee? | An anytime-valid e-process alarms on the broken models after a median 66–75 patients, and on ANCHOR in only 2% of orderings. Naive repeated testing over-alarms (22%) |
+| Can bad features be found without labels? | A marginal-shift screen keeps the guarantee but costs yield; the failure came from features whose definition changes with the site's masks |
+| Does registration failure cause misses? | Deferring patients with warped-VOI Dice < 0.1 removes 2 of 8 I-SPY 1 misses (FNR 0.098 → 0.073) for one pCR patient |
+| Is there a universal "unsure" signal? | No. Seed disagreement helps inside I-SPY 2, registration failure on I-SPY 1 |
+| Can we certify 1 − NPV instead? | Within a cohort, conformal selection does; but NPV ≥ 0.85–0.90 is reachable for only 4–9% of pCR patients, and the control breaks under shift |
+| What happens with a biopsy step? | ANCHOR triage + a 50%-sensitive core biopsy: pathway miss rate 2–4%, 13–21 biopsies per 100 patients, sparing 10–15 surgeries. Biopsy alone misses 50% |
+| Clear / defer / surgery with a joint guarantee? | Valid (LTT). The high-probability rule transfers well (I-SPY 1 FNR 0.073); deferral adds little |
+| How serious are the misses? | 6 of 8 cleared residual cancers on I-SPY 1 are RCB II–III and 4 relapsed. Cleared patients do not have better RFS ([fig_c5_rfs](../reports/fig_c5_rfs.png)) |
 
 ![Recertification](../reports/fig_a1_recertify.png)
 
-## 6. Four-visit study (T0 → T1 → T2 → T3) — *in progress*
+### 5.8 The four-visit study [b_summary, b5_summary, v2_summary, g7_summary, e9_summary, n10_summary]
 
-*Placeholder.* 815 patients have all four visits (T1 ≈ 3 weeks: 850; T2 ≈ 12 weeks: 826). `anchor.longitudinal` computes per-visit FTV / kinetics, chained registration (T0 → T1 → T2 → T3) vs direct T0 → T3, a bed at every visit, consecutive-visit change (persistence, new enhancement, centroid shift, PE parametric response) and shrinkage-pattern features (radial position of residual enhancement relative to the original tumour, convex-hull ratio, dispersion), plus nnU-Net at T1 / T2. Pilot: T0/T3 features identical to the frozen pipeline; chained vs direct bed Dice 0.91. Planned analyses: B1 trajectory phenotypes, B2 shrinkage patterns among wrongly cleared patients, B3 segmentation-shift curve across visits, B4 staged certification (certify at T2, otherwise wait for T3).
+![Trajectories](../reports/fig_b1_trajectories.png)
 
-## 7. Discussion
+- **Trajectories.**
+  - Median FTV falls about 40× in pCR patients and about 17× with residual disease; the gap opens at T1 in every subtype.
+  - Four trajectory phenotypes have 9–46% pCR.
+  - Wrongly cleared residual cancers kept more of their T2 enhancement at T3, in faint scattered foci.
+- **Staged certification.** The joint rule certifies **18% of pCR patients already at 12 weeks** (calibration halves; 10% on the test split) at the same total FNR. It also worked on I-SPY 1 (23% at T2) and NACT-Pilot (1/41 missed). **[pending H3]** Robustness over 200 re-splits.
+- **ANCHOR v2** (pre-registered, frozen inputs + 7 trajectory features).
+  - The guarantee held on the I-SPY 2 test split (FNR 0.061), on I-SPY 1 (0.134, CI includes 0.10) and on NACT-Pilot (1/41).
+  - Its +10-point yield gain on the test split (42% vs 32%) is not significant (p = 0.21). Over 200 re-splits the trajectory features add only +0.6 points (E9). The extra I-SPY 1 misses were TN.
+  - A pre-registered "new enhancement after early response" deferral flag, suggested by three of those misses, did not generalise (N10).
+- **Four-visit CNN** (B5): no gain over its own T0 + T3 control; it transfers worse (I-SPY 1 AUROC 0.64).
 
-- **What works.** A finite-sample miss-rate guarantee is cheap to add to any score, transferred to an older external cohort for the transportable model, and can be re-certified and monitored at a new site with tens of patients.
-- **What does not.** Imaging improvements change AUROC more than the certified yield; the low-risk tail is limited by residue that T3 DCE cannot see (6 / 14 misses had no enhancement at T3). Guarantees do not hold within small subgroups (HER2+, non-GE scanners), and the share of cleared patients with residual disease stays ≈ 25–35%.
-- **Clinical reading.** The defensible use is triage: MRI selects patients for a targeted biopsy, and omission requires both to be negative. The misses are clinically meaningful (RCB II–III, frequent relapse), so a biopsy step is essential.
-- **Limitations.** Retrospective trial data; one external cohort from the same trial network; I-SPY 2 test split accessed four times at gates; small subgroups; pCR includes nodal status that a breast ROI cannot see; MNJ (Indian) data were not available.
+### 5.9 A methodological lesson: single splits mislead [e9_summary]
+- Over 200 re-splits of I-SPY 2, the certified yield of one fixed model ranges from about 23% to 52% of pCR cleared.
+- The mean realised FNR equals α, but a single 175-patient test set exceeds α about half the time.
+- Any single-split yield comparison (including v2's) is therefore weak evidence. We lead with guarantees, external tests and re-split averages.
 
-## 8. Conclusion
+### 5.10 What the models look at [x5_summary]
 
-ANCHOR shows that a certified rule-out of residual disease after NAC can be built from public MRI data and that its guarantee can survive a cohort change when features are transportable. It is a triage rule, not an omission rule; local recertification, monitoring and biopsy are what make it deployable.
+![Grad-CAM](../reports/fig_x5_gradcam.png)
+
+- **Tabular model.** The certified yield comes from the tumour-bed and persistence features; size, shape and kinetics are redundant. Features that matter for the certified threshold are not those that matter for AUROC.
+- **CNN.**
+  - Its attention is 1.5–2.6× enriched in the bed.
+  - Blanking the bed raises the predicted risk only in patients ANCHOR clears (+0.06 to +0.16); a same-size control region has no effect.
+  - The CNN lowers its score because of what the bed looks like.
+- **Missed cancers look like responders to both branches,** consistent with 6 of 14 misses having no enhancing tissue at T3.
+
+### 5.11 Negative results
+Each of these was tested and is reported as negative:
+- **Decision-focused training (A2):** no robust yield gain.
+- **Subtype-specific models (A7):** they trade misses between subtypes and transfer worse.
+- **MedicalNet pretraining (X6):** no gain (fused 0.784 vs 0.786).
+- **Four-visit CNN (B5):** no gain.
+- **Diffusion / ADC (D3):** no overall gain (TN 0.74 → 0.78).
+- **Harmonisation (C3b):** not a safe default.
+- **New-enhancement flag (N10):** did not generalise.
+- **QIN-Breast as a third external cohort (E1):** unusable (no receptor status, no DCE masks).
+
+Together with the learning curve (the tabular model saturates by about 200 patients [c7_summary]), this indicates that the limit is information the T3 DCE scan does not contain, not model capacity.
+
+### 5.12 Automation [pending H1]
+Does ANCHOR still work when the expert T0 outline is replaced by the automatic nnU-Net outline (fully automatic pipeline)? Pre-registered; running.
+
+## 6. Discussion
+- **What works.**
+  - A finite-sample miss-rate guarantee is cheap to add to any score.
+  - It transferred to two external cohorts for the transportable model, and held on average across re-splits.
+  - It can be re-certified, mix-corrected and monitored at a new site with tens of patients.
+  - It survives realistic acquisition shifts and an abbreviated protocol.
+- **What does not.**
+  - Imaging improvements change AUROC more than the certified yield. The low-risk tail is limited by residue the T3 DCE scan cannot show.
+  - Guarantees are weaker within small subgroups (TN, HER2+, non-GE scanners).
+  - About 25–35% of cleared patients still have residual disease.
+- **Clinical reading.**
+  - The defensible use is triage: MRI selects patients for a targeted biopsy, and omission requires both to be negative.
+  - The misses are clinically meaningful (RCB II–III, relapse).
+  - Agreement of ANCHOR *and* the radiologist (NPV 0.82) is the strongest MRI-only rule we found and deserves prospective testing.
+- **Statistical reading.** Single-split yield is noisy (23–52%); claims should rest on guarantees, re-split averages and pre-registered external tests.
+- **Limitations.**
+  - Retrospective trial data.
+  - External cohorts from one trial network.
+  - I-SPY 1 reused descriptively after its one-shot unlock.
+  - The I-SPY 2 test split accessed at several gates (logged).
+  - Small subgroups.
+  - pCR includes nodal status that a breast ROI cannot see.
+  - The bed needs an expert T0 outline **[unless H1]**.
+  - No MNJ (Indian) data.
+  - No patient and public involvement and no inter-reader study.
+
+## 7. Conclusion
+A certified rule-out of residual disease after NAC can be built from public MRI data, and its miss-rate guarantee survives changes of cohort, protocol and acquisition when its features are transportable. It is a triage rule, not an omission rule. Local recertification, subtype-mix correction, monitoring, deferral and biopsy are what make it deployable.
+
+## 8. Future work
+- **Round 5 [pending]:**
+  - H1 a fully automatic pipeline;
+  - H2 treatment arms and demographics;
+  - H3 staged-rule robustness;
+  - H4 a post-treatment segmenter.
+- A prospective validation protocol for MNJ (sample size, recertification with about 30 local cases, subtype-mix weights, abbreviated protocol) **[to write: H7]**.
+- Prognosis beyond pCR (I-SPY 1 RFS) **[H6]**.
+
+## Appendix
+- A. Test-access log (`reports/test_access_log.csv`).
+- B. Pre-registrations: `reports/tier4_preregistration.md`, `e2_nact_preregistration.md`, `v2_preregistration.md`, `s2_preregistration.md`, `g7_preregistration.md`, `round4_preregistration.md`, `round5_preregistration.md`.
+- C. TRIPOD+AI and CLAIM map (`reports/reporting_checklists.md`).
+- D. Reproduction: README.md; every result has a script in `scripts/` and a summary in `reports/`.
+- E. Demo: `app/anchor_demo.py` (9 real cases; screenshots **[to make]**).
 
 ## References (to finalise)
-
 - Angelopoulos AN et al. Conformal risk control. ICLR 2024.
 - Basik M et al. NRG-BR005. JAMA Surg 2025. doi:10.1001/jamasurg.2025.1072
+- Chen S et al. Med3D / MedicalNet. arXiv 2019.†
+- Cortazar P et al. CTNeoBC. Lancet 2014.†
+- Garrucho L et al. MAMA-MIA. Sci Data 2025.†
 - Han et al. Tumour-preserving longitudinal registration. Radiology: AI 2026;8(4):e250789. doi:10.1148/ryai.250789
 - Hylton NM et al. I-SPY 1 MRI volume and RFS. Radiology 2016. doi:10.1148/radiol.2015150013
 - Janse MHA et al. LIMA. Eur Radiol 2025. doi:10.1007/s00330-025-11801-z
@@ -132,7 +370,8 @@ ANCHOR shows that a certified rule-out of residual disease after NAC can be buil
 - Li W et al. Multi-feature MRI model, I-SPY 2. npj Breast Cancer 2020. doi:10.1038/s41523-020-00203-7
 - Onishi N et al. Longitudinal FTV, I-SPY 2. Radiol Imaging Cancer 2023. doi:10.1148/rycan.220126
 - Pfob A et al. Intelligent vacuum-assisted biopsy. J Clin Oncol 2022. doi:10.1200/JCO.21.02439
+- Tibshirani RJ et al. Conformal prediction under covariate shift. NeurIPS 2019.†
+- Tong X et al. Neyman–Pearson umbrella. Sci Adv 2018.†
 - van Loevezijn AA et al. MICRA. Ann Surg Oncol 2020. doi:10.1245/s10434-020-09273-0
 - OPTIMIST retrospective. EJSO 2026. doi:10.1016/j.ejso.2026.112030
-- Garrucho L et al. MAMA-MIA. Sci Data 2025.†
-- Cortazar P et al. CTNeoBC. Lancet 2014.†; Tong X et al. Neyman–Pearson umbrella. Sci Adv 2018.†; Tibshirani RJ et al. Conformal prediction under covariate shift. NeurIPS 2019.†
+- Indian subtype meta-analysis (S2 scenario).†
