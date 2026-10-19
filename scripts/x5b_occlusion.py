@@ -107,7 +107,8 @@ def main():
         L.append(f"| {pid} | {base:.3f} | {100 * bed[slab].mean():.1f}% | {100 * share_inside(imp, bed):.0f}% | {100 * share_inside(imp, ftv):.0f}% "
                  f"({100 * ftv[slab].mean():.2f}%) | {dist:.0f} | {r4:.2f} | {r3:.2f} | {rf:.2f} | {rr:.2f} |")
         keep[pid] = (z, imp, c4, c3)
-        np.savez_compressed(ROOT / f"preds/x5b_occlusion_{pid}.npz", occlusion=imp.astype(np.float16), cam4=c4.astype(np.float16), p=np.float32(base))
+        np.savez_compressed(ROOT / f"preds/x5b_occlusion_{pid}.npz", occlusion=imp.astype(np.float16), cam4=c4.astype(np.float16), p=np.float32(base),
+                            k=np.int32(np.argmax(bed.sum((1, 2)))))
         print(L[-1], flush=True)
     L += ["", "Reading: occlusion importance measures what the score depends on; Grad-CAM is only a gradient approximation. "
           "A flip-test ρ near 1 means the CAM follows the anatomy; a randomised-layer ρ near 0 means it depends on the trained weights."]

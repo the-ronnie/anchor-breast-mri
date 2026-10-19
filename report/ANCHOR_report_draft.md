@@ -130,7 +130,7 @@
 
 ![Pipeline](figures/fig_pipeline.png)
 
-*Figure: the pipeline on one real I-SPY 2 patient (all panels are saved pipeline outputs; `scripts/fig_pipeline.py`).*
+*Figure: the pipeline on one real I-SPY 2 patient (all panels are saved pipeline outputs; panel 5 is an occlusion map, X5b; `scripts/fig_pipeline.py`).*
 
 ### 4.2 Models
 **Baselines** (L2 logistic unless stated):
@@ -316,7 +316,7 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
 - **Tabular model.** The certified yield comes from the tumour-bed and persistence features; size, shape and kinetics are redundant. Features that matter for the certified threshold are not those that matter for AUROC.
 - **CNN.** Occlusion shows the score depends on the tumour bed: it holds 1–3% of the volume but 19–29% of the score's sensitivity, and for a flagged residual cancer the most important region sits on the residual enhancement [x5b_summary].
   - Blanking the whole bed raises the predicted risk only in patients ANCHOR clears (+0.06 to +0.16); a same-size control region has no effect.
-  - **Grad-CAM was misleading:** at layer4 (16 mm cells, the size of the residual tumours) it disagreed with occlusion (ρ −0.12 to 0.28) and partly survived re-initialising its layer. We therefore show occlusion, not Grad-CAM.
+  - **Grad-CAM was misleading:** at layer4 (16 mm cells, the size of the residual tumours) it disagreed with occlusion (ρ −0.12 to 0.28). We therefore show occlusion, not Grad-CAM.
 - **Missed cancers look like responders to both branches,** consistent with 6 of 14 misses having no enhancing tissue at T3.
 
 ### 5.11 Negative results

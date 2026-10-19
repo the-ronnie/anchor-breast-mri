@@ -14,14 +14,14 @@ It computes:
   - a flip test (the map of a mirrored scan should mirror);
   - a randomisation test (re-initialising the layer should destroy the map).
 
-Full table: [x5b_occlusion.md](x5b_occlusion.md). Figure: ![occlusion](fig_x5b_occlusion.png)
+Full table: [x5b_occlusion.md](x5b_occlusion.md). The occlusion and Grad-CAM values reproduced exactly in a second run of 157270. Figure: ![occlusion](fig_x5b_occlusion.png)
 
 ## Results
-| Case | Bed share of occluded volume | Occlusion importance inside the bed | Most important cube → nearest residual enhancement | ρ(Grad-CAM layer4, occlusion) | Randomised-layer ρ (should be ≈ 0) |
-|---|---|---|---|---|---|
-| 157270 (residual, flagged) | 1.1% | **29%** | **0 mm** | 0.11 | 0.47 |
-| 920479 (residual, missed) | 1.4% | **19%** | 9 mm | −0.12 | 0.05 |
-| 767081 (pCR, cleared) | 3.3% | **28%** | – | 0.28 | 0.21 |
+| Case | Bed share of occluded volume | Occlusion importance inside the bed | Most important cube → nearest residual enhancement | ρ(Grad-CAM layer4, occlusion) |
+|---|---|---|---|---|
+| 157270 (residual, flagged) | 1.1% | **29%** | **0 mm** | 0.11 |
+| 920479 (residual, missed) | 1.4% | **19%** | 9 mm | −0.12 |
+| 767081 (pCR, cleared) | 3.3% | **28%** | – | 0.28 |
 
 ## Conclusions
 1. **The network works as intended.**
@@ -29,7 +29,7 @@ Full table: [x5b_occlusion.md](x5b_occlusion.md). Figure: ![occlusion](fig_x5b_o
    - For the flagged residual cancer, the single most important region is centred on the residual enhancement.
 2. **Grad-CAM at layer4 is not a faithful explanation of this network.**
    - It barely agrees with occlusion (ρ −0.12 to 0.28).
-   - In one case it half-survives re-initialising the very layer it is computed on (ρ 0.47).
+   - The randomisation test was inconclusive: one random re-initialisation per run, giving ρ 0.47 and −0.11 for the same case in two runs. It is not used as evidence.
    - Its 16 mm cells are as large as the residual tumours, so its hot spot can sit a cell away from the tumour. The layer3 version is no better.
    - This is a known failure mode of Grad-CAM on small structures in coarse 3D feature maps. **No bug** was found in our implementation: the branch, gradient order and axes are correct, and the flip test is 0.75–0.98.
 3. **Corrections to earlier claims.**

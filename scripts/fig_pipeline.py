@@ -33,7 +33,7 @@ def main():
     W, top, h = 0.11, 0.17, 0.62
     xs = [0.008, 0.133, 0.258, 0.383, 0.508]
     titles = ["1  Before chemo (T0)\nexpert tumour outline", "2  Before surgery (T3)", "3  Register T0 → T3\n(overlay)",
-              "4  Tumour bed\n+ residual enhancement", "5  Siamese 3D CNN\nattention (Grad-CAM)"]
+              "4  Tumour bed\n+ residual enhancement", "5  CNN: occlusion map\n(what the score uses)"]
     for i, (x, t) in enumerate(zip(xs, titles)):
         ax = fig.add_axes([x, top, W, h]); ax.axis("off"); ax.set_title(t, fontsize=10.5, color=INK)
         if i == 0:
@@ -46,9 +46,12 @@ def main():
         elif i == 3:
             ax.imshow(norm(z["t3_early"][b3]), cmap="gray"); ax.contour(z["bed"][b3], [0.5], colors="#ffd400", linewidths=1.6)
             ax.contour(z["t3_ftv"][b3], [0.5], colors="#00e5ff", linewidths=1.0)
-        else:
-            c = z["cam"].astype(float); ax.imshow(norm(z["crop_t3"].astype(float)), cmap="gray")
-            ax.imshow(np.ma.masked_less(c / (c.max() + 1e-9), 0.25), cmap="jet", alpha=0.45); ax.contour(z["crop_bed"], [0.5], colors="white", linewidths=0.8)
+        else:  # occlusion map (X5b) on the crop's largest-bed slice; Grad-CAM proved unfaithful for this network
+            o = np.load(ROOT / "preds/x5b_occlusion_157270.npz")
+            v = np.clip(np.nan_to_num(o["occlusion"][int(o["k"])].astype(float)), 0, None)
+            ax.imshow(norm(z["crop_t3"].astype(float)), cmap="gray")
+            ax.imshow(np.ma.masked_less(v / (v.max() + 1e-9), 0.2), cmap="jet", alpha=0.45, vmin=0, vmax=1)
+            ax.contour(z["crop_bed"], [0.5], colors="white", linewidths=0.8); ax.contour(z["crop_ftv3"], [0.5], colors="#00e5ff", linewidths=0.8)
     # right side: features -> fusion -> certified decision
     s = m["scores"]; f = m["features"]
     txt = [(0.645, "6  Tumour-bed features\n" f"residue in bed: {f['bed_resid_ftv_ml']:.2f} mL\n" f"volume: {f['T0_ftv_ml']:.0f} → {f['T3_ftv_ml']:.1f} mL\n"
