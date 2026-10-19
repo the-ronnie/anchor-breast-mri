@@ -102,6 +102,7 @@
 | **R1** radiologist ([r1_summary.md](reports/r1_summary.md)) | Matched yield: 6/82 misses each; both agree: 2/82, NPV 0.82; automated volume change beats radiologist diameter change at T1 / T2 |
 | **F1** statistics ([f1_summary.md](reports/f1_summary.md)) | v2 vs frozen p = 0.21; under-confident (slope 1.3–1.7); external guarantee only up to α = 0.10; subgroup FNRs descriptive (≥ 62 residual cases needed for a 0.20 bound) |
 | **H2 / H3** ([h2_h3_summary.md](reports/h2_h3_summary.md)) | Pre-registered, 200 re-splits. Staged 12-week rule robust (FNR 0.096, 10% of pCR certified at T2, yield −0.1). Treatment class matters through subtype (HER2-targeted 0.16; immunotherapy 0/33 held out); **age ≥ 60 a new weak spot (0.16) not explained by subtype**; Asian 0.17 (37 residual, partly HER2-enriched); Black 0.07 |
+| **H6** prognosis ([h6_summary.md](reports/h6_summary.md)) | Negative: ANCHOR score not prognostic for I-SPY 1 RFS (HR 1.00 per SD, C 0.51; also within residual disease); RCB is (C 0.64) |
 | **E9** re-splits ([e9_summary.md](reports/e9_summary.md)) | Pre-registered, 200 re-splits: trajectory gain +0.6 points; yield range 23–52%; mean FNR = α |
 
 ### Deployment and guarantees

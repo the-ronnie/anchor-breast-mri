@@ -265,6 +265,7 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
 | What happens with a biopsy step? | ANCHOR triage + a 50%-sensitive core biopsy: pathway miss rate 2–4%, 13–21 biopsies per 100 patients, sparing 10–15 surgeries. Biopsy alone misses 50% |
 | Clear / defer / surgery with a joint guarantee? | Valid (LTT). The high-probability rule transfers well (I-SPY 1 FNR 0.073); deferral adds little |
 | How serious are the misses? | 6 of 8 cleared residual cancers on I-SPY 1 are RCB II–III and 4 relapsed. Cleared patients do not have better RFS ([fig_c5_rfs](../reports/fig_c5_rfs.png)) |
+| Is the score prognostic? | No: HR 1.00 per SD for RFS (C 0.51), also within residual disease. RCB is prognostic (C 0.64) [h6_summary] |
 
 ![Recertification](../reports/fig_a1_recertify.png)
 
@@ -349,7 +350,6 @@ A certified rule-out of residual disease after NAC can be built from public MRI 
   - H1 a fully automatic pipeline;
   - H4 a post-treatment segmenter.
 - A prospective validation protocol for MNJ (sample size, recertification with about 30 local cases, subtype-mix weights, abbreviated protocol) **[to write: H7]**.
-- Prognosis beyond pCR (I-SPY 1 RFS) **[H6]**.
 
 ## Appendix
 - A. Test-access log (`reports/test_access_log.csv`).
