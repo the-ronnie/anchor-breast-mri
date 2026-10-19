@@ -247,7 +247,11 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
   - Degraded images make ANCHOR *more* conservative. The only risky direction is an earlier late phase, through the SER / washout features.
   - Removing the late phase altogether (abbreviated protocol) keeps the calibration performance (AUROC 0.781, 34% cleared) and the external guarantee (I-SPY 1 8/82, NACT 0/41).
 - **Tumour-bed margin:** 0–10 mm all keep the guarantee on I-SPY 1, clearing 31–38% of pCR patients.
-- **Treatment arm and demographics:** **[pending H2]** immunotherapy, HER2-targeted and PARP + platinum arms; race, age, menopausal status.
+- **Treatment arm and demographics** (pre-registered, 200 re-splits) [h2_h3_summary]:
+  - Treatment class matters mostly through subtype. HER2-targeted arms have FNR 0.16 because they are HER2+ patients, and immunotherapy (a HER2-negative arm) was protected (0/33 held out).
+  - **Women ≥ 60 are a new weak spot not explained by subtype** (FNR 0.16).
+  - Asian patients show 0.17 on only 37 residual cases, partly because of more HER2-enriched disease.
+  - No disparity for Black patients (0.07).
 
 ### 5.7 Deployment toolkit [a1_summary, a6_summary, c1_summary, c6_d3_summary, a4_summary, a5_summary, a8_summary, c5_summary]
 | Question | Answer |
@@ -272,7 +276,7 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
   - Median FTV falls about 40× in pCR patients and about 17× with residual disease; the gap opens at T1 in every subtype.
   - Four trajectory phenotypes have 9–46% pCR.
   - Wrongly cleared residual cancers kept more of their T2 enhancement at T3, in faint scattered foci.
-- **Staged certification.** The joint rule certifies **18% of pCR patients already at 12 weeks** (calibration halves; 10% on the test split) at the same total FNR. It also worked on I-SPY 1 (23% at T2) and NACT-Pilot (1/41 missed). **[pending H3]** Robustness over 200 re-splits.
+- **Staged certification.** The joint rule certifies **18% of pCR patients already at 12 weeks** (calibration halves; 10% on the test split) at the same total FNR. It also worked on I-SPY 1 (23% at T2) and NACT-Pilot (1/41 missed). **Over 200 re-splits (pre-registered H3) it is robust:** total FNR 0.096, **10% of pCR patients certified at 12 weeks**, and no loss of total yield (−0.1 points) [h2_h3_summary].
 - **ANCHOR v2** (pre-registered, frozen inputs + 7 trajectory features).
   - The guarantee held on the I-SPY 2 test split (FNR 0.061), on I-SPY 1 (0.134, CI includes 0.10) and on NACT-Pilot (1/41).
   - Its +10-point yield gain on the test split (42% vs 32%) is not significant (p = 0.21). Over 200 re-splits the trajectory features add only +0.6 points (E9). The extra I-SPY 1 misses were TN.
@@ -343,8 +347,6 @@ A certified rule-out of residual disease after NAC can be built from public MRI 
 ## 8. Future work
 - **Round 5 [pending]:**
   - H1 a fully automatic pipeline;
-  - H2 treatment arms and demographics;
-  - H3 staged-rule robustness;
   - H4 a post-treatment segmenter.
 - A prospective validation protocol for MNJ (sample size, recertification with about 30 local cases, subtype-mix weights, abbreviated protocol) **[to write: H7]**.
 - Prognosis beyond pCR (I-SPY 1 RFS) **[H6]**.

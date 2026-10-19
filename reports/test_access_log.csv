@@ -21,3 +21,4 @@ utc_time,user,gate,pred_file,reason
 2026-10-18T16:32:52+00:00,ekansh-the-great,e9,all I-SPY 2 labels (re-splits),E9 per reports/round4_preregistration.md
 2026-10-18T16:34:14+00:00,ekansh-the-great,n10,"I-SPY 2 train+cal, NACT, I-SPY 1 labels",N10 per reports/round4_preregistration.md
 2026-10-19T03:50:45+00:00,ekansh-the-great,x6_p4,I-SPY 1 + NACT labels (deep variants),X6 MedicalNet Siamese / P4 abbreviated-protocol Siamese
+2026-10-19T09:09:56+00:00,ekansh-the-great,h23,all I-SPY 2 labels (re-splits),H2 + H3 per reports/round5_preregistration.md
