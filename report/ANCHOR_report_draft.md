@@ -349,7 +349,7 @@ A certified rule-out of residual disease after NAC can be built from public MRI 
 - **Round 5 [pending]:**
   - H1 a fully automatic pipeline;
   - H4 a post-treatment segmenter.
-- A prospective validation protocol for MNJ (sample size, recertification with about 30 local cases, subtype-mix weights, abbreviated protocol) **[to write: H7]**.
+- A validation protocol for a new hospital (MNJ): subtype-mix weighting before outcomes, recertification after about 30 local patients, online monitoring, an optional radiologist second reader, and about 62 residual cases for an upper bound of 0.20 ([h7_mnj_protocol.md](../reports/h7_mnj_protocol.md)).
 
 ## Appendix
 - A. Test-access log (`reports/test_access_log.csv`).
