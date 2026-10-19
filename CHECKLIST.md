@@ -162,7 +162,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Round 5 (19 Oct, pre-registered in `reports/round5_preregistration.md`): H2 / H3 treatment arm, demographics and staged-rule robustness; H6 prognosis (negative); H7 MNJ protocol; H8 women ≥ 60; numbers audit; report draft v1 with figures and verified references
 - [x] X5b: occlusion shows the CNN uses the tumour bed; Grad-CAM unfaithful, withdrawn from figures (`reports/x5b_summary.md`)
 - [~] H1 automation audit (nnU-Net T0 outline instead of expert): running on Ada; evaluation script ready (`scripts/h1_evaluate.py`)
-- [~] H4 post-treatment nnU-Net: resubmitted (job 29070, nnUNet_compile=f after a Triton / 1080 Ti crash); evaluation still to write
+- [~] H4 post-treatment nnU-Net: resubmitted (job 29070, nnUNet_compile=f after a Triton / 1080 Ti crash); evaluation written (`scripts/h4_evaluate.py`), waiting for predictions
 - [x] Demo occlusion maps: all 9 cases (job 28957), app shows occlusion instead of Grad-CAM
 - [ ] D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 

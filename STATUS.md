@@ -18,9 +18,9 @@
 - Round 5 done: H2 / H3, H6, H7, H8, X5b (occlusion vs Grad-CAM), report draft v1 (figures, related work, verified references), numbers audit.
 - Everything is committed. **Commit `d7ce45f` (pipeline-figure titles + demo code switched to occlusion) may not be pushed yet** (network dropped): run `git push`.
 
-**Pending (pick up in this order).** The VPN was down at 21:30, so Ada state was last seen about 20:30.
+**Pending (pick up in this order).** Ada state as of 19 Oct 23:20.
 1. **H1 automation audit (Ada).**
-   - Jobs `27795` (I-SPY 2 train + cal, 3 shards: shard 0 done 230 / 230, shard 1 running, shard 2 queued), `27796` (I-SPY 1) and `27797` (NACT), all with `scripts/ada_auto_prior.sbatch`, writing to node scratch.
+   - Jobs `27795` (I-SPY 2 train + cal, 3 shards: shards 0–1 done 460 / 460, shard 2 at 106 / 230, ETA about 02:00 20 Oct), `27796` (I-SPY 1, running) and `27797` (NACT, queued; ETA about 03:00), all with `scripts/ada_auto_prior.sbatch`, writing to node scratch.
    - Only features (`~/anchor/data/auto_<cohort>/features`) and frozen-Siamese scores (`~/anchor/preds/anchor_ext_auto_<cohort>_<shard>.csv`) come home.
    - When `squeue -u $USER -n anchor_auto` is empty:
      - pull them: `ssh ada2 'cd ~/anchor && tar cf - data/auto_ispy2 data/auto_ispy1 data/auto_nact preds/anchor_ext_auto_*.csv' | tar xf -`;
@@ -28,10 +28,8 @@
      - write `reports/h1_summary.md` and fill report §5.12.
 2. **H4 post-treatment segmenter: resubmitted as Ada job `29070`, pinned to gnode025** (`scripts/ada_h4.sbatch`). The first run (27775) crashed at epoch 0: torch.compile / Triton does not support the GTX 1080 Ti, so `nnUNet_compile=f` is now set. The resubmission reuses gnode025's scratch export and preprocessing.
    - Export (517 train / 173 cal T3 scans) and preprocessing are done on gnode025's scratch; training (250 epochs, about 1–1.5 days) starts when a CPU slot frees. It ends by predicting cal and writing `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`.
-   - Then pull those and **write the H4 evaluation** (not yet written):
-     - % pCR with predicted "tumour" > 0.1 mL;
-     - Dice vs FTV;
-     - AUROC and cal-halves certified yield of the predicted volume, vs MAMA-MIA `nn_T3_ml` and the bed features (criteria in the pre-registration).
+   - Then pull them (small; VPN is fine): `ssh ada2 'cd ~/anchor && tar cf - preds/h4_t3seg_cal.csv data/h4' | tar xf -`, and run `python3 scripts/h4_evaluate.py` -> `reports/h4_t3_segmenter.md` (written 19 Oct before any H4 prediction existed; dry-run on dummy data only). It reports the pre-registered endpoints vs MAMA-MIA `nn_T3_ml`, the bed residue and the frozen tab-core / ANCHOR. Note: the trial FTV label itself exceeds 0.1 mL in many pCR patients, which bounds endpoint 1.
+   - Then write `reports/h4_summary.md` and fill report §5.2.
 3. ~~Demo occlusion maps~~ **Done 19 Oct:** all 9 demo cases show occlusion maps (5 seeds) instead of Grad-CAM; X5b updated with the 9-case table.
 4. **Report and weekly decks.** Fill the pending report sections (H1, H4). Weekly decks follow the presentation map below; update 2 is done.
 
