@@ -141,7 +141,7 @@
 | **C2** bed margin ([c2_summary.md](reports/c2_summary.md)) | 0–10 mm: 31–38% cleared; guarantee holds on I-SPY 1 at every margin |
 | **X6 / P4** ([x6_p4_summary.md](reports/x6_p4_summary.md), [p4 tabular](reports/p4_abbreviated.md)) | MedicalNet init: no gain. Abbreviated protocol (no late phase): same cal performance, guarantee held externally |
 | **X8** synthetic shifts ([x8_summary.md](reports/x8_summary.md)) | FNR ≤ 0.096 under 13 perturbations; degradation makes ANCHOR more conservative |
-| **X5** interpretability ([x5_summary.md](reports/x5_summary.md)) | Yield comes from persistence / bed features; CNN attention is enriched in the bed, and blanking it raises risk in cleared patients only; misses look like responders to both branches |
+| **X5 / X5b** interpretability ([x5_summary.md](reports/x5_summary.md), [x5b_summary.md](reports/x5b_summary.md)) | Tabular yield comes from bed / persistence features. CNN: **occlusion** shows the score depends on the tumour bed (19–29% of sensitivity in 1–3% of volume; top region on the residual enhancement); **Grad-CAM (layer4, 16 mm cells) was unfaithful** and is withdrawn from figures and the demo; misses look like responders |
 | **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Unusable: no receptor status, last scan not always pre-surgery, no DCE masks |
 | Demo ([app/anchor_demo.py](app/anchor_demo.py)) | Step-by-step pipeline replay on 9 real cases; live α slider; stages are saved pipeline outputs (noted on screen) |
 

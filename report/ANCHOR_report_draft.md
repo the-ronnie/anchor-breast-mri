@@ -311,13 +311,12 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
 
 ### 5.10 What the models look at [x5_summary]
 
-![Grad-CAM](../reports/fig_x5_gradcam.png)
+![Occlusion vs Grad-CAM](../reports/fig_x5b_occlusion.png)
 
 - **Tabular model.** The certified yield comes from the tumour-bed and persistence features; size, shape and kinetics are redundant. Features that matter for the certified threshold are not those that matter for AUROC.
-- **CNN.**
-  - Its attention is 1.5–2.6× enriched in the bed.
-  - Blanking the bed raises the predicted risk only in patients ANCHOR clears (+0.06 to +0.16); a same-size control region has no effect.
-  - The CNN lowers its score because of what the bed looks like.
+- **CNN.** Occlusion shows the score depends on the tumour bed: it holds 1–3% of the volume but 19–29% of the score's sensitivity, and for a flagged residual cancer the most important region sits on the residual enhancement [x5b_summary].
+  - Blanking the whole bed raises the predicted risk only in patients ANCHOR clears (+0.06 to +0.16); a same-size control region has no effect.
+  - **Grad-CAM was misleading:** at layer4 (16 mm cells, the size of the residual tumours) it disagreed with occlusion (ρ −0.12 to 0.28) and partly survived re-initialising its layer. We therefore show occlusion, not Grad-CAM.
 - **Missed cancers look like responders to both branches,** consistent with 6 of 14 misses having no enhancing tissue at T3.
 
 ### 5.11 Negative results

@@ -29,11 +29,11 @@ No test data. Tabular: `scripts/x5_tabular.py` → [x5_tabular.md](x5_tabular.md
   This is anecdotal (n = 3). **Tested in N10 (pre-registered): it does not generalise.** Flagged cleared patients are no more often residual than others ([n10_summary.md](n10_summary.md)).
 
 ## Deep (frozen ANCHOR Siamese, I-SPY 2 cal and I-SPY 1)
-- **Attention is only moderately focused on the tumour bed.** Grad-CAM puts 5–9% of its mass inside the bed, which occupies 2–4% of the crop volume. That is 1.5–2.6× chance: most of the network's attention is on the tissue around the bed, and on the whole breast region for high-risk patients (figure).
+- ~~**Attention is only moderately focused on the tumour bed.** Grad-CAM puts 5–9% of its mass inside the bed …~~ **Withdrawn (X5b, 19 Oct):** Grad-CAM at layer4 (16 mm cells) proved unfaithful for this network. Occlusion shows the bed carries 19–29% of what the score depends on in 1–3% of the volume, and for a flagged residual cancer the most important region is centred on the residual enhancement ([x5b_summary.md](x5b_summary.md)). The Grad-CAM figure below should not be read as "where the CNN looks".
 - **But the bed is what lowers the score.** Blanking the bed raises the predicted residual risk by a median of +0.06 (I-SPY 2) / +0.08 (I-SPY 1). Blanking a same-size control region changes nothing (+0.001; Wilcoxon p = 0.007 / 0.014).
   - The effect is concentrated in the patients ANCHOR clears (pCR cleared +0.08 / +0.16; residual missed +0.11 / +0.18) and is near zero for flagged residual disease (+0.003 / +0.005).
   - In other words, the CNN lowers its score because of what the bed looks like, while high scores come from enhancement elsewhere.
 - **Missed residual cancers look like cleared pCR to the network.** Their attention enrichment (2.6× / 2.3×) and occlusion response (+0.11 / +0.18) match the cleared pCR group (2.5× / 1.8×; +0.08 / +0.16), not the flagged residual group (1.7× / 1.5×; +0.003). The CNN sees nothing in these patients that separates them from responders. This fits the Tier 4 finding that 6 of 14 misses had no enhancing tissue at T3.
 
 ## Conclusion
-Both branches clear patients for sensible, bed-centred reasons. Their misses are cancers that look like responders on every signal they use. The one lead, new enhancement at T3 after a strong early response, did not hold up when tested on 690 I-SPY 2 patients (N10).
+Both branches clear patients for sensible, bed-centred reasons (for the CNN confirmed by occlusion in X5b; Grad-CAM was misleading). Their misses are cancers that look like responders on every signal they use. The one lead, new enhancement at T3 after a strong early response, did not hold up when tested on 690 I-SPY 2 patients (N10).
