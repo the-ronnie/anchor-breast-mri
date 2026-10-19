@@ -108,19 +108,19 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] X2 B6 foundation-encoder baseline (weights via laptop)
 - [ ] X3 Tumour-preserving registration vs ANTs
 - [x] X4 Registration-quality deferral (C1) and bed-margin sensitivity (C2)
-- [~] X5 Weighted conformal + local recertification done (A1); vendor / site audit open
+- [x] X5 Weighted conformal + local recertification (A1); vendor / site audit (C3, E3); subtype-mix CRC (S2)
 - [x] X6 Second external test: Breast-MRI-NACT-Pilot
 
 **B. New evidence**
 - [x] X7 Early-decision variant: staged T2 / T3 certification (B4)
-- [ ] X8 DWI / ADC add-on (ACRIN-6698)
+- [x] X8 DWI / ADC add-on (ACRIN-6698): D3, no overall gain (`reports/c6_d3_summary.md`)
 - [ ] X9 Kinetic habitat maps
-- [ ] X10 Self-supervised encoder pretraining
+- [~] X10 Pretrained encoder: MedicalNet initialisation tried, no gain (`reports/x6_p4_summary.md`); self-supervised pretraining not tried
 
 **C. Presentation and impact**
-- [x] X11 Demo app (`app/anchor_demo.py`)
+- [x] X11 Demo app (`app/anchor_demo.py`): step-by-step pipeline replay on 9 real cases (18 Oct)
 - [x] X12 Clinical-impact table per 100 patients with biopsy pathway (A5, `reports/a5_summary.md`)
-- [ ] X13 Voxel attribution overlays
+- [x] X13 Voxel attribution overlays: Grad-CAM + occlusion (`reports/x5_summary.md`, `reports/fig_x5_gradcam.png`)
 - [ ] X14 MNJ cohort: optional bonus only (data not expected)
 - [ ] X15 Workshop paper draft
 
@@ -129,9 +129,9 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Data card v1
 - [~] Report draft v0.1 (`report/ANCHOR_report_draft.md`): all sections except the four-visit study; format / length still unknown
 - [x] Methods: data + baselines (in the draft)
-- [ ] Mid-term slides (Tier 2)
+- [x] Weekly updates: update 1 (12 Oct), update 2 (Tiers 1–3, 4 slides). Updates 3–7 mapped in STATUS.md
 - [ ] Results 1 and 2; discussion ("the bar we do not yet clear")
-- [ ] Final report (CLAIM / TRIPOD+AI), talk, code release
+- [~] Final report: TRIPOD+AI / CLAIM map drafted (`reports/reporting_checklists.md`); report, talk, code release to do
 
 ## Future-work items (FUTURE_WORK_REVIEW.md), Ekansh from 16 Oct
 
@@ -147,7 +147,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C3 vendor audit (`reports/c3_summary.md`)
 - [x] C2 bed margin (`reports/c2_summary.md`)
 - [x] B5 trajectory-aware deep model (jobs 25353 / 25354, 18 Oct): four-visit CNN = its T0 + T3 control, transfers worse; not in v2 ([b5_summary.md](reports/b5_summary.md))
-- [ ] C4 phase-count robustness
+- [x] C4 phase-count / protocol robustness: P4 abbreviated protocol + X8 late-phase timing (`reports/p4_abbreviated.md`, `reports/x8_summary.md`)
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
 - [x] E1 QIN-Breast feasibility checked 17 Oct: deferred (`reports/e1_qin_feasibility.md`: no subtype, last scan not always pre-surgery, no DCE masks)
 - [x] Round 2 (17 Oct): E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC (`reports/e3_c3b_summary.md`, `reports/c6_d3_summary.md`)
@@ -155,6 +155,9 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Demo app (`app/anchor_demo.py`, Gradio; NACT locally, I-SPY crops to copy on LAN)
 - [x] I-SPY 1 four-visit features (`anchor.longitudinal --cohort ispy1`, job 25437): 121 / 121, 0 errors; B5 models scored on I-SPY 1 (`scripts/score_external_long.py`)
 - [x] ANCHOR v2 (pre-registered; one logged look 18 Oct): I-SPY 2 test FNR 0.061, 42% of pCR cleared (frozen 32%); I-SPY 1 FNR 0.134, 67% (frozen 60%), extra misses all TN; staged rule 10% at T2 ([v2_summary.md](reports/v2_summary.md), post hoc [v2_posthoc.md](reports/v2_posthoc.md))
-- [ ] Demo app crops for I-SPY 2 / I-SPY 1 (parked to the end; needs LAN)
-- [ ] D1, D2, D4, G1–G4 (E3 MNJ: optional, not expected)
+- [x] Demo app cases for I-SPY 2 / I-SPY 1 / NACT: 9 real cases via `--demo-stages` export (18 Oct)
+- [x] Round 3 (18 Oct): R1 radiologist benchmark, S2 subtype-mix CRC (pre-registered), F1 statistics pack + TRIPOD/CLAIM map, P4 abbreviated protocol, X5 interpretability, X6 MedicalNet Siamese, G7 v2 / TN guard on NACT (pre-registered), X8 synthetic shifts (`reports/{r1,s2,f1,x5,x6_p4,g7,x8}_summary.md`)
+- [x] Round 4 (18 Oct): E9 repeated re-splits (trajectory gain not robust) and N10 new-enhancement flag (negative), both pre-registered (`reports/e9_summary.md`, `reports/n10_summary.md`)
+- [x] NACT-Pilot four-visit features (`anchor.longitudinal --cohort nact`, job 26039): 64 / 64, 0 errors
+- [ ] D2, D4, G1–G4 (E3 MNJ: optional, not expected); next round: see FUTURE_WORK_REVIEW.md §0
 

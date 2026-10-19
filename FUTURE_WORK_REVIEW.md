@@ -1,4 +1,4 @@
-# What else would add value: review and deep analysis (14 Oct 2026)
+# What else would add value: review and deep analysis (14 Oct 2026; review updated 19 Oct)
 
 Written after Tiers 0–4 were completed and committed (tags / commits in [STATUS.md](STATUS.md)). Inputs:
 - our own results;
@@ -6,12 +6,67 @@ Written after Tiers 0–4 were completed and committed (tags / commits in [STATU
 - Rohan's ideas: [reports/future_work_user_ideas.md](reports/future_work_user_ideas.md);
 - data / compute checks done today.
 
-> **Status (16 Oct 2026, Ekansh).** The menu is approved in full and owned by Ekansh.
-> - **Done** (summaries in `reports/`): A1 local recertification, A2 (tabular layer: no robust gain), A3 per-subtype guarantees, A4 false-omission rate, A5 biopsy pathway, A6 transportability screen, C1 registration-QC deferral, C3 vendor audit, C5 RCB / RFS, **E2 NACT-Pilot external test** (all models incl. fused). E1 QIN-Breast: deferred (no DCE tumour / VOI masks in IDC, only PET segmentations).
-> - **Running:** the four-visit pipeline for B1–B3 (`anchor.longitudinal`, Ada job 24250 / 24254, ETA Sat 17 Oct ≈ 22:00 IST).
-> - **Done 17 Oct:** B1–B4 four-visit study, C2 bed margin, round 2 (E3 internal–external validation, C3b harmonisation, C6 deferral signals, D3 ADC, C7 learning curve, A7 subtype-aware models, A8 three-way decision, E1 QIN-Breast feasibility → deferred), demo app (parked). **Done 18 Oct:** B5 four-visit deep model (no gain, not in v2), I-SPY 1 four-visit features, **ANCHOR v2** (pre-registered: I-SPY 2 test 42% vs 32% of pCR cleared at FNR 0.061; I-SPY 1 FNR 0.134, extra misses TN). **Next:** demo app, report. See STATUS.md "Resume here".
-> - **Next:** A2 GPU version (low priority), E1 / E2, C2 / C4, D3, G1–G3, report.
-> - **Decisions (§6):** (1) all items approved; (2) storage: four-visit crops are 64³ × 1.5 mm (≈ 5 MB / patient), which fits; (3) **MNJ data is not expected: E3 is an optional bonus and no analysis or conclusion depends on it**; recertification (A1) is framed for *any* new site; (4) licences for QIN-Breast labels / mask release: still to check before E1 / G1.
+## 0. Review after rounds 1–4 (19 Oct 2026, Ekansh)
+
+Everything in §3 below has been run except D2 (multi-task Siamese), D4 (kinetic habitats), G1–G4 (release / papers) and the optional MNJ cohort. Results are in [STATUS.md](STATUS.md) (grouped table) and `reports/*_summary.md` (28 summaries).
+
+### 0.1 Where the project stands
+- **The main claim holds.** A certified rule-out (CRC, α = 10%) kept its miss rate on I-SPY 2 test, I-SPY 1 and NACT-Pilot, and on average over 200 re-splits.
+- **Strong supporting findings:**
+  - segmenters fail after chemotherapy (B3);
+  - parity with the radiologist, plus the "both agree" rule (R1);
+  - the staged 12-week rule worked on 3 cohorts (B4, v2, G7);
+  - a deployment toolkit (A1, S2, C1, A8);
+  - robustness to acquisition shifts and to an abbreviated protocol (X8, P4).
+- **Honest limits:**
+  - NPV is about 0.7;
+  - protection is uneven by subtype and vendor;
+  - image models add AUROC, not yield (B5, X6, A2);
+  - single-split yield comparisons are unreliable (E9);
+  - both external cohorts come from the UCSF / I-SPY network.
+
+### 0.2 Threats to validity a reader will raise (and our answer)
+| Question | Status |
+|---|---|
+| "Is the guarantee real or one lucky split?" | Answered: 3 cohorts + 200 re-splits (E9) |
+| "Did you overfit to I-SPY 1?" | **Partly open.** I-SPY 1 labels have been used in about 10 analyses since the Tier 4 unlock (R1, S2, P4, X6, F1, A1, A3, A6, C1, C3b, …). Only the Tier 4 one-shot and NACT-Pilot (E2, G7) are clean external tests. The report must label every other I-SPY 1 number as descriptive |
+| "Does it need an expert?" | **Open.** The tumour bed uses the expert T0 mask (MAMA-MIA). The nnU-Net T0 mask works before treatment (Dice 0.64), but ANCHOR with an automatic T0 mask was never tested (listed as "not run" at the Tier 3 freeze) |
+| "Does it work with modern therapy?" | **Open.** I-SPY 2 has 13 treatment arms (immunotherapy 64 patients, HER2-targeted about 257, PARP + platinum 62); never audited. Immunotherapy is now standard for TN (KEYNOTE-522) |
+| "Is it fair across patients?" | **Partly open.** Audited by subtype, vendor and site; never by race (97 Black, 57 Asian patients in I-SPY 2), age or menopausal status, which the TRIPOD+AI fairness item asks for |
+| "Can't you just retrain the segmenter on post-treatment scans?" | **Open.** B3 shows a pre-treatment segmenter fails; whether a segmenter trained on T3 FTV masks recovers is untested |
+| "Is the staged rule robust?" | Single splits only (B4 cal halves, v2 test, G7). E9 showed single splits mislead |
+| "Can someone reproduce your numbers?" | Scripts exist per experiment, but there is no one-command rebuild and no audit that every number in the summaries matches its script |
+
+### 0.3 Round 5 menu (ranked by value; all genuinely open)
+| # | Item | Why it adds value | Data / compute | Effort |
+|---|---|---|---|---|
+| 1 | **Report draft v1** (all sections, figures, TRIPOD+AI / CLAIM) | The graded deliverable; the work exists, the story is clear; writing it now exposes gaps while there is time | none | 4–6 days |
+| 2 | **H1: automation audit.** ANCHOR with the nnU-Net T0 mask instead of the expert mask (pre-registered) | Answers "does it need an expert?"; a fully automatic pipeline is what a hospital like MNJ could run | Re-run the frozen pipeline with an nnU-Net bed (Ada, about 20 h on 4 shards); re-score tabular + frozen CNN; cal / I-SPY 1 / NACT | 2 days + compute |
+| 3 | **H2: treatment-arm and demographic audit** (pre-registered) | Does the guarantee hold for immunotherapy, HER2-targeted, PARP / platinum arms, Black and Asian patients, age < 40, premenopausal? Uses the A3 re-split method (pooled realised FNR per group) + leave-one-treatment-class-out (E3 style) | I-SPY 2 clinical table (already local); CPU | 1 day |
+| 4 | **H3: staged-rule robustness over 200 re-splits** (pre-registered) | Turns one of our most novel results (certify at 12 weeks) from single-split evidence into robust evidence (E9 method) | CPU | 0.5 day |
+| 5 | **H4: post-treatment segmenter** | Train nnU-Net (2D / 3d_lowres, 1 fold) on I-SPY 2 train T3 FTV masks: does the false-tumour rate in pCR fall, and does its volume beat the tumour bed for the rule-out? Settles the obvious objection to B3 | Ada GPU 1–2 days | 2 days |
+| 6 | **H5: reproducibility + numbers audit** | `scripts/reproduce_all.sh` regenerates every CPU table from `preds/`; a checker compares headline numbers in `reports/*_summary.md` with regenerated outputs; unit tests for the CRC / weighted / mix code | CPU | 1–2 days |
+| 7 | **H6: prognostic value of the ANCHOR score** | I-SPY 1 RFS (63 events): does the score stratify recurrence beyond pCR / RCB (Cox)? Adds a prognostic angle; descriptive because I-SPY 1 has been seen | CPU | 0.5 day |
+| 8 | **H7: prospective validation protocol for MNJ** (document) | Sample size (≈ 185 residual cases for an upper bound of 0.15; 62 for 0.20), A1 recertification with about 30 local cases + monitor, S2 weights for an Indian subtype mix, P4 abbreviated protocol: a concrete next step for the clinical partner | none | 0.5 day |
+
+**Considered and not recommended:**
+- **More CNN architectures, foundation encoders, D2, D4, self-supervised pretraining.** B5, X6 and A2 show image models add AUROC but not certified yield, so another variant is unlikely to change the conclusion.
+- **More looks at the I-SPY 2 test split.**
+- **QIN-Breast** (E1, unusable).
+- **Breast-only vs nodal decomposition.** Only 2 of 56 NACT residual cases are nodal-only, and I-SPY 1 / 2 do not record it separately.
+- **Field-strength audit.** It needs DICOM headers that are not in the IDC index; the vendor audit (C3) covers most of it.
+
+**Suggested order:**
+1. H3 and H2 (CPU, a day, pre-register first).
+2. Start H1 on Ada in parallel (the longest compute).
+3. Then H4.
+4. The report draft runs alongside from now.
+5. H5 before the report is final.
+6. H6 and H7 when convenient.
+
+---
+
+> **Status history (16–18 Oct).** The menu below (§1–§6, written 14 Oct) was approved in full and run in four rounds: round 1 (A1–A6, C1, C3, C5, E2), the four-visit study (B1–B5, v2), round 2 (E3, C3b, C6, D3, C7, A7, A8), round 3 (R1, S2, F1, P4, X5, X6, G7, X8) and round 4 (E9, N10). MNJ data is not expected; no analysis depends on it.
 
 Originally written as a menu for review (nothing had been started).
 

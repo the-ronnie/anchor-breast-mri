@@ -1,109 +1,184 @@
-# STATUS (last updated Mon 19 Oct 2026, 09:30 IST)
+# STATUS (last updated Mon 19 Oct 2026, 10:00 IST)
 
-**Owner from 16 Oct: Ekansh** (all remaining work; Rohan did Tiers 0–4, 12–14 Oct, see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). Final formal report due **end of November 2026**; until then the focus is experiments. MNJ data is not expected and nothing depends on it.
+**Owner from 16 Oct: Ekansh.** Ekansh owns all remaining work; Rohan did Tiers 0–4 on 12–14 Oct (see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). The formal report is due **end of November 2026**. MNJ data is not expected, and nothing depends on it.
 
-Other docs: [README.md](README.md) (overview, how to reproduce) · [CHECKLIST.md](CHECKLIST.md) (item by item) · [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) (menu + status box) · [ADA_SETUP.md](ADA_SETUP.md) (cluster, section 7 = second-account lessons) · [reports/DATA_CARD.md](reports/DATA_CARD.md) · proposal PDF in `docs/`.
+**Other docs:**
+- [README.md](README.md): overview, how to reproduce, demo.
+- [CHECKLIST.md](CHECKLIST.md): item by item.
+- [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md): menu, review and next round.
+- [ADA_SETUP.md](ADA_SETUP.md): cluster setup and lessons.
+- [reports/DATA_CARD.md](reports/DATA_CARD.md).
+- [reports/reporting_checklists.md](reports/reporting_checklists.md): TRIPOD+AI / CLAIM.
+- Proposal PDF in `docs/`.
 
-## ▶ Resume here (18 Oct, 11:30 IST)
+## ▶ Resume here (19 Oct)
 
-**Where things live.** Code: GitHub `the-ronnie/anchor-breast-mri` (`master`; all work is pushed). Laptop working copy: `~/Music/Topic in Ai/anchor-breast-mri` (quote the path: it has spaces). Laptop heavy-tool env: `~/anchor_work/nactenv` (Python 3.12, ANTsPy, idc-index, gradio; keep envs / downloads / `TMPDIR` out of `/tmp`, which is RAM). Ada: project account via `ssh ada2`, project at `~/anchor` (a copy, not a git clone: update scripts with `scp`), env `~/envs/anchor` (only on compute nodes), **submit jobs from `~/anchor`** (relative log paths), QoS allows **4 jobs** at a time. Big laptop ↔ Ada transfers only on the IIIT LAN (VPN ≈ 0.1 MB/s); small files (features, preds, logs) are fine over VPN.
+**State.** All planned experiments (rounds 1–4) are finished, written up and pushed. Nothing is running on Ada. The next things to do:
+- the report;
+- the weekly presentations (map below);
+- whichever items are picked from the review in [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) §0.
 
-**Round 3 (18 Oct, user-approved, in this order):** R1 radiologist benchmark ✅ · S2 subtype mix ✅ · F1 statistics pack + TRIPOD/CLAIM map ✅ · P4 abbreviated protocol ✅ · X5 interpretability ✅ · X6 MedicalNet-pretrained Siamese ✅ · G7 v2 / TN guard on NACT-Pilot ✅ · X8 synthetic robustness ✅.
+**Where things live.**
+- **Code:** GitHub `the-ronnie/anchor-breast-mri`, branch `master`.
+- **Laptop working copy:** `~/Music/Topic in Ai/anchor-breast-mri`. Quote the path: it has spaces.
+- **Laptop environments:**
+  - `~/anchor_work/nactenv` (Python 3.12: ANTsPy, idc-index, gradio, xlrd) for imaging, the demo and anything reading the NACT `.xls`;
+  - the system `python3` for the CPU analyses.
+  - Keep envs, downloads and `TMPDIR` out of `/tmp`, which is RAM. Cap heavy jobs with `systemd-run --user --property=MemoryMax=…`.
+- **Ada:**
+  - Use the project account via `ssh ada2`. The project is at `~/anchor`; it is a copy, not a git clone, so update scripts with `scp`.
+  - The env `~/envs/anchor` works only on compute nodes.
+  - Submit jobs from `~/anchor`. The QoS allows 4 jobs at a time.
+- **Transfers:** big laptop ↔ Ada transfers only on the IIIT LAN; the VPN runs at about 0.1 MB/s.
+- **Ada gateway:** it resets connections (`kex_exchange_identification: Connection reset`) after a burst of logins. Reuse one connection:
 
-**Nothing is running on Ada (19 Oct, 09:30).** Rounds 3–4 are complete.
+  ```bash
+  ssh -o ControlMaster=auto -o ControlPath=~/.ssh/cm-ada2-%C -o ControlPersist=30m ada2
+  ```
 
-The v2 test look has been used (log entry 18 Oct 05:05 UTC); round-3 analyses use cal, re-splits, I-SPY 1 / NACT (logged) or simulation.
+  In zsh, put the options in a bash array or write them out; zsh does not word-split `$VAR`.
+- **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/ada_demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
+- **Presentations:** the week 2 deck "ANCHOR project update 2" is a private claude.ai artifact; share it from its Share menu.
 
-**Latest results (18 Oct):**
-- **ANCHOR v2** ([v2_summary.md](reports/v2_summary.md)): I-SPY 2 test FNR 7/115 = 0.061 with **42% of pCR cleared vs 32%** for the frozen ANCHOR. On I-SPY 1, 11/82 = 0.134 (CI includes 0.10, p = 0.19) with 67% vs 60% cleared. The extra I-SPY 1 misses are all TN. Staged rule: 10% of pCR certified at 12 weeks on test without losing total yield.
-- **B5** ([b5_summary.md](reports/b5_summary.md)): the four-visit CNN = its T0 + T3 control (test AUROC 0.738 vs 0.745) and transfers worse (I-SPY 1 0.64). It failed the pre-registered rule, so v2 has no deep branch.
+**Presentation map** (7 weekly updates; each deck shows only that week's work):
 
-**Next steps:**
-1. Demo app (`app/anchor_demo.py`, rebuilt 18 Oct): replays the real pipeline step by step from a case file (input scans → kinetics → baseline tumour → registration → tumour bed → segmenter check → features → models + Grad-CAM → certified decision with live α slider); no live computation during the talk, with an on-screen note that stages are saved pipeline outputs. **Done 18 Oct:** 9 real cases in `app/demo_cases` (export job 26417; re-run matches frozen FTV exactly, bed residue within ANTs run-to-run variation). Rebuild: `sbatch scripts/ada_demo_export.sbatch` on Ada (re-runs the frozen pipeline with `--demo-stages` for 9 curated cases into `data/demo_run`, frozen data untouched), copy `data/demo_run` to the laptop, `python3 scripts/demo_build.py` → `app/demo_cases/*.anchor.npz`, then `python app/anchor_demo.py`.
-2. Report (due end of November; draft v0.1 in `report/`): fold in the round-2 results, B5 and v2.
-3. Optional follow-up worth a pre-registration if there is time: v2 with a TN guard (frozen score in TN), tested on NACT-Pilot (mostly residual disease, so mainly a miss-rate check).
+| Update | Content |
+|---|---|
+| 1 (12 Oct, done) | Proposal, interim baselines, segmenter failure on 187 patients |
+| 2 (done, 4 slides) | Tiers 1–3: full cohort, baselines vs published, certified decision test, segmenter study, Siamese CNN + fusion, Youden vs conformal |
+| 3 | Tier 4: one-shot I-SPY 1 external test, subgroup forest plot, failure gallery, decision curves, re-split variance; C5 (RCB / RFS of the misses) |
+| 4 | Deployment: A1 recertification + monitoring, A6 transportability, C1 registration-QC deferral, A4 false-omission, A5 biopsy pathway, E2 NACT-Pilot external test |
+| 5 | Four-visit study: B3 segmentation-shift curve, B1 phenotypes, B2 shrinkage pattern, B4 staged 12-week rule, D3 diffusion, B5 four-visit CNN, ANCHOR v2 (pre-registered) |
+| 6 | Robustness and honesty: A3 / C3 / E3 / S2 subgroup, vendor, site and subtype-mix guarantees; X8 synthetic shifts; P4 abbreviated protocol; R1 radiologist benchmark; E9 re-splits; G7 v2 on NACT; X5 / X6 interpretability and pretraining; negatives (A2, A7, N10) |
+| 7 | Demo, final story, limitations, report |
 
-## Results so far (all committed; each row links its summary)
+## What the project shows (19 Oct)
 
+**Holds up:**
+1. **The certified rule-out works and transfers.**
+   - CRC at α = 10% held on the I-SPY 2 test split (0.052), on I-SPY 1 (0.098, CI 0.043–0.183) and on NACT-Pilot (0/41).
+   - Over 200 re-splits the mean FNR equals α.
+   - A standard Youden cutoff would miss 31% of cancers.
+2. **Segmenters fail after chemotherapy.** The MAMA-MIA nnU-Net calls "tumour" in 90–93% of pCR patients at T3; its Dice against FTV collapses from 0.64 to 0.008 across visits. ANCHOR models the tumour bed instead.
+3. **It matches current practice.**
+   - At equal yield, ANCHOR misses as many residual cancers as a radiologic complete response.
+   - Requiring both to agree misses 2/82 (NPV 0.82) and inherits the guarantee (R1).
+4. **The deployment toolkit works:**
+   - local recertification needs about 30 labelled patients (A1);
+   - an anytime-valid monitor (A1);
+   - a label-free subtype-mix correction (S2);
+   - registration-QC deferral (C1);
+   - the staged 12-week rule, which held on 3 cohorts (B4, v2, G7).
+5. **It is robust to acquisition shifts:**
+   - synthetic noise, blur, resolution, enhancement and timing shifts never break the guarantee (X8);
+   - the abbreviated protocol (no late phase) keeps the guarantee (P4).
+
+**Weak or limited:**
+- **NPV is about 0.7**, so the rule is a triage to biopsy, not an omission rule. The misses are mostly RCB II–III (C5).
+- **Protection is uneven.** TN / HER2+ patients and Siemens / Philips scanners are protected less well (A3, C3, E3). Per-group guarantees cost most of the yield, and no subgroup has enough residual cases for a precise FNR (F1).
+- **Image models add AUROC, not certified yield.** This holds for the Siamese CNN, the four-visit CNN (B5), MedicalNet initialisation (X6) and decision-focused training (A2). It is consistent with LIMA.
+- **Trajectory features do not robustly raise yield** (E9: +0.6 points over 200 re-splits). v2's +10 points on the frozen test split was split luck.
+- **A single split is a weak signal.** Certified yield varies 23–52% across re-splits of 175 patients.
+- **External evidence is narrow.** Both external cohorts come from the UCSF / I-SPY network.
+
+**Negative results (reported as such):**
+- A2 (decision-focused loss);
+- A7 (subtype-specific models);
+- B5 (four-visit CNN);
+- X6 (pretraining);
+- N10 (new-enhancement flag);
+- C3b (harmonisation, unsafe as a default);
+- E1 (QIN-Breast unusable).
+
+## Results (each row links its summary)
+
+### Core pipeline and validation
 | Item | Result |
 |---|---|
-| **A1** local recertification ([a1_summary.md](reports/a1_summary.md)) | Local-only CRC restores the α = 10% guarantee of the BPE-broken models with ≈ 20–30 labelled local patients (FNR 0.22 → 0.085, 32–40% of pCR cleared); pooling with I-SPY 2 does not; label-free weighted CRC is safe but clears 13–23% |
-| **A4** false-omission rate ([a4_summary.md](reports/a4_summary.md)) | Conformal selection controls the share of cleared patients with residual disease within a cohort, but NPV ≥ 0.85–0.90 only for 4–9% of pCR patients; FOR control breaks under shift |
-| **A5** biopsy pathway ([a5_summary.md](reports/a5_summary.md)) | ANCHOR triage + core biopsy (50%): pathway miss rate 2–4% with 13–21 biopsies / 100 sparing 10–15 surgeries / 100 (biopsy alone: 50%) |
-| **A6** transportability screen ([a6_summary.md](reports/a6_summary.md)) | Label-free marginal screen keeps the guarantee but misses the BPE means; bed enhancement fraction + BPE together broke it |
-| **C1** registration-QC deferral ([c1_summary.md](reports/c1_summary.md)) | Defer if warped-VOI Dice < 0.1: I-SPY 1 FNR 0.098 → 0.073 (removes 2 of 8 misses), costs one pCR patient |
-| **C5** RCB / RFS on I-SPY 1 ([c5_summary.md](reports/c5_summary.md)) | 6 of 8 wrongly cleared patients are RCB II–III and 4 relapsed: misses are not benign; cleared ≠ good prognosis |
-| **A3** per-subtype guarantees ([a3_summary.md](reports/a3_summary.md)) | Mondrian with OOF-augmented calibration controls FNR in every subtype inside I-SPY 2 but clears only 14% of pCR (vs 43%); does not transfer (HR+/HER2− breaks on I-SPY 1) |
-| **C3** vendor audit ([c3_summary.md](reports/c3_summary.md)) | Pooled threshold protects GE (FNR 0.06) but not Siemens / Philips (0.14–0.15) inside I-SPY 2; per-vendor thresholds even this out but transfer worse |
-| **A2** (tabular / fusion layer) decision-focused training ([a2_summary.md](reports/a2_summary.md)) | Tail-focused pairwise loss does not raise the certified yield (pure: 34% → 15–22%; light blend: +3–6 points on cal, not replicated on test / I-SPY 1). GPU version deprioritised |
-| **E2** NACT-Pilot external test ([e2_summary.md](reports/e2_summary.md)) | Pre-registered one-shot test on 46 labelled patients (41 residual, 5 pCR): the guarantee held for every model; ANCHOR (fused) and ANCHOR-tab-core both missed 0 / 41 (95% CI 0–0.086). Too few pCR (5) for yield |
-| **B1–B4** four-visit study ([b_summary.md](reports/b_summary.md)) | 865 / 865 processed. Segmenter false-tumour rate in pCR 100 → 96 → 93 → 90% (Dice 0.64 → 0.008); four trajectory phenotypes (9–46% pCR); joint staged rule certifies 18% of pCR patients at 12 weeks at the same total FNR; T1 / T2 trajectory features raise T3 certified yield 34 → 36% (cal) / 38 → 42% (test) |
-| **C2** bed-margin sensitivity ([c2_summary.md](reports/c2_summary.md)) | Margins 0–10 mm give cal AUROC 0.756–0.775 and 31–38% of pCR cleared at the same FNR; guarantee holds on I-SPY 1 at every margin: the 5 mm choice is not a tuning artefact |
-| **E3** internal–external validation ([e3_c3b_summary.md](reports/e3_c3b_summary.md)) | Guarantee transfers across trial-site collections (FNR 0.063–0.082) and to held-out GE (0.049) but not to held-out Siemens / Philips (0.15–0.17) |
-| **C3b** label-free harmonisation (same file) | Repairs the BPE breakage on I-SPY 1 without labels (ANCHOR-tab 0.22 → 0.06) but hurts NACT (case-mix shift); not a safe default |
-| **C6** deferral signals ([c6_d3_summary.md](reports/c6_d3_summary.md)) | Seed disagreement helps inside I-SPY 2, registration failure on I-SPY 1; no universal signal |
-| **D3** ADC / diffusion ([c6_d3_summary.md](reports/c6_d3_summary.md)) | 231 ACRIN-6698 patients: no overall gain; TN AUROC 0.74 → 0.78, TN yield 31 → 34% |
-| **C7** learning curve ([c7_summary.md](reports/c7_summary.md)) | Internal guarantee / yield already fine at 50 training patients; external FNR improves 0.19 → 0.12 and stabilises with more training data |
-| **A7** subtype-aware models ([a7_summary.md](reports/a7_summary.md)) | Interactions / separate models do not fix TN / HER2+ protection (trade misses between subtypes, worse transfer) |
-| **A8** three-way decision ([a8_summary.md](reports/a8_summary.md)) | Joint high-probability guarantee (LTT) valid; deferral adds little; high-probability rule transfers well (I-SPY 1 FNR 0.073) |
-| **R1** radiologist benchmark ([r1_summary.md](reports/r1_summary.md)) | I-SPY 1: at matched yield ANCHOR = radiologic CR (6/82 misses each); they err differently: "both clear" misses 2/82 (NPV 0.82, 31% of pCR cleared) and inherits the guarantee; automated volume change beats radiologist diameter change at T1 / T2 |
-| **S2** subtype mix ([s2_summary.md](reports/s2_summary.md)) | TN / HER2-rich mixes push pooled FNR to 0.11–0.12; label-free mix-weighted CRC restores ≤ 0.10 (≤ 4 points yield); mix does not explain I-SPY 1 (within-subtype: 3/6 HER2-enriched misses under every threshold) |
-| **F1** statistics pack ([f1_summary.md](reports/f1_summary.md)) | v2 gain not significant (p = 0.21); models under-confident (slope 1.3–1.7); external guarantee holds only up to α = 0.10; no subgroup has enough residual cases for a precise FNR; TRIPOD+AI / CLAIM map ([reporting_checklists.md](reports/reporting_checklists.md)) |
-| **P4** abbreviated protocol ([p4_abbreviated.md](reports/p4_abbreviated.md)) | No late phase (drop SER / washout): tabular cal yield unchanged (34%), same external misses |
-| **E9** repeated re-splits (pre-registered; [e9_summary.md](reports/e9_summary.md)) | 200 re-splits of I-SPY 2: trajectory features add +0.6 points certified yield on average (v2-tab better in 52%): v2's +10 on the frozen test split was split luck; single-split yield varies 23–52%; mean FNR = α |
-| **N10** new-enhancement deferral flag (pre-registered; [n10_summary.md](reports/n10_summary.md)) | Negative: flagged cleared patients no more often residual (0.38 vs 0.36, I-SPY 2 train + cal); deferring them removes 15 residual / 25 pCR; X5 lead closed |
-| **G7** v2 on NACT-Pilot (pre-registered; [g7_summary.md](reports/g7_summary.md)) | v2 misses 1/41 (0.024; guarantee held; miss is HER2-enriched); TN guard same on NACT, costs 5 points cal yield, removes 4/11 v2 misses on I-SPY 1 (descriptive); staged rule 1/41 missed |
-| **X6 / P4 deep** ([x6_p4_summary.md](reports/x6_p4_summary.md)) | MedicalNet-pretrained Siamese: no gain (cal 0.709 vs 0.708; fused 0.784 vs 0.786). Abbreviated protocol (no late phase) ANCHOR: cal 0.781, 34% cleared; guarantee held on I-SPY 1 (8/82) and NACT (0/41) |
-| **X8** synthetic acquisition shifts ([x8_summary.md](reports/x8_summary.md)) | 13 perturbations (noise, blur, resolution, enhancement, late-phase timing, bias field) on cal: fused FNR ≤ 0.096 throughout; degradation makes ANCHOR more conservative; risky direction only via late-phase kinetics (earlier late phase: tab 0.114) |
-| **X5** interpretability ([x5_summary.md](reports/x5_summary.md)) | Yield comes from the trajectory block (persistence); CNN attention 1.5–2.6× enriched in the bed and blanking the bed raises risk only in cleared patients; misses look like responders to both branches; 3 TN misses show new T3 enhancement after a strong early response |
-| **ANCHOR v2** (pre-registered; [v2_summary.md](reports/v2_summary.md)) | Frozen tab-core inputs + 7 trajectory features. I-SPY 2 test: FNR 0.061 (0.025–0.121), **42% of pCR cleared vs 32%** (frozen). I-SPY 1: FNR 0.134 (0.069–0.227), 67% vs 60%; extra misses all TN. Staged rule (δ = 0.1): 10% of pCR certified at 12 weeks on test |
-| **B5** four-visit CNN ([b5_summary.md](reports/b5_summary.md)) | No gain over its T0 + T3 control (cal yield 16% vs 18%, test AUROC 0.738 vs 0.745); transfers worse (I-SPY 1 AUROC 0.64); not included in v2 |
-| **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Deferred: no receptor status, last scan not always pre-surgery, no DCE masks |
-| Data card v1.1 + CONSORT figure ([DATA_CARD.md](reports/DATA_CARD.md)) | 815 patients have all four visits (T1 850, T2 826) |
-| **Segmentation shift (N3), interim n = 187** | At T3 nnU-Net is **non-empty in 93% of pCR patients**; T3 Dice vs UCSF FTV ≈ 0.006 |
+| Tiers 1–3 ([tier1](reports/tier1_gate.md), [tier2](reports/tier2_gate.md), [tier3](reports/tier3_gate.md)) | 865/865 processed. Baselines reproduce the published ones (test 0.717 vs 0.70; 0.784 vs 0.81, our T0 / T3 re-implementation). ANCHOR-tab test FNR 0.070, 37% of pCR cleared. ANCHOR (fused) cal 0.786 (p = 0.04 vs B2), frozen (tag `tier3-freeze`) |
+| Tier 4 I-SPY 1 ([external](reports/tier4_external.md), [final](reports/tier4_final.md)) | One-shot: AUROC 0.847, FNR 0.098 (0.043–0.183), 60% of pCR cleared. BPE models broke (0.22–0.23). 14 failures catalogued |
+| **E2** NACT-Pilot ([e2_summary.md](reports/e2_summary.md)) | Pre-registered: 0/41 missed (CI 0–0.086) for ANCHOR; only 5 pCR, so no yield estimate |
+| **G7** v2 on NACT ([g7_summary.md](reports/g7_summary.md)) | Pre-registered: v2 1/41 missed; TN guard same on NACT (costs 5 cal points); staged rule 1/41 |
+| **R1** radiologist ([r1_summary.md](reports/r1_summary.md)) | Matched yield: 6/82 misses each; both agree: 2/82, NPV 0.82; automated volume change beats radiologist diameter change at T1 / T2 |
+| **F1** statistics ([f1_summary.md](reports/f1_summary.md)) | v2 vs frozen p = 0.21; under-confident (slope 1.3–1.7); external guarantee only up to α = 0.10; subgroup FNRs descriptive (≥ 62 residual cases needed for a 0.20 bound) |
+| **E9** re-splits ([e9_summary.md](reports/e9_summary.md)) | Pre-registered, 200 re-splits: trajectory gain +0.6 points; yield range 23–52%; mean FNR = α |
 
-Tier-level headline (Tiers 0–4, Rohan): ANCHOR (fused) I-SPY 2 test AUROC 0.846, FNR 0.052 at α = 10%, 32% of pCR cleared; I-SPY 1 external FNR 0.098 (0.043–0.183), 60% cleared; segmenter "tumour" in 91% of pCR patients at T3.
+### Deployment and guarantees
+| Item | Result |
+|---|---|
+| **A1** recertification + monitoring ([a1_summary.md](reports/a1_summary.md)) | About 20–30 labelled local patients restore the broken guarantee (0.22 → 0.085); the monitor flags a broken guarantee within about 70 patients |
+| **A6** transportability ([a6_summary.md](reports/a6_summary.md)) | A label-free screen keeps the guarantee but over-flags definition-shifted features |
+| **A4** false-omission ([a4_summary.md](reports/a4_summary.md)) | NPV ≥ 0.85–0.90 is reachable only for 4–9% of pCR patients; breaks under shift |
+| **A5** biopsy pathway ([a5_summary.md](reports/a5_summary.md)) | ANCHOR + 50%-sensitive biopsy: 2–4% pathway miss, 13–21 biopsies / 100, sparing 10–15 surgeries / 100 |
+| **A8** three-way decision ([a8_summary.md](reports/a8_summary.md)) | Joint LTT guarantee valid; the high-probability rule transfers (I-SPY 1 0.073) |
+| **A3** per-subtype ([a3_summary.md](reports/a3_summary.md)) | Mondrian + OOF calibration works inside I-SPY 2 (14% cleared) but does not transfer |
+| **S2** subtype mix ([s2_summary.md](reports/s2_summary.md)) | Pre-registered: mix shift pushes FNR to 0.11–0.12; label-free mix weighting restores ≤ 0.10 for ≤ 4 points; the I-SPY 1 shortfall is within-subtype |
+| **C1** registration QC ([c1_summary.md](reports/c1_summary.md)) | Defer if warped-VOI Dice < 0.1: I-SPY 1 FNR 0.098 → 0.073 |
+| **C3 / E3 / C3b** vendor, site, harmonisation ([c3](reports/c3_summary.md), [e3](reports/e3_c3b_summary.md)) | GE protected (0.05–0.06), Siemens / Philips not (0.14–0.17); site collections transfer; harmonisation fixes BPE on I-SPY 1 but hurts NACT |
+| **C6** deferral signals ([c6_d3_summary.md](reports/c6_d3_summary.md)) | Seed disagreement (I-SPY 2) and registration failure (I-SPY 1); no universal signal |
+| **C5** RCB / RFS ([c5_summary.md](reports/c5_summary.md)) | 6/8 I-SPY 1 misses are RCB II–III, 4 relapsed |
 
-## Where we are
+### Four-visit study and v2
+| Item | Result |
+|---|---|
+| **B1–B4** ([b_summary.md](reports/b_summary.md)) | 865/865, 0 errors. Segmenter false tumour in pCR 100 → 96 → 93 → 90% across visits; 4 trajectory phenotypes (9–46% pCR); the joint staged rule certifies 18% of pCR at 12 weeks (cal halves; 10% on test). The yield gain from trajectory features was **not** confirmed by E9 |
+| **B5** four-visit CNN ([b5_summary.md](reports/b5_summary.md)) | No gain over its T0 + T3 control; transfers worse (I-SPY 1 0.64) |
+| **ANCHOR v2** ([v2_summary.md](reports/v2_summary.md), [post hoc](reports/v2_posthoc.md)) | Pre-registered. Guarantee held on I-SPY 2 test (0.061), I-SPY 1 (0.134, CI includes 0.10) and NACT (1/41). Its +10-point test yield gain was split luck (E9); the extra I-SPY 1 misses are TN |
+| **N10** new-enhancement flag ([n10_summary.md](reports/n10_summary.md)) | Pre-registered negative: not a marker of residual disease |
+| **D3** diffusion ([c6_d3_summary.md](reports/c6_d3_summary.md)) | ACRIN-6698 (231): no overall gain; TN 0.74 → 0.78 |
+
+### Models, robustness, interpretability
+| Item | Result |
+|---|---|
+| **A2** decision-focused training ([a2_summary.md](reports/a2_summary.md)) | No yield gain |
+| **A7** subtype-aware models ([a7_summary.md](reports/a7_summary.md)) | Trades misses between subtypes; worse transfer |
+| **C7** learning curve ([c7_summary.md](reports/c7_summary.md)) | The tabular model saturates by about 200 patients; external FNR stabilises with more data |
+| **C2** bed margin ([c2_summary.md](reports/c2_summary.md)) | 0–10 mm: 31–38% cleared; guarantee holds on I-SPY 1 at every margin |
+| **X6 / P4** ([x6_p4_summary.md](reports/x6_p4_summary.md), [p4 tabular](reports/p4_abbreviated.md)) | MedicalNet init: no gain. Abbreviated protocol (no late phase): same cal performance, guarantee held externally |
+| **X8** synthetic shifts ([x8_summary.md](reports/x8_summary.md)) | FNR ≤ 0.096 under 13 perturbations; degradation makes ANCHOR more conservative |
+| **X5** interpretability ([x5_summary.md](reports/x5_summary.md)) | Yield comes from persistence / bed features; CNN attention is enriched in the bed, and blanking it raises risk in cleared patients only; misses look like responders to both branches |
+| **E1** QIN-Breast ([e1_qin_feasibility.md](reports/e1_qin_feasibility.md)) | Unusable: no receptor status, last scan not always pre-surgery, no DCE masks |
+| Demo ([app/anchor_demo.py](app/anchor_demo.py)) | Step-by-step pipeline replay on 9 real cases; live α slider; stages are saved pipeline outputs (noted on screen) |
+
+## Tiers
 
 | Tier | State |
 |---|---|
-| 0 Pre-flight | **DONE, GO** (commit `e164061`). Only A6 is open (course dates, report format). MNJ data is not expected and not depended on |
-| 1 Data + baselines | **DONE, gate passed** (commit `8921d1e`). 865/865 processed; B1 test 0.717, B2 test 0.784. [reports/tier1_gate.md](reports/tier1_gate.md) |
-| 2 Rule-out + segmentation shift | **DONE, gate passed** (commit `bebd74e`). ANCHOR-tab test AUROC 0.843; FNR 0.070 at α = 10%; 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md) |
-| 3 ANCHOR deep | **DONE, frozen** (tag `tier3-freeze`). ANCHOR fused cal AUROC 0.786 (p = 0.040 vs B2), 33% of pCR cleared at α = 10% (≈ tab-core 34%); "good" criterion not met. [reports/tier3_gate.md](reports/tier3_gate.md) |
-| 4 External (I-SPY 1) | **DONE.** One-shot unlock 14 Oct: ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared (n = 112). Subgroups, decision curves, failure gallery, T2.3 done. [reports/tier4_external.md](reports/tier4_external.md), [reports/tier4_final.md](reports/tier4_final.md) |
-| 5 Extensions X1–X15 | Planned (PROJECT_PLAN.md) |
+| 0 Pre-flight | Done, GO (`e164061`) |
+| 1 Data + baselines | Done, gate passed (`8921d1e`) |
+| 2 Rule-out + segmentation shift | Done, gate passed (`bebd74e`) |
+| 3 ANCHOR deep | Done, frozen (tag `tier3-freeze`); "good" criterion (TN and HER2+ yield over B2) not met |
+| 4 External (I-SPY 1) | Done (14 Oct) |
+| Rounds 1–4 (16–19 Oct) | Done: 28 summaries in `reports/*_summary.md` |
 
-## Infrastructure notes (16–17 Oct)
-- Data restored on the project Ada account from the OneDrive backup (`scripts/restore_backup.sh`, sha256 verified); Tier 1 / Tier 3 scripts reproduce the committed predictions.
-- Pipeline fixes: nnU-Net weights unpacked privately then renamed (shards on one node raced); ANTs transforms deleted after each patient (they filled RAM-backed `/tmp` on the laptop and caused OOM kills).
-- NACT-Pilot was processed on the laptop CPU (`--cohort nact --no-nnunet`) inside `systemd-run --user --property=MemoryMax=5G`; crops were uploaded to Ada on the LAN for deep scoring (`scripts/score_external_deep.py`, I-SPY 1 re-score reproduces the committed scores to 3e-8).
-- Test-split / outcome accesses are all logged in `reports/test_access_log.csv` (Tier gates ×4, I-SPY 1 unlock, NACT ×2, v2, B5 exploratory, v2 post hoc).
+## Infrastructure notes
+- Data restored on the project Ada account from the OneDrive backup (`scripts/restore_backup.sh`, sha256 verified). The Tier 1 / Tier 3 scripts reproduce the committed predictions.
+- Pipeline fixes:
+  - nnU-Net weights are unpacked privately, then renamed (shards on one node raced).
+  - ANTs transforms are deleted per patient (they filled the laptop's RAM-backed `/tmp`).
+- **Pipelines run:**
+  - **Frozen T0 / T3:** I-SPY 2, I-SPY 1, NACT (laptop CPU, `--no-nnunet`).
+  - **Four-visit (`anchor.longitudinal`):** I-SPY 2 865/865, I-SPY 1 121/121, NACT 64/64. All with 0 errors and identical shared T0 / T3 features.
+- **Saved-weight scoring** reproduces the training runs to 3e-8 (`score_external_deep.py`, `score_external_long.py`).
+- **Test / outcome accesses** are all logged in `reports/test_access_log.csv`: 22 entries (Tier gates, I-SPY 1 unlock, NACT ×2, v2, B5, v2 post hoc, R1, S2, F1, P4, X6 / P4, G7, E9, N10). The I-SPY 2 test split has been used for gates, v2 and B5. New work should use cal, re-splits, external cohorts or simulation.
 
 ## Decisions made (don't revisit without reason)
-
-- **Positive class** = residual disease (non-pCR); pCR = ypT0/is ypN0 (I-SPY).
-- **Eligibility:** VOLSER analysis masks at T0 and T3. Uni-lateral crop preferred, bi-lateral accepted.
-- **FTV** = analysis-mask value 0. VOI = bit 32 clear.
-- **Feature v2:**
-  - PE and SER recomputed from DCE phases (first post-contrast vs pre; last phase for SER), because UCSF PE2 scaling is inconsistent.
-  - Longest diameter on the largest connected FTV component.
-  - BPE = enhancement of non-background tissue more than 10 mm outside the VOI. It does **not** replicate the published BPE.
-- **Tumour bed** = expert T0 mask warped by ANTs SyNRA (early phase, Mattes) and dilated 5 mm. Falls back to the T3 VOI centre for the crop if the bed misses the T3 VOI.
-- **Crops:** 96³ at 1 mm in T3 space. T0 is warped. Contents: pre / early / late phases + masks.
-- **Test split** is touched only through `scripts/evaluate_test.py` at gates (logged in `reports/test_access_log.csv`).
-- **The laptop is not used for bulk data** (< 0.7 MB/s from IDC; 15 GB free). Only small files and HF weights go through it.
-- **Four-visit crops:** 64³ at 1.5 mm in T3 space (same 96 mm field of view), all visits warped directly to T3.
-- **ANCHOR v2** is pre-registered; its features, deep-branch rule and endpoints may not change after the first test access.
+- **Positive class** = residual disease (non-pCR); pCR = ypT0/is ypN0.
+- **Eligibility:** VOLSER analysis masks at T0 and T3. **FTV** = analysis-mask value 0; VOI = bit 32 clear.
+- **Features:**
+  - PE / SER are recomputed from the DCE phases.
+  - LD is measured on the largest FTV component.
+  - BPE is a proxy (non-background tissue more than 10 mm outside the VOI). It does not replicate the published BPE and is excluded from ANCHOR-tab-core.
+- **Tumour bed** = expert T0 mask warped by ANTs SyNRA, dilated 5 mm.
+- **Crops:** 96³ at 1 mm (frozen); 64³ at 1.5 mm (four-visit). Both are in T3 space.
+- **Frozen reference model:** ANCHOR (fused) = ANCHOR-tab-core + Siamese. No variant has beaten it (v2, B5, X6, P4, A2, A7).
+- **Pre-registration first** for any new external or test analysis; anything after a look is labelled post hoc.
 
 ## Open issues / risks
-
 | Issue | Note |
 |---|---|
-| Uneven protection | TN / HER2+ and non-GE scanners get worse protection than the average (A3, A7, C3, E3); per-group guarantees cost most of the yield |
-| NPV | ≈ 0.7: the rule is a triage to biopsy, not an omission rule (A4, A5, C5) |
-| External evidence | Both external cohorts are from the UCSF / I-SPY network; QIN-Breast deferred (E1) |
-| C5 (label) | pCR wording to confirm in the TCIA data dictionary |
-| D2 | Han et al. tumour-preserving registration not tried (extension X3) |
-| A6 (logistics) | Course talk date / report format still unknown (report due end of November) |
+| Uneven protection | TN / HER2+ and non-GE scanners (A3, C3, E3, S2); per-group guarantees cost most of the yield |
+| NPV about 0.7 | Triage to biopsy, not omission (A4, A5, C5, R1) |
+| External evidence | Both external cohorts are UCSF / I-SPY network; QIN unusable (E1) |
+| Split variance | Single-split yield comparisons are weak (E9); the report should lead with guarantees and re-split / external evidence |
+| Logistics | Course talk dates and report format still to confirm (report due end of November) |

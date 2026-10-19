@@ -93,4 +93,7 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 | **Shards on one node** | Several shards can land on the same node and share its `/scratch`; nnU-Net weights are now unpacked to a private folder and renamed (fixed 16 Oct after two shards crashed) |
 | **Array resubmits** | `sbatch --array=1,2 ... ` sets `SLURM_ARRAY_TASK_COUNT=2`; pass `--nshards 4` explicitly so the shards keep their patient lists |
 | **Gateway** | Many rapid SSH connections were briefly refused (port 22) on 16 Oct; poll every few minutes, not every few seconds |
+| **Gateway resets (18 Oct)** | After a burst of logins the gateway accepts TCP and then resets before the banner (`kex_exchange_identification: read: Connection reset by peer`) for up to about an hour; truncated `scp` / `tar` transfers result. Use **one shared connection**: `ssh -o ControlMaster=auto -o ControlPath=~/.ssh/cm-ada2-%C -o ControlPersist=30m -fN ada2` once, then every `ssh` / `scp` with `-o ControlPath=~/.ssh/cm-ada2-%C` reuses it. Watchers poll through it every 2–15 min. In zsh, `$OPTS` is not word-split: use a bash array (`bash -c 'CM=(...); ssh "${CM[@]}" ...'`) |
+| **Ada copy is not a git clone** | `~/anchor` was restored from the backup; push changed scripts with `scp` (one shared connection) |
+| **Demo export** | `sbatch scripts/ada_demo_export.sbatch` re-runs the frozen pipeline with `--demo-stages` into `data/demo_run/<cohort>` (separate `ANCHOR_DERIVED`, frozen data untouched): 9 cases in 11 min |
 

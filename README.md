@@ -36,6 +36,7 @@ Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_ga
 | `src/anchor/longitudinal.py` | Four-visit (T0 → T1 → T2 → T3) pipeline: per-visit features, chained registration, beds, change / shrinkage-pattern features, 64³ crops |
 | `src/anchor/models/deep.py` | 3D ResNet-18 baselines and the Siamese T0/T3 model |
 | `src/anchor/models/deep_long.py` | B5 four-visit Siamese model and its T0 + T3 control (64³ crops) |
+| `app/` | Demo app and its 9 case files |
 | `src/anchor/conformal/crc.py` | Conformal risk control, Neyman–Pearson and Mondrian thresholds (unit-tested) |
 | `src/anchor/eval/`, `src/anchor/io/` | Metrics (bootstrap, DeLong, Clopper–Pearson), prediction-file format, DICOM / SEG readers, I-SPY 1 loader |
 | `scripts/` | Tier scripts (`baselines_tier1.py`, `tier2_rule_out.py`, `tier3_analysis.py`, `evaluate_test.py`, `evaluate_external.py`, `tier4_reports.py`), extension analyses (`a*_*`, `b_longitudinal.py`, `c*_*`, `d3_*`, `e3_*`), ANCHOR v2 (`v2_evaluate.py`, `v2_posthoc.py`, `b5_evaluate.py`), round 3–4 (`r1_*`, `s2_*`, `f1_*`, `p4_*`, `x5_*`, `x6_*`, `x8_*`, `g7_*`, `e9_*`, `n10_*`), demo export (`demo_cam.py`, `demo_build.py`), external scoring with saved weights (`score_external_deep.py`, `score_external_long.py`), Ada job scripts (`ada_*.sbatch`), `restore_backup.sh` |
@@ -60,7 +61,7 @@ sbatch --array=0-3 scripts/ada_long.sbatch             # four-visit pipeline
 
 Unit tests: `python -m pytest tests/`.
 
-**Demo app.** `python app/anchor_demo.py` (needs `gradio`) opens a local page: pick a patient, see T0 / T3 slices with the tumour bed, ANCHOR's score and the clear / defer / surgery decision, and move the allowed miss rate α to watch the certified threshold change. It shows every cohort whose crops are present locally (NACT-Pilot by default; copy I-SPY 2 / I-SPY 1 crops from Ada to add them).
+**Demo app.** `~/anchor_work/nactenv/bin/python app/anchor_demo.py` (needs `gradio`) opens a local page. Load a case file (`app/demo_cases/*.anchor.npz`: 9 real I-SPY 2 / I-SPY 1 / NACT-Pilot patients covering cleared pCR, flagged residual disease, an honest miss and a registration-failure deferral) and press Run. The pipeline is replayed step by step: input scans, contrast kinetics, baseline tumour, registration, tumour bed, segmenter check, features, models + Grad-CAM, and the certified decision with a live α slider. The stage images are the saved outputs of the real pipeline (`--demo-stages`, rebuilt with `scripts/ada_demo_export.sbatch` + `scripts/demo_build.py`); the decision is computed live.
 
 **Laptop imaging runs (small cohorts, e.g. NACT-Pilot).** The frozen pipeline also runs on a laptop CPU without nnU-Net (`python -m anchor.pipeline --cohort nact --no-nnunet`, ≈ 45 s / patient, ≈ 3–4 GB RAM). ANTsPy needs Python ≤ 3.12 (`uv venv -p 3.12`). Keep envs, downloads and `TMPDIR` on disk (not in a RAM-backed `/tmp`), run one heavy process at a time inside a memory cap (`systemd-run --user --property=MemoryMax=5G ...`), and quote paths that contain spaces.
 
