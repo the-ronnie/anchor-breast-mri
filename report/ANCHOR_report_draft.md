@@ -7,7 +7,6 @@
 > - Sections marked **[pending]** wait for round-5 runs (H1–H4, pre-registered in `reports/round5_preregistration.md`).
 > - The course format and length are not known yet; this draft targets about 12–15 pages plus appendix and will be cut to the required length.
 > - References marked † still need checking against the original paper.
-> - Figures marked **[to make]** do not exist yet.
 
 ## Abstract
 
@@ -116,7 +115,9 @@
 
    It ran on 865 / 121 / 64 patients (I-SPY 2 / I-SPY 1 / NACT) with 0 errors and identical shared T0 / T3 features.
 
-![Pipeline](figures/pipeline.png) **[to make: pipeline diagram]**
+![Pipeline](figures/fig_pipeline.png)
+
+*Figure: the pipeline on one real I-SPY 2 patient (all panels are saved pipeline outputs; `scripts/fig_pipeline.py`).*
 
 ### 4.2 Models
 **Baselines** (L2 logistic unless stated):
@@ -200,6 +201,11 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
 - **Test split (n = 175):** AUROC 0.846, FNR 0.052 (0.019–0.110), 32% of pCR cleared, NPV 0.76 [tier4_final].
 
 ### 5.4 External validation [tier4_external, e2_summary, g7_summary]
+
+![Evidence](figures/fig_evidence.png)
+
+*Figure: the certified miss rate across all evidence (single cohorts with 95% CIs; re-splits with 2.5–97.5 percentiles) against α = 0.10, and two comparators that are not certified or broke (`scripts/fig_evidence.py`).*
+
 | Cohort (thresholds from I-SPY 2 cal, α = 10%) | AUROC | Missed / residual = FNR (95% CI) | % of pCR cleared | Guarantee |
 |---|---|---|---|---|
 | I-SPY 1, **ANCHOR (fused)**, pre-registered one-shot | 0.847 | 8/82 = **0.098 (0.043–0.183)** | 60% | held |
@@ -357,7 +363,7 @@ A certified rule-out of residual disease after NAC can be built from public MRI 
 - B. Pre-registrations: `reports/tier4_preregistration.md`, `e2_nact_preregistration.md`, `v2_preregistration.md`, `s2_preregistration.md`, `g7_preregistration.md`, `round4_preregistration.md`, `round5_preregistration.md`.
 - C. TRIPOD+AI and CLAIM map (`reports/reporting_checklists.md`).
 - D. Reproduction: README.md; every result has a script in `scripts/` and a summary in `reports/`.
-- E. Demo: `app/anchor_demo.py` (9 real cases; screenshots **[to make]**).
+- E. Demo: `app/anchor_demo.py` (9 real cases). ![Demo](figures/fig_demo.png) *Demo panels for the registration-failure case, rendered with the app's own functions (`scripts/fig_demo.py`).*
 
 ## References (to finalise)
 - Angelopoulos AN et al. Conformal risk control. ICLR 2024.

@@ -1,0 +1,57 @@
+"""Report figure: the certified miss rate across all evidence (single cohorts with Clopper-Pearson 95% CIs; re-splits
+with 2.5-97.5 percentiles), against alpha = 0.10, with the comparators that are not certified or broke.
+Numbers are read from committed outputs where possible. Output: report/figures/fig_evidence.png"""
+import sys
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+import pandas as pd
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from anchor.eval.metrics import clopper_pearson  # noqa: E402
+
+TEAL, ORANGE, INK, MUTED = "#00897b", "#c2410c", "#1f2a37", "#5b6673"
+
+
+def cp(k, n):
+    lo, hi = clopper_pearson(k, n)
+    return k / n, lo, hi
+
+
+def main():
+    e9 = pd.read_csv(ROOT / "preds/e9_resplits.csv"); h3 = pd.read_csv(ROOT / "preds/h23_resplits.csv")
+    rows = [  # label, fnr, lo, hi, kind (ci / spread), colour, note
+        ("I-SPY 2 test split (n = 175)", *cp(6, 115), "ci", TEAL, "32% of pCR cleared"),
+        ("I-SPY 1 external, pre-registered (n = 112)", *cp(8, 82), "ci", TEAL, "60% cleared"),
+        ("NACT-Pilot external, pre-registered (n = 46)", *cp(0, 41), "ci", TEAL, "1 of 5 pCR cleared"),
+        ("200 re-splits of I-SPY 2 (tab-core)", e9.tab_fnr.mean(), *np.percentile(e9.tab_fnr, [2.5, 97.5]), "spread", TEAL, f"{100 * e9.tab_yield.mean():.0f}% cleared"),
+        ("200 re-splits, staged 12-week rule", h3.staged_fnr.mean(), *np.percentile(h3.staged_fnr, [2.5, 97.5]), "spread", TEAL,
+         f"{100 * h3.staged_yield.mean():.0f}% cleared, {100 * h3.staged_yield_t2.mean():.0f}% at 12 weeks"),
+        ("Standard Youden cut-off, I-SPY 2 cal", *cp(35, 114), "ci", ORANGE, "75% cleared (not certified)"),
+        ("I-SPY 1, model with site-specific BPE", *cp(18, 82), "ci", ORANGE, "guarantee broken"),
+    ]
+    fig, ax = plt.subplots(figsize=(11, 5.8), facecolor="white")
+    y = np.arange(len(rows))[::-1]
+    for yi, (lab, f, lo, hi, kind, col, note) in zip(y, rows):
+        ax.plot([lo, hi], [yi, yi], color=col, lw=2.2, solid_capstyle="round")
+        ax.plot([f], [yi], marker="o" if kind == "ci" else "D", ms=9, color=col, mec="white", mew=1.5, zorder=3)
+        ax.text(max(hi, f, 0.10) + 0.012, yi, f"{f:.3f}   {note}", va="center", fontsize=10.5, color=INK)
+    ax.axvline(0.10, color=INK, lw=1.2, ls="--"); ax.text(0.102, len(rows) - 0.45, "α = 0.10 (target)", fontsize=10, color=INK)
+    ax.axhline(1.5, color="#dfe3e7", lw=1)
+    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=10.5)
+    ax.set_xlim(0, 0.72); ax.set_xlabel("Share of residual cancers cleared (miss rate, FNR)", color=MUTED)
+    for sp in ("top", "right", "left"): ax.spines[sp].set_visible(False)
+    ax.tick_params(axis="y", length=0); ax.grid(axis="x", color="#eef0f2"); ax.set_axisbelow(True)
+    ax.plot([], [], "o", color=MUTED, label="single cohort: 95% CI"); ax.plot([], [], "D", color=MUTED, label="re-splits: 2.5–97.5 percentile")
+    ax.plot([], [], "s", color=TEAL, label="ANCHOR, certified (CRC)"); ax.plot([], [], "s", color=ORANGE, label="not certified / broken")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.13), ncol=2, frameon=False, fontsize=9.5)
+    fig.tight_layout(); fig.savefig(ROOT / "report/figures/fig_evidence.png", dpi=170); plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()
