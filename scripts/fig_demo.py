@@ -21,7 +21,7 @@ def main():
     fig = plt.figure(figsize=(14, 8.2), facecolor="#0f1419")
     for i, (k, t) in enumerate((("Registration", "4 · Registration: the two scans do not align (QC Dice 0.00)"),
                                 ("Tumour bed", "5 · Tumour bed placed from the failed registration"),
-                                ("Models", "8 · Siamese CNN attention"))):
+                                ("Models", "8 · Siamese CNN: what the score depends on (occlusion)"))):
         ax = fig.add_axes([0.01 + (i % 2) * 0.5, 0.52 - (i // 2) * 0.46, 0.48, 0.42]); ax.imshow(imgs[k]); ax.axis("off")
         ax.set_title(t, color="#e6e6e6", fontsize=11, loc="left")
     ax = fig.add_axes([0.51, 0.24, 0.48, 0.16]); ax.imshow(g); ax.axis("off")

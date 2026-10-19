@@ -38,4 +38,22 @@ Full table: [x5b_occlusion.md](x5b_occlusion.md). The occlusion and Grad-CAM val
    - The pipeline figure and the demo should show occlusion maps, not Grad-CAM.
 4. **What does not change.** The CNN adds AUROC but little certified yield (Tier 3, B5, X6). It uses the right region; the region simply carries little information beyond what the tabular tumour-bed features already measure.
 
-**Limitations.** Three cases; 2 of 5 seeds; the occlusion grid is 24 mm cubes with a 12 mm stride. A full-cohort occlusion study on Ada (GPU, 5 seeds) would make conclusion 1 quantitative across patients.
+**Limitations.** Three cases; 2 of 5 seeds; the occlusion grid is 24 mm cubes with a 12 mm stride. The 9-case GPU run below (5 seeds) confirms the pattern; a full-cohort occlusion study would make it quantitative.
+
+## All 9 demo cases, 5 seeds, GPU (Ada job 28957)
+| Case | P(residual) | Bed share of occluded volume | Occlusion importance inside the bed | Top cube → nearest T3 enhancement (mm) | ρ(Grad-CAM layer4, occlusion) | Grad-CAM flip test |
+|---|---|---|---|---|---|---|
+| 767081 (pCR, cleared) | 0.094 | 3.3% | 27% | – | 0.58 | 0.49 |
+| 755914 (pCR, cleared) | 0.119 | 1.5% | 18% | 16 | 0.05 | 0.30 |
+| 157270 (residual, flagged) | 0.483 | 1.1% | 30% | 0 | 0.19 | 0.75 |
+| 313243 (pCR, flagged) | 0.124 | 1.1% | 19% | 15 | −0.13 | 0.28 |
+| 920479 (residual, missed) | 0.052 | 1.4% | 36% | 5 | −0.04 | 0.34 |
+| 299840 (registration failure) | 0.157 | 0.0% | 0% | 7 | 0.05 | 0.86 |
+| ISPY1_1073 (pCR, cleared) | 0.048 | 19.8% | 45% | – | 0.51 | 0.68 |
+| UCSF-BR-62 (pCR) | 0.437 | 14.2% | 50% | 31 | 0.17 | 0.49 |
+| UCSF-BR-49 (residual, flagged) | 0.074 | 7.3% | 29% | 5 | 0.11 | 0.79 |
+
+- **Every case with a tumour bed inside the crop** puts 18–50% of the score's sensitivity in the bed, which is 1–20% of the volume.
+- 299840 is the registration failure: its bed lies outside the crop, as the deferral rule anticipates.
+- With 5 seeds the Grad-CAM flip test falls to 0.28–0.86, so Grad-CAM is even less stable than the 2-seed run suggested.
+- These occlusion maps replace Grad-CAM in the demo app (`app/demo_cases`) and in the report figures.

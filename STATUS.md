@@ -26,20 +26,13 @@
      - pull them: `ssh ada2 'cd ~/anchor && tar cf - data/auto_ispy2 data/auto_ispy1 data/auto_nact preds/anchor_ext_auto_*.csv' | tar xf -`;
      - run `~/anchor_work/nactenv/bin/python scripts/h1_evaluate.py` (pre-registered in `reports/round5_preregistration.md`; one deviation: the stacker is not refit);
      - write `reports/h1_summary.md` and fill report §5.12.
-2. **H4 post-treatment segmenter (Ada job `27775`, `scripts/ada_h4.sbatch`).**
-   - Export (517 train / 173 cal T3 scans) and preprocessing are done; nnU-Net 3d_fullres 250 epochs started 19 Oct 17:14 (about 1–1.5 days). It ends by predicting cal and writing `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`.
+2. **H4 post-treatment segmenter: resubmitted as Ada job `29070`, pinned to gnode025** (`scripts/ada_h4.sbatch`). The first run (27775) crashed at epoch 0: torch.compile / Triton does not support the GTX 1080 Ti, so `nnUNet_compile=f` is now set. The resubmission reuses gnode025's scratch export and preprocessing.
+   - Export (517 train / 173 cal T3 scans) and preprocessing are done on gnode025's scratch; training (250 epochs, about 1–1.5 days) starts when a CPU slot frees. It ends by predicting cal and writing `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`.
    - Then pull those and **write the H4 evaluation** (not yet written):
      - % pCR with predicted "tumour" > 0.1 mL;
      - Dice vs FTV;
      - AUROC and cal-halves certified yield of the predicted volume, vs MAMA-MIA `nn_T3_ml` and the bed features (criteria in the pre-registration).
-3. **Demo occlusion maps.**
-   - Ada job `28957` finished: `~/anchor/preds/x5b_occlusion_<pid>.npz` for all 9 demo cases (5 seeds, GPU); results in its log `logs/anchor_occl_28957.out`.
-   - To finish:
-     1. Pull them to `data/demo_run/occl/`.
-     2. Write `data/demo_run/occl/k.json` for any case whose npz lacks a `k` key (likely the 6 I-SPY 2 cases) (largest-bed slice of `data/derived/crops/<pid>.npz`; 157270 → 50).
-     3. Run `~/anchor_work/nactenv/bin/python scripts/demo_build.py`, check the app, commit `app/demo_cases`.
-     4. Update `reports/x5b_summary.md` with the 9-case, 5-seed table (bed holds 18–50% of the score's sensitivity in 1–20% of the volume; Grad-CAM flip test as low as 0.28).
-   - The app code already shows occlusion when a case file has it.
+3. ~~Demo occlusion maps~~ **Done 19 Oct:** all 9 demo cases show occlusion maps (5 seeds) instead of Grad-CAM; X5b updated with the 9-case table.
 4. **Report and weekly decks.** Fill the pending report sections (H1, H4). Weekly decks follow the presentation map below; update 2 is done.
 
 **Where things live.**
