@@ -6,7 +6,7 @@
 > - Every number is taken from a committed file in `reports/`, cited in brackets.
 > - Sections marked **[pending]** wait for round-5 runs (H1–H4, pre-registered in `reports/round5_preregistration.md`).
 > - The course format and length are not known yet; this draft targets about 12–15 pages plus appendix and will be cut to the required length.
-> - References marked † still need checking against the original paper.
+> - References checked 19 Oct; one value (Hylton 2012 FTV AUC) still needs checking against the paper.
 
 ## Abstract
 
@@ -34,12 +34,12 @@
 ## 1. Introduction
 
 **Clinical problem.**
-- pCR (ypT0/is ypN0) after NAC carries much better event-free and overall survival (CTNeoBC, Cortazar 2014†).
-- Surgery-omission trials select candidates with imaging and confirm with image-guided biopsy (Kuerer 2022†, MICRA, RESPONDER†, NRG-BR005).
+- pCR (ypT0/is ypN0) after NAC carries much better event-free and overall survival (CTNeoBC, Cortazar 2014).
+- Surgery-omission trials select candidates with imaging and confirm with image-guided biopsy (Kuerer 2022, MICRA, RESPONDER, NRG-BR005).
 - Biopsy sensitivity for residual disease ranges from about 50% (NRG-BR005, Basik 2025) to about 95% (intelligent vacuum-assisted biopsy, Pfob 2022).
 
 **The gap.**
-- MRI response models reach AUROC 0.70–0.81 on the pre-surgery scan (Hylton 2012†; Li 2020).
+- MRI response models reach AUROC 0.70–0.81 on the pre-surgery scan (Hylton 2012; Li 2020).
 - Deep radiomics did not beat volume + subtype in the multicentre LIMA study (Janse 2025).
 - None of these reports how many residual cancers a decision rule would miss, or whether that number survives a change of hospital. A rule-out needs a miss-rate guarantee, not an AUROC.
 
@@ -63,16 +63,29 @@
    - what does not help (image models, trajectory features, decision-focused training);
    - how ANCHOR compares with the radiologist.
 
-## 2. Related work [to expand]
-- **MRI response assessment after NAC:** FTV (Hylton 2012†, 2016), multi-feature models (Li 2020), longitudinal FTV (Onishi 2023), deep models (Jing 2024 ConvLSTM; LIMA, Janse 2025).
-- **Segmentation datasets and models:** MAMA-MIA (Garrucho 2025†). These are trained on pre-treatment scans.
-- **Conformal prediction and risk control:**
-  - CRC (Angelopoulos 2024);
-  - Neyman–Pearson / high-probability guarantees (Tong 2018†) and learn-then-test (LTT);
-  - covariate-shift weighting (Tibshirani 2019†);
-  - conformal selection (Jin & Candès 2023†);
-  - anytime-valid monitoring (e-processes).
-- **Surgery-omission trials and biopsy accuracy:** see §1.
+## 2. Related work
+
+**MRI response assessment after NAC.**
+- Functional tumour volume (FTV) on DCE-MRI was the I-SPY imaging biomarker. In ACRIN 6657 / I-SPY 1, MRI volume and its change predicted response better than clinical examination (Hylton 2012) and were associated with recurrence-free survival (Hylton 2016).
+- In I-SPY 2, a multi-feature model (FTV, longest diameter, sphericity, background enhancement at several visits, with subtype) reached AUC 0.81 in repeated cross-validation (Li 2020). Longitudinal FTV improves prediction early in treatment (Onishi 2023).
+- Deep models (e.g. a ConvLSTM on I-SPY 2, Jing 2024) and the multicentre LIMA study (Janse 2025) found that image-derived deep features add little beyond volume and subtype.
+- These works report discrimination (AUC), not the miss rate of a decision rule, and do not test whether a decision threshold transfers across cohorts.
+
+**Segmenting the tumour after treatment.** MAMA-MIA (Garrucho 2025) released 1,506 expert-segmented pre-treatment DCE-MRI cases from four TCIA collections (including I-SPY 1, I-SPY 2 and NACT-Pilot) and an nnU-Net baseline. Segmenters trained this way see untreated tumours; their behaviour after treatment, where pathology may find no tumour at all, had not been quantified (§5.2).
+
+**Surgery omission and biopsy.**
+- pCR (ypT0/is ypN0) carries better event-free and overall survival, most strongly in TN and HER2+ disease (CTNeoBC pooled analysis, Cortazar 2014), although that analysis could not validate pCR as a trial-level surrogate.
+- Omission trials select candidates with imaging and confirm pCR with image-guided vacuum-assisted biopsy:
+  - a single-arm phase 2 trial in TN / HER2+ exceptional responders (Kuerer 2022) found no breast recurrence in 31 biopsy-confirmed pCR patients;
+  - RESPONDER (Heil 2018 protocol), MICRA (van Loevezijn 2020) and NRG-BR005 (Basik 2025) measured biopsy accuracy, with false-negative rates ranging from about 50% down to about 5% with intelligent vacuum-assisted biopsy (Pfob 2022).
+- An MRI rule-out with a known miss rate is the natural first stage of such a pathway.
+
+**Distribution-free guarantees.**
+- Conformal risk control bounds the expected value of any monotone loss, here the FNR, from a calibration set, with no model assumptions (Angelopoulos 2024).
+- High-probability (Neyman–Pearson) versions bound the error with a chosen confidence (Tong 2018).
+- Weighted conformal prediction handles covariate shift when the likelihood ratio is known or estimable from unlabelled data (Tibshirani 2019).
+- Conformal selection controls the false-discovery proportion among selected units, here the false-omission rate among cleared patients (Jin & Candès 2023).
+- To our knowledge these tools have not been applied, validated externally and stress-tested for post-NAC rule-out of residual breast cancer.
 
 ## 3. Data
 
@@ -85,7 +98,7 @@
 - Four MRI visits (T0 baseline, T1 ≈ 3 weeks, T2 ≈ 12 weeks, T3 pre-surgery): T1 available for 850, T2 for 826, all four for 815.
 - 13 treatment arms (e.g. immunotherapy 64, HER2-targeted 257, PARP + platinum 62).
 
-**Expert T0 masks and segmenter:** MAMA-MIA (864 / 865 patients linked; nnU-Net held-out folds).
+**Expert T0 masks and segmenter:** MAMA-MIA (Garrucho 2025; 864 / 865 patients linked; nnU-Net held-out folds).
 
 **External 1: I-SPY 1** (ACRIN 6657) [tier4_preregistration, tier4_external].
 - 222 → 121 with T0 and T3 DCE + FTV segmentation → **112 labelled** (82 residual, 30 pCR).
@@ -365,22 +378,26 @@ A certified rule-out of residual disease after NAC can be built from public MRI 
 - D. Reproduction: README.md; every result has a script in `scripts/` and a summary in `reports/`.
 - E. Demo: `app/anchor_demo.py` (9 real cases). ![Demo](figures/fig_demo.png) *Demo panels for the registration-failure case, rendered with the app's own functions (`scripts/fig_demo.py`).*
 
-## References (to finalise)
-- Angelopoulos AN et al. Conformal risk control. ICLR 2024.
+## References
+- Angelopoulos AN, Bates S, Fisch A, Lei L, Schuster T. Conformal risk control. ICLR 2024.
 - Basik M et al. NRG-BR005. JAMA Surg 2025. doi:10.1001/jamasurg.2025.1072
-- Chen S et al. Med3D / MedicalNet. arXiv 2019.†
-- Cortazar P et al. CTNeoBC. Lancet 2014.†
-- Garrucho L et al. MAMA-MIA. Sci Data 2025.†
+- Chen S, Ma K, Zheng Y. Med3D: transfer learning for 3D medical image analysis. arXiv:1904.00625, 2019. (MedicalNet; we used its 23-dataset ResNet-18 release.)
+- Cortazar P et al. Pathological complete response and long-term clinical benefit in breast cancer: the CTNeoBC pooled analysis. Lancet 2014;384(9938):164–72. PMID 24529560.
+- Garrucho L et al. A large-scale multicenter breast cancer DCE-MRI benchmark dataset with expert segmentations (MAMA-MIA). Sci Data 2025;12:453.
 - Han et al. Tumour-preserving longitudinal registration. Radiology: AI 2026;8(4):e250789. doi:10.1148/ryai.250789
-- Hylton NM et al. I-SPY 1 MRI volume and RFS. Radiology 2016. doi:10.1148/radiol.2015150013
+- Heil J et al. RESPONDER trial protocol: vacuum-assisted biopsy to diagnose pCR after NACT. BMC Cancer 2018. doi:10.1186/s12885-018-4760-4
+- Hylton NM et al. Locally advanced breast cancer: MR imaging for prediction of response to neoadjuvant chemotherapy, results from ACRIN 6657/I-SPY TRIAL. Radiology 2012;263(3):663–72. (The FTV AUC of 0.70 quoted in §5.1 still needs checking against the paper's table.)
+- Hylton NM et al. Neoadjuvant chemotherapy for breast cancer: functional tumor volume by MR imaging predicts recurrence-free survival (ACRIN 6657/I-SPY 1). Radiology 2016. doi:10.1148/radiol.2015150013
 - Janse MHA et al. LIMA. Eur Radiol 2025. doi:10.1007/s00330-025-11801-z
-- Jin Y, Candès EJ. Selection by prediction with conformal p-values. JMLR 2023.†
+- Jin Y, Candès EJ. Selection by prediction with conformal p-values. JMLR 2023;24(244):1–41.
 - Jing et al. ConvLSTM for pCR, I-SPY 2. Med Phys 2024. doi:10.1002/mp.17451
-- Li W et al. Multi-feature MRI model, I-SPY 2. npj Breast Cancer 2020. doi:10.1038/s41523-020-00203-7
+- Jonnada PK et al. Prevalence of molecular subtypes of breast cancer in India: a systematic review and meta-analysis. Indian J Surg Oncol 2021. doi:10.1007/s13193-020-01253-w
+- Kuerer HM et al. Eliminating breast surgery for invasive breast cancer in exceptional responders to neoadjuvant systemic therapy: a multicentre, single-arm, phase 2 trial. Lancet Oncol 2022. doi:10.1016/S1470-2045(22)00613-1
+- Li W et al. Predicting breast cancer response to neoadjuvant treatment using multi-feature MRI: results from the I-SPY 2 TRIAL. npj Breast Cancer 2020;6:63. doi:10.1038/s41523-020-00203-7
 - Onishi N et al. Longitudinal FTV, I-SPY 2. Radiol Imaging Cancer 2023. doi:10.1148/rycan.220126
-- Pfob A et al. Intelligent vacuum-assisted biopsy. J Clin Oncol 2022. doi:10.1200/JCO.21.02439
-- Tibshirani RJ et al. Conformal prediction under covariate shift. NeurIPS 2019.†
-- Tong X et al. Neyman–Pearson umbrella. Sci Adv 2018.†
-- van Loevezijn AA et al. MICRA. Ann Surg Oncol 2020. doi:10.1245/s10434-020-09273-0
 - OPTIMIST retrospective. EJSO 2026. doi:10.1016/j.ejso.2026.112030
-- Indian subtype meta-analysis (S2 scenario).†
+- Pfob A et al. Intelligent vacuum-assisted biopsy. J Clin Oncol 2022. doi:10.1200/JCO.21.02439
+- Schmid P et al. Pembrolizumab for early triple-negative breast cancer (KEYNOTE-522). N Engl J Med 2020;382(9):810–21.
+- Tibshirani RJ, Barber RF, Candès EJ, Ramdas A. Conformal prediction under covariate shift. NeurIPS 2019. arXiv:1904.06019
+- Tong X, Feng Y, Li JJ. Neyman-Pearson classification algorithms and NP receiver operating characteristics. Sci Adv 2018. arXiv:1802.02557
+- van Loevezijn AA et al. MICRA. Ann Surg Oncol 2020. doi:10.1245/s10434-020-09273-0
