@@ -13,7 +13,7 @@
 
 ## ▶ Resume here (19 Oct)
 
-**State (19 Oct, 15:00).** Rounds 1–4 are finished. Round 5: H2 / H3, H6, H7, the report draft v1 and the numbers audit are done; **H1 (automation) and H4 (post-treatment segmenter) are running on Ada.** Everything is written up and pushed. Nothing is running on Ada. The next things to do:
+**State (19 Oct, 15:00).** Rounds 1–4 are finished. Round 5: H2 / H3, H6, H7, the report draft v1 and the numbers audit are done; **H1 (automation) and H4 (post-treatment segmenter) are running on Ada.** Everything is written up and pushed. The next things to do:
 - the report;
 - the weekly presentations (map below);
 - whichever items are picked from the review in [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md) §0.
