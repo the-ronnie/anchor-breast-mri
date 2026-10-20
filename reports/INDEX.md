@@ -64,7 +64,7 @@ Every experiment has a short **summary** (start there) and a **detail** file wri
 | X5 | What drives ANCHOR? | [x5_summary.md](x5_summary.md) · [x5_tabular.md](x5_tabular.md) · [x5_deep.md](x5_deep.md) |
 | X5b | Occlusion vs Grad-CAM (Grad-CAM unfaithful) | [x5b_summary.md](x5b_summary.md) · [x5b_occlusion.md](x5b_occlusion.md) |
 | X6 / P4 | Pretrained CNN; abbreviated protocol | [x6_p4_summary.md](x6_p4_summary.md) · [x6_deep_variants.md](x6_deep_variants.md) · [p4_abbreviated.md](p4_abbreviated.md) |
-| H4 | Post-treatment segmenter (running) | `h4_t3_segmenter.md` when done |
+| H4 | Post-treatment segmenter (does training on treated scans fix segmentation?) | [h4_summary.md](h4_summary.md) · [h4_t3_segmenter.md](h4_t3_segmenter.md) |
 
 ## 7. Methods and process
 - Statistics pack: [f1_summary.md](f1_summary.md) · [f1_stats_pack.md](f1_stats_pack.md)

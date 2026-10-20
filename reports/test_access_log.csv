@@ -27,3 +27,4 @@ utc_time,user,gate,pred_file,reason
 2026-10-19T11:48:55+00:00,ekansh-the-great,h8,I-SPY 2 labels (all) + frozen scores,H8 per reports/round5_preregistration.md
 2026-10-20T03:10:45+00:00,ekansh-the-great,h1,"I-SPY 2 train+cal, I-SPY 1, NACT labels",H1 automation audit per reports/round5_preregistration.md
 2026-10-20T03:10:57+00:00,ekansh-the-great,h1,"I-SPY 2 train+cal, I-SPY 1, NACT labels",H1 automation audit per reports/round5_preregistration.md
+2026-10-20T20:24:38+00:00,ekansh-the-great,h4,I-SPY 2 cal labels,H4 post-treatment segmenter per reports/round5_preregistration.md

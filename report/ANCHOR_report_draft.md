@@ -4,7 +4,7 @@
 
 > **Drafting notes.**
 > - Every number is taken from a committed file in `reports/`, cited in brackets.
-> - Sections marked **[pending]** wait for round-5 runs (H4, pre-registered in `reports/round5_preregistration.md`). H1 filled 20 Oct.
+> - All round-5 results are filled in (H1 20 Oct, H4 21 Oct).
 > - The course format and length are not known yet; this draft targets about 12–15 pages plus appendix and will be cut to the required length.
 > - References checked 19 Oct; one value (Hylton 2012 FTV AUC) still needs checking against the paper.
 
@@ -199,7 +199,7 @@ The single best feature is residual FTV inside the tumour bed (AUROC 0.726, vs 0
   - while its Dice with the actual enhancing tissue collapses from 0.64 to 0.49, 0.08 and 0.008.
 - A segmentation-first rule (B4) clears only 25% of pCR patients at α = 10%.
 - We therefore measure enhancement inside the carried-forward tumour bed.
-- **[pending H4]** Whether a segmenter *trained on post-treatment scans* recovers.
+- **Training on post-treatment scans does not fix it (H4, pre-registered)** [h4_summary]. An nnU-Net trained on the 517 I-SPY 2 training T3 scans, with the trial's T3 FTV as label, still called "tumour" in 95% of cal pCR patients (MAMA-MIA: 93%). As a rule-out score its volume cleared 12% of pCR patients, against 17% for the bed residue alone and 33% for ANCHOR. The reason is the label: the trial's own T3 FTV exceeds 0.1 mL in 66% of pCR patients, because enhancing tissue remains whether or not cancer does. Training was not fully converged (250 of nnU-Net's default 1000 epochs), but endpoint 1 is bounded by the label.
 
 ### 5.3 The certified rule-out on I-SPY 2 [tier2_gate, tier3_gate, tier3_ablation]
 | Model (α = 10%, cal half-splits) | Cal AUROC | Mean FNR | % of pCR cleared |
@@ -371,7 +371,7 @@ Does ANCHOR still work when the expert T0 outline is replaced by the automatic M
 A certified rule-out of residual disease after NAC can be built from public MRI data, and its miss-rate guarantee survives changes of cohort, protocol and acquisition when its features are transportable. It is a triage rule, not an omission rule. Local recertification, subtype-mix correction, monitoring, deferral and biopsy are what make it deployable.
 
 ## 8. Future work
-- **Round 5 [pending]:** H4 a post-treatment segmenter.
+- A post-treatment segmenter with a pCR-aware label (empty mask for pCR patients) or multi-phase input; H4 used the trial FTV as label, which is positive in most pCR patients.
 - A validation protocol for a new hospital (MNJ): subtype-mix weighting before outcomes, recertification after about 30 local patients, online monitoring, an optional radiologist second reader, and about 62 residual cases for an upper bound of 0.20 ([h7_mnj_protocol.md](../reports/h7_mnj_protocol.md)).
 
 ## Appendix
