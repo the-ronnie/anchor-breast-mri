@@ -35,22 +35,30 @@ def main():
         ("Standard Youden cut-off, I-SPY 2 cal", *cp(35, 114), "ci", ORANGE, "75% cleared (not certified)"),
         ("I-SPY 1, model with site-specific BPE", *cp(18, 82), "ci", ORANGE, "guarantee broken"),
     ]
-    fig, ax = plt.subplots(figsize=(11, 5.8), facecolor="white")
+    draw(rows, ROOT / "report/figures/fig_evidence.png", (11, 5.8), 10.5, 170)
+    (ROOT / "report/figures/paper").mkdir(parents=True, exist_ok=True)
+    draw(rows, ROOT / "report/figures/paper/evidence.png", (6.5, 3.5), 7.2, 300)  # page-width version for the report
+
+
+def draw(rows, path, figsize, fs, dpi):
+    fig, ax = plt.subplots(figsize=figsize, facecolor="white")
     y = np.arange(len(rows))[::-1]
+    ms = 9 * fs / 10.5
     for yi, (lab, f, lo, hi, kind, col, note) in zip(y, rows):
-        ax.plot([lo, hi], [yi, yi], color=col, lw=2.2, solid_capstyle="round")
-        ax.plot([f], [yi], marker="o" if kind == "ci" else "D", ms=9, color=col, mec="white", mew=1.5, zorder=3)
-        ax.text(max(hi, f, 0.10) + 0.012, yi, f"{f:.3f}   {note}", va="center", fontsize=10.5, color=INK)
-    ax.axvline(0.10, color=INK, lw=1.2, ls="--"); ax.text(0.102, len(rows) - 0.45, "α = 0.10 (target)", fontsize=10, color=INK)
+        ax.plot([lo, hi], [yi, yi], color=col, lw=2.2 * fs / 10.5, solid_capstyle="round")
+        ax.plot([f], [yi], marker="o" if kind == "ci" else "D", ms=ms, color=col, mec="white", mew=1.2, zorder=3)
+        ax.text(max(hi, f, 0.10) + 0.012, yi, f"{f:.3f}   {note}", va="center", fontsize=fs, color=INK)
+    ax.axvline(0.10, color=INK, lw=1.0, ls="--"); ax.text(0.102, len(rows) - 0.45, "α = 0.10 (target)", fontsize=fs * 0.95, color=INK)
     ax.axhline(1.5, color="#dfe3e7", lw=1)
-    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=10.5)
-    ax.set_xlim(0, 0.72); ax.set_xlabel("Share of residual cancers cleared (miss rate, FNR)", color=MUTED)
+    ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=fs)
+    ax.set_xlim(0, 0.72); ax.set_xlabel("Share of residual cancers cleared (miss rate, FNR)", color=MUTED, fontsize=fs)
+    ax.tick_params(axis="x", labelsize=fs * 0.9)
     for sp in ("top", "right", "left"): ax.spines[sp].set_visible(False)
     ax.tick_params(axis="y", length=0); ax.grid(axis="x", color="#eef0f2"); ax.set_axisbelow(True)
     ax.plot([], [], "o", color=MUTED, label="single cohort: 95% CI"); ax.plot([], [], "D", color=MUTED, label="re-splits: 2.5–97.5 percentile")
     ax.plot([], [], "s", color=TEAL, label="ANCHOR, certified (CRC)"); ax.plot([], [], "s", color=ORANGE, label="not certified / broken")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.13), ncol=2, frameon=False, fontsize=9.5)
-    fig.tight_layout(); fig.savefig(ROOT / "report/figures/fig_evidence.png", dpi=170); plt.close(fig)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.15), ncol=2, frameon=False, fontsize=fs * 0.9)
+    fig.tight_layout(); fig.savefig(path, dpi=dpi, bbox_inches="tight"); plt.close(fig)
 
 
 if __name__ == "__main__":

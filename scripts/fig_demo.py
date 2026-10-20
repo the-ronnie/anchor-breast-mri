@@ -1,5 +1,5 @@
 """Report figure: what the demo app shows for one case, rendered with the app's own functions (app/anchor_demo.py).
-Case: I-SPY 2 299840 (registration failure -> DEFER). Output: report/figures/fig_demo.png"""
+Case: I-SPY 2 299840 (registration failure -> DEFER). Output: report/figures/fig_demo.png (panels rendered at 300 dpi)."""
 import importlib.util
 import os
 from pathlib import Path
@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+os.environ.setdefault("ANCHOR_DEMO_DPI", "300")  # print-resolution panels for the report
 spec = importlib.util.spec_from_file_location("demo", ROOT / "app/anchor_demo.py")
 D = importlib.util.module_from_spec(spec); spec.loader.exec_module(D)
 
@@ -29,7 +30,7 @@ def main():
     fig.text(0.51, 0.15, "DEFER: registration failed, so the tumour bed may be misplaced;\nstandard work-up.", color="#f2e6c0", fontsize=13, fontweight="bold")
     fig.text(0.51, 0.07, f"The score alone ({m['scores']['fused']:.2f} < 0.476) would have cleared this patient, who had residual cancer\n"
              "at surgery (pathology revealed). The registration-QC rule (C1) defers instead.", color="#8a94a3", fontsize=10.5)
-    fig.savefig(ROOT / "report/figures/fig_demo.png", dpi=130, facecolor="#0f1419"); plt.close(fig)
+    fig.savefig(ROOT / "report/figures/fig_demo.png", dpi=220, facecolor="#0f1419"); plt.close(fig)
 
 
 if __name__ == "__main__":

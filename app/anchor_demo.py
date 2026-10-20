@@ -45,7 +45,7 @@ def norm(img, lo=1, hi=99.5):
 
 def to_array(fig):
     buf = io.BytesIO()
-    fig.savefig(buf, format="png", dpi=110, facecolor=BG, bbox_inches="tight", pad_inches=0.08)
+    fig.savefig(buf, format="png", dpi=int(os.environ.get("ANCHOR_DEMO_DPI", 110)), facecolor=BG, bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
     buf.seek(0)
     return plt.imread(buf)
