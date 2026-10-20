@@ -59,7 +59,7 @@ We therefore cast post-NAC MRI as a \emph{certified rule-out}. A patient is clea
 \end{enumerate}
 \begin{figure}[t]
   \centering\includegraphics[width=0.97\linewidth]{fig_pipeline_paper.png}
-  \caption{The ANCHOR pipeline on one I-SPY~2 patient with residual disease at surgery (HR+/HER2+). All panels are saved outputs of the frozen pipeline. (a)~Pre-treatment early post-contrast image with the tumour outline. (b)~Pre-surgery image. (c)~The pre-treatment image registered to the pre-surgery image. (d)~The tumour bed (the warped outline dilated by 5\,mm) and residual enhancement. (e)~Occlusion map of the Siamese CNN (Section~\ref{sec:interp}). (f)~Features, fused score and the certified decision: the score exceeds the CRC threshold, so the patient is not cleared.}
+  \caption{The ANCHOR pipeline on one I-SPY~2 patient with residual disease at surgery; every panel is a saved output of the frozen pipeline. The pre-treatment tumour is carried to the pre-surgery scan as a tumour bed (a--d), where residual enhancement persists and the CNN's score concentrates (e). The fused score exceeds the certified threshold, so the patient is correctly not cleared (f).}
   \label{fig:pipeline}
 \end{figure}
 
