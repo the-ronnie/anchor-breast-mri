@@ -35,11 +35,11 @@
 \maketitle
 
 \begin{abstract}
-\noindent\textbf{Background.} After neoadjuvant chemotherapy (NAC), many patients with breast cancer have no residual invasive disease (pathological complete response, pCR), yet all undergo surgery. Imaging models of response are judged by discrimination (AUROC), which does not tell a clinician how many residual cancers a decision rule would miss.
-\textbf{Objective.} To build an MRI rule-out that selects patients for a biopsy work-up with a finite-sample guarantee on the false-negative rate (FNR), the share of residual cancers it clears, and to test whether that guarantee survives the conditions a new hospital would bring.
-\textbf{Methods.} ANCHOR registers the pre-treatment to the pre-surgery DCE-MRI, carries the pre-treatment tumour forward as a \emph{tumour bed}, and combines residual-enhancement features in the bed with a Siamese 3D CNN. The fused score is thresholded by conformal risk control (CRC) at $\alpha=0.10$. It was developed on 865 I-SPY~2 patients and tested, under written pre-registrations, on I-SPY~1 ($n=112$) and Breast-MRI-NACT-Pilot ($n=46$), over 200 random re-splits and under subgroup, scanner, patient-mix and acquisition shifts.
-\textbf{Results.} On the held-out I-SPY~2 test split ANCHOR missed 5.2\% of residual cancers while clearing 32\% of pCR patients (AUROC 0.846); a Youden cut-off on the same score missed 31\%. The guarantee held in one-shot external tests on I-SPY~1 (FNR 0.098, 95\% CI 0.043--0.183; 60\% of pCR cleared) and NACT-Pilot (0 of 41 missed), and its tabular core kept the guarantee on average over 200 re-splits of the development cohort. Tumour segmenters reported ``tumour'' in 90--95\% of pCR patients after treatment, even when trained on post-treatment scans. Replacing the expert tumour outline with an automatic one left the guarantee and yield unchanged. Requiring ANCHOR and the radiologist to agree missed 2 of 82 residual cancers. A label-free re-weighting by the patient mix of a new hospital, local recertification with about 30 patients and an anytime-valid monitor kept or restored the guarantee; protection was weaker in triple-negative and HER2-positive disease, on non-GE scanners and in women aged 60 or over.
-\textbf{Conclusions.} A miss-rate guarantee for post-NAC MRI is attainable from public data and transfers when the model uses transportable features. With a negative predictive value near 0.7, ANCHOR is a certified triage to biopsy, not a replacement for surgery.
+\noindent Many patients with breast cancer have no residual disease after neoadjuvant chemotherapy, yet all undergo surgery, and MRI response models are judged by discrimination rather than by how many residual cancers a decision rule would miss. We present ANCHOR, an MRI rule-out with a finite-sample guarantee on this miss rate. ANCHOR registers the pre-treatment to the pre-surgery scan, carries the tumour forward as a \emph{tumour bed}, fuses residual-enhancement features in the bed with a Siamese 3D CNN, and sets its decision threshold by conformal risk control. Developed on 865 patients from the I-SPY~2 trial and tested under pre-registration on two external cohorts, it missed 5.2\% of residual cancers on held-out data against a 10\% target while clearing 32\% of patients with complete response; a conventional cut-off missed 31\%. The guarantee held externally (I-SPY~1: 9.8\%, 95\% CI 4.3--18.3\%; NACT-Pilot: 0 of 41), without an expert tumour outline and under simulated acquisition shifts, whereas tumour segmenters, even when trained on post-treatment scans, reported tumour in over 90\% of complete responders. Label-free re-weighting by a hospital's patient mix, recertification with about 30 local patients and anytime-valid monitoring preserve the guarantee at a new site, but protection is weaker in triple-negative and HER2-positive disease and on non-GE scanners. With a negative predictive value near 0.7, ANCHOR is a certified triage to biopsy rather than a replacement for surgery.
+
+\medskip\noindent\textbf{Code:} \url{https://github.com/the-ronnie/anchor-breast-mri}
+
+\noindent\textbf{Keywords:} breast cancer, neoadjuvant chemotherapy, DCE-MRI, conformal risk control, rule-out, external validation
 \end{abstract}
 
 \section{Introduction}
@@ -180,7 +180,7 @@ Equivalently, $\hat\lambda$ is the $k$-th smallest calibration score with $k=\lf
 
 \paragraph{Re-splits.} Because single-split comparisons of yield proved unreliable (Section~\ref{sec:lesson}), key comparisons were repeated over 200 random 517 / 173 / 175 re-splits of all 865 I-SPY~2 patients, refitting every model.
 
-\paragraph{Reporting and reproducibility.} We follow the TRIPOD+AI~\citep{collins2024tripodai} and CLAIM~\citep{mongan2020claim} reporting guidelines. Code, frozen predictions and per-experiment reports are released. A fresh copy of the repository, together with the backed-up derived data, reproduces all 36 analysis scripts.
+\paragraph{Reporting and reproducibility.} We follow the TRIPOD+AI~\citep{collins2024tripodai} and CLAIM~\citep{mongan2020claim} reporting guidelines. Code, frozen predictions and per-experiment reports are released at \url{https://github.com/the-ronnie/anchor-breast-mri}. A fresh copy of the repository, together with the backed-up derived data, reproduces all 36 analysis scripts.
 
 \section{Results}
 \label{sec:results}
@@ -393,7 +393,7 @@ The study uses retrospective trial data, and both external cohorts come from the
 \section{Conclusion}
 A certified rule-out of residual breast cancer after neoadjuvant chemotherapy can be built from public MRI data. Carrying the pre-treatment tumour forward as a bed and thresholding by conformal risk control gave a miss rate that stayed at the 10\% target on two external cohorts and under realistic shifts, without an expert outline. The rule is a triage to biopsy, not a replacement for surgery, and its protection is uneven across subgroups and scanners. Patient-mix correction, local recertification, continuous monitoring and deferral are what make it deployable, and a prospective validation at a new hospital, following the protocol above, is the next step.
 
-\paragraph{Data and code availability.} All imaging data are public (TCIA / NCI Imaging Data Commons; MAMA-MIA masks, CC BY-NC 4.0). Code, frozen predictions, pre-registrations, the access log and a reproduction guide are in the project repository. ANCHOR is a research prototype and not for clinical use.
+\paragraph{Data and code availability.} All imaging data are public (TCIA / NCI Imaging Data Commons; MAMA-MIA masks, CC BY-NC 4.0). Code, frozen predictions, pre-registrations, the access log and a step-by-step reproduction guide are at \url{https://github.com/the-ronnie/anchor-breast-mri}. ANCHOR is a research prototype and not for clinical use.
 
 \bibliographystyle{unsrtnat}
 \bibliography{refs}
