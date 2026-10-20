@@ -2,6 +2,8 @@
 
 *Draft v1 (19 Oct 2026). Topics in AI for Healthcare, IIIT Hyderabad; clinical partner MNJ Institute of Oncology. Authors: Ekansh Goyal, Rohan Agarwal.*
 
+> **Superseded (21 Oct 2026):** the final report is `report/ANCHOR_report.pdf`, built from `report/latex/anchor_report.tex`, which is now the master copy. This Markdown file is the earlier working draft.
+>
 > **Drafting notes.**
 > - Every number is taken from a committed file in `reports/`, cited in brackets.
 > - All round-5 results are filled in (H1 20 Oct, H4 21 Oct).

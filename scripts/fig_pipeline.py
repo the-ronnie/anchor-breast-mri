@@ -1,5 +1,6 @@
 """Report figure: the ANCHOR pipeline on one real case (I-SPY 2 157270, demo case file built from the pipeline's
---demo-stages output). Output: report/figures/fig_pipeline.png"""
+--demo-stages output). Outputs: report/figures/fig_pipeline.png (one wide row, slides / README) and
+report/figures/fig_pipeline_paper.png (two rows sized for a page-width figure in the report)."""
 import json
 from pathlib import Path
 
@@ -71,5 +72,56 @@ def main():
     fig.savefig(ROOT / "report/figures/fig_pipeline.png", dpi=150); plt.close(fig)
 
 
+def panel(ax, i, z, b0, b3):
+    if i == 0:
+        ax.imshow(norm(z["t0_early"][b0]), cmap="gray"); ax.contour(z["t0_prior"][b0], [0.5], colors="#39d353", linewidths=1.4)
+    elif i == 1:
+        ax.imshow(norm(z["t3_early"][b3]), cmap="gray")
+    elif i == 2:
+        t3 = norm(z["t3_early"][b3]); t0 = norm(z["t0_on_t3_registered"][b3])
+        ax.imshow(np.dstack([t0, t3, t0])); ax.contour(z["bed0"][b3], [0.5], colors="white", linewidths=1.0)
+    elif i == 3:
+        ax.imshow(norm(z["t3_early"][b3]), cmap="gray"); ax.contour(z["bed"][b3], [0.5], colors="#ffd400", linewidths=1.4)
+        ax.contour(z["t3_ftv"][b3], [0.5], colors="#00e5ff", linewidths=0.9)
+    else:
+        o = np.load(ROOT / "preds/x5b_occlusion_157270.npz")
+        v = np.clip(np.nan_to_num(o["occlusion"][int(o["k"])].astype(float)), 0, None)
+        ax.imshow(norm(z["crop_t3"].astype(float)), cmap="gray")
+        ax.imshow(np.ma.masked_less(v / (v.max() + 1e-9), 0.2), cmap="jet", alpha=0.45, vmin=0, vmax=1)
+        ax.contour(z["crop_bed"], [0.5], colors="white", linewidths=0.8); ax.contour(z["crop_ftv3"], [0.5], colors="#00e5ff", linewidths=0.8)
+
+
+def main_paper():
+    z = np.load(ROOT / "app/demo_cases/ISPY2-157270.anchor.npz"); m = json.loads(str(z["meta"]))
+    b0, b3 = box(z["t0_prior"], z["spacing_t0"]), box(z["bed"], z["spacing_t3"])
+    s, f = m["scores"], m["features"]
+    plt.rcParams.update({"font.size": 9})
+    fig = plt.figure(figsize=(7.2, 5.3), facecolor="white")
+    titles = ["(a) Pre-treatment MRI (T0)\nwith tumour outline", "(b) Pre-surgery MRI (T3)", "(c) T0 registered to T3\n(magenta T0, green T3)",
+              "(d) Tumour bed (yellow) and\nresidual enhancement (cyan)", "(e) Siamese CNN: occlusion\nmap (where the score depends)"]
+    W, H = 0.30, 0.34
+    pos = [(0.02, 0.56), (0.35, 0.56), (0.68, 0.56), (0.02, 0.10), (0.35, 0.10)]
+    for i, (x, y) in enumerate(pos):
+        ax = fig.add_axes([x, y, W, H]); ax.axis("off"); ax.set_title(titles[i], fontsize=8.5, color=INK, linespacing=1.15)
+        panel(ax, i, z, b0, b3)
+    ax = fig.add_axes([0.68, 0.10, 0.30, H]); ax.axis("off")
+    ax.set_title("(f) Features, fusion and the\ncertified decision", fontsize=8.5, color=INK, linespacing=1.15)
+    ax.add_patch(FancyBboxPatch((0.02, 0.02), 0.96, 0.96, boxstyle="round,pad=0.0,rounding_size=0.05", fc="#f4f6f7", ec="#cfd5db", lw=1.0,
+                                transform=ax.transAxes))
+    rows = [("Residual FTV in bed", f"{f['bed_resid_ftv_ml']:.2f} mL"), ("FTV T0 → T3", f"{f['T0_ftv_ml']:.0f} → {f['T3_ftv_ml']:.1f} mL"),
+            ("Tabular score", f"{s['tab']:.2f}"), ("CNN score", f"{s['deep']:.2f}"), ("ANCHOR (fused)", f"{s['fused']:.2f}"),
+            ("Threshold λ (α = 0.10)", "0.476"), ("Pathology at surgery", "residual")]
+    for j, (k, v) in enumerate(rows):
+        yy = 0.89 - j * 0.1
+        ax.text(0.08, yy, k, fontsize=8, color=MUTED, transform=ax.transAxes, va="center")
+        ax.text(0.92, yy, v, fontsize=8, color=INK, transform=ax.transAxes, va="center", ha="right")
+    ax.add_patch(FancyBboxPatch((0.08, 0.06), 0.84, 0.17, boxstyle="round,pad=0.0,rounding_size=0.04", fc="#fdecea", ec="#c0392b", lw=1.0,
+                                transform=ax.transAxes))
+    ax.text(0.5, 0.145, "Not cleared  →  surgery", fontsize=8.5, color="#922b21", transform=ax.transAxes, ha="center", va="center",
+            weight="bold")
+    fig.savefig(ROOT / "report/figures/fig_pipeline_paper.png", dpi=300); plt.close(fig)
+
+
 if __name__ == "__main__":
     main()
+    main_paper()
