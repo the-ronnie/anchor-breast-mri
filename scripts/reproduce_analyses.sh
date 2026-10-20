@@ -4,7 +4,7 @@
 # (data_small.tar + data_extra.tar; see REPRODUCE.md). About 30 minutes on one CPU.
 # Not re-run here by design: one-time test unlocks (evaluate_test / evaluate_external / evaluate_nact / v2_evaluate
 # --unlock / b5_evaluate), scripts that rewrite frozen inputs (baselines_tier1, tier3_analysis, make_split), and
-# imaging / GPU scripts (see scripts/cluster/). Several scripts append a line to reports/test_access_log.csv; that is expected.
+# imaging / GPU scripts and their direct readers (e.g. x5_deep_eval needs preds/x5_examples.npz from x5_deep_attention; see scripts/cluster/). Several scripts append a line to reports/test_access_log.csv; that is expected.
 # Usage: bash scripts/reproduce_analyses.sh [python]
 PY=${1:-python3}
 cd "$(dirname "$0")/.."
@@ -12,7 +12,7 @@ S="a1_monitoring a1_recertify a2_decision_training a3_subgroup a4_false_omission
 a7_subtype_models a8_three_way c1_reg_deferral c2_margin_eval c3_vendor_audit c3b_harmonisation c5_rcb_rfs
 c6_deferral_signals c7_learning_curve d3_dwi_eval e3_internal_external e9_resplits f1_stats_pack g7_nact_v2 h1_evaluate
 h23_resplits h6_prognosis h8_age n10_new_enhancement p4_abbreviated r1_radiologist s2_subtype_mix tier2_rule_out
-v2_posthoc x5_deep_eval x5_tabular x6_deep_variants x8_eval fig_consort fig_evidence"
+v2_posthoc x5_tabular x6_deep_variants x8_eval fig_consort fig_evidence"
 mkdir -p logs
 ok=0; bad=""
 for s in $S; do

@@ -176,6 +176,7 @@
   - **Frozen T0 / T3:** I-SPY 2, I-SPY 1, NACT (laptop CPU, `--no-nnunet`).
   - **Four-visit (`anchor.longitudinal`):** I-SPY 2 865/865, I-SPY 1 121/121, NACT 64/64. All with 0 errors and identical shared T0 / T3 features.
 - **Storage (20 Oct):** Ada `/home2` 72% full after moving crops (13.9 GB) and experiment checkpoints (3.3 GB) to `/share1/$USER/anchor_backup_2026-10-20/`, verified by file count + sha256; restore commands in ADA_SETUP §3. The Ada copy (`~/anchor`) still has the old flat script names (`scripts/ada_*.sbatch`); in git they are now `scripts/cluster/*.sbatch` (same content). Copy the new folder over before the next submission.
+- **Third-party reproducibility test (20 Oct):** fresh GitHub clone + `data_small.tar` + `data_extra.tar` → `bash scripts/reproduce_analyses.sh`: 36 / 36 analysis scripts run; all report tables match except benign float noise, one pandas-3 row (3 patients with missing age) and the known Tier 2 snapshot (details in REPRODUCE.md).
 - **Saved-weight scoring** reproduces the training runs to 3e-8 (`score_external_deep.py`, `score_external_long.py`).
 - **Test / outcome accesses** are all logged in `reports/test_access_log.csv`: 22 entries (Tier gates, I-SPY 1 unlock, NACT ×2, v2, B5, v2 post hoc, R1, S2, F1, P4, X6 / P4, G7, E9, N10). The I-SPY 2 test split has been used for gates, v2 and B5. New work should use cal, re-splits, external cohorts or simulation.
 

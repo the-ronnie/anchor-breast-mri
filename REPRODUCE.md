@@ -13,9 +13,13 @@ Three levels, from minutes to days. All imaging data are public (TCIA / IDC, MAM
 pip install -r requirements.txt          # Python 3.12+ (tested 3.12, 3.14)
 python -m pytest tests/                  # conformal / metrics unit tests
 tar xf data_small.tar && tar xf data_extra.tar   # at the repo root: creates data/
-bash scripts/reproduce_analyses.sh       # re-runs 37 analysis scripts, then lists changed reports
+bash scripts/reproduce_analyses.sh       # re-runs 36 analysis scripts, then lists changed reports
 ```
-Expected: all scripts run and no report table changes except `reports/test_access_log.csv` (new lines) and the benign differences listed in [reports/audit_2026-10-19.md](reports/audit_2026-10-19.md). Each report says which script wrote it; [reports/INDEX.md](reports/INDEX.md) maps questions to reports. The frozen predictions in `preds/` (train out-of-fold, cal, test, external) are in git.
+Expected: all scripts run and no report table changes except `reports/test_access_log.csv` (new lines) and benign differences. Tested 20 Oct 2026 on a fresh clone with the backup data: every report table matched except
+- floating-point noise in reproduction checks (`a6_transportability.md`, ~1e-16);
+- `h2_subgroups.md`: with pandas ≥ 3 the row for 3 patients with missing age is dropped;
+- `tier2_rule_out.md` / `tier2_curves.csv`: the committed table is a 13 Oct snapshot with a slightly different model list (see [reports/audit_2026-10-19.md](reports/audit_2026-10-19.md));
+- figures (`*.png`): re-rendered pixels with a different matplotlib, same content. Each report says which script wrote it; [reports/INDEX.md](reports/INDEX.md) maps questions to reports. The frozen predictions in `preds/` (train out-of-fold, cal, test, external) are in git.
 
 **One-time looks are not re-run** by the script: `evaluate_test.py`, `evaluate_external.py`, `evaluate_nact.py`, `v2_evaluate.py --unlock` and `b5_evaluate.py` touch held-out labels and refuse to run without a logged `--reason`. Their outputs are committed; re-running them adds a line to the test-access log.
 
@@ -27,6 +31,7 @@ tar xf models_frozen.tar                 # models/anchor_seed0-4.pt (+ models_ex
 python scripts/score_external_deep.py --crops data/derived_ispy1/crops --tag ispy1 --models anchor --check
                                          # re-scores I-SPY 1 with the saved weights; compares with preds/ (matched to ~3e-8)
 python scripts/x5b_occlusion.py models data/derived/crops 157270   # occlusion map for one patient (X5b)
+python scripts/x5_deep_attention.py && python scripts/x5_deep_eval.py   # X5 attention analysis
 python app/anchor_demo.py                      # demo app (local)
 ```
 On a Slurm cluster the same steps are wrapped in `scripts/cluster/*.sbatch`.
