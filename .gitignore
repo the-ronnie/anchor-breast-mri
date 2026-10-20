@@ -5,6 +5,5 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
-.claude/
 reports/pilot/
 preds/x5_examples.npz

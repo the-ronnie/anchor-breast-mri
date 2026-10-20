@@ -3,7 +3,7 @@
 > **Status (12 Oct 2026):** Tier 0 is complete (GO). Live status and next commands are in [STATUS.md](../STATUS.md) and [CHECKLIST.md](../CHECKLIST.md). Cluster specifics that changed after this runbook was written (partitions, CPU accounting, storage) are in [ADA_SETUP.md](../ADA_SETUP.md). The baseline recipes below still apply. B6 is now extension X2; radiomics uses `anchor.features.radiomics_lite` instead of PyRadiomics.
 
 Companion to the final proposal, *When Can Surgery Be Safely Avoided?*
-([Claude Doc](https://claude.ai/code/artifact/865ff753-5568-4a1a-b51e-65163dfe6a21)).
+([proposal PDF](../Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf)).
 The proposal says **what** we will do and why. This file says **how to start**:
 
 - the checks to run before any modelling, so nothing surprises us in later tiers;

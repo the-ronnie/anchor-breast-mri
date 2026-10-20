@@ -9,7 +9,7 @@ Read [STATUS.md](../STATUS.md) first: tiers, results and stop point. Then [FUTUR
 | Code + reports + frozen predictions | GitHub `the-ronnie/anchor-breast-mri` (private; ask Rohan to add you). Tag `tier3-freeze` = the model frozen before the I-SPY 1 unlock |
 | Handoff folder on Ada | `/share1/rohan.agarwal/handoff/` (login node only). See the list below |
 | **Big derived data (crops, features, MAMA-MIA copies)** | **Not on Ada any more.** It was deleted from Rohan's Ada on 15 Oct after the backup. The only copy is Rohan's OneDrive, `ANCHOR_backup_2026-10-14/`: 7 tar archives + `MANIFEST.txt` with sha256 hashes and file counts, all verified. Ask Rohan to share that folder with your IIIT account, then download it straight to *your* Ada with your own rclone (`rclone copy onedrive:... /share1/<you>/...`). Going through a laptop ran at 0.07–0.3 MB/s |
-| Proposal (Claude Doc) | `docs/Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf` (repo and handoff folder) |
+| Proposal | `docs/Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf` (repo and handoff folder) |
 | Update-1 slides (Mon 12 Oct) | `slides/update1/main.tex` + `main.pdf`. **The 52% figure on that slide was optimistic** (92-patient subset). The full-cohort number is 33–37% at α = 10% |
 
 ### OneDrive backup: `ANCHOR_backup_2026-10-14/` (Rohan's IIIT OneDrive; ask him to share it)

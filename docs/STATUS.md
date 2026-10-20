@@ -45,7 +45,7 @@
 
   In zsh, put the options in a bash array or write them out; zsh does not word-split `$VAR`.
 - **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/cluster/demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
-- **Presentations:** the week 2 deck "ANCHOR project update 2" is a private claude.ai artifact; share it from its Share menu.
+- **Presentations:** the week 2 deck "ANCHOR project update 2" is an online slide deck kept outside the repo (link with the user).
 
 **Presentation map** (7 weekly updates; redistributed 20 Oct to fit round 5). Updates 3–6 each show one theme; **update 7 is a best-of final deck** that re-uses the strongest slides of all updates for impact.
 
