@@ -7,7 +7,7 @@ After chemotherapy, many breast-cancer patients have no cancer left (a third in 
 
 ## Key results
 - **5% of residual cancers missed** on the held-out test set (guarantee: ≤ 10%), while clearing 32% of cancer-free patients. A standard (Youden) cut-off misses **31%**.
-- **The guarantee held on two other hospitals' cohorts**, tested once and pre-registered: I-SPY 1 missed 9.8%, NACT-Pilot missed 0 of 41.
+- **The guarantee held on two external cohorts**, each tested once under a pre-registered plan: I-SPY 1 missed 9.8%, NACT-Pilot missed 0 of 41.
 - **Standard tumour segmenters fail after chemotherapy:** they mark "tumour" in 91% of cancer-free patients. ANCHOR instead follows the original tumour's *bed*.
 - **ANCHOR and the radiologist agreeing** missed only 2 of 82 residual cancers.
 - **Fully automatic:** an automatic tumour outline works as well as an expert one.
