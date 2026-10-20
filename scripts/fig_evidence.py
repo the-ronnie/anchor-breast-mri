@@ -1,6 +1,6 @@
 """Report figure: the certified miss rate across all evidence (single cohorts with Clopper-Pearson 95% CIs; re-splits
 with 2.5-97.5 percentiles), against alpha = 0.10, with the comparators that are not certified or broke.
-Numbers are read from committed outputs where possible. Output: report/figures/fig_evidence.png"""
+Numbers are read from committed outputs where possible. Output: paper/figures/fig_evidence.png"""
 import sys
 from pathlib import Path
 
@@ -35,9 +35,9 @@ def main():
         ("Standard Youden cut-off, I-SPY 2 cal", *cp(35, 114), "ci", ORANGE, "75% cleared (not certified)"),
         ("I-SPY 1, model with site-specific BPE", *cp(18, 82), "ci", ORANGE, "guarantee broken"),
     ]
-    draw(rows, ROOT / "report/figures/fig_evidence.png", (11, 5.8), 10.5, 170)
-    (ROOT / "report/figures/paper").mkdir(parents=True, exist_ok=True)
-    draw(rows, ROOT / "report/figures/paper/evidence.png", (6.5, 3.5), 7.2, 300)  # page-width version for the report
+    draw(rows, ROOT / "paper/figures/fig_evidence.png", (11, 5.8), 10.5, 170)
+    (ROOT / "paper/figures/print").mkdir(parents=True, exist_ok=True)
+    draw(rows, ROOT / "paper/figures/print/evidence.png", (6.5, 3.5), 7.2, 300)  # page-width version for the report
 
 
 def draw(rows, path, figsize, fs, dpi):

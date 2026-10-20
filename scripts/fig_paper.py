@@ -1,6 +1,6 @@
 """Page-width versions of the report figures (6.5 in wide, 8-9 pt text, 300 dpi), redrawn from saved outputs.
 The original figures in reports/ (made for slides and the per-experiment reports) are left unchanged.
-Outputs: report/figures/paper/{consort,segshift,recertify,trajectories,occlusion}.png
+Outputs: paper/figures/print/{consort,segshift,recertify,trajectories,occlusion}.png
 Run: python scripts/fig_paper.py   (needs data/ for the trajectory and segmentation-shift panels)
 """
 import json
@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "report/figures/paper"
+OUT = ROOT / "paper/figures/print"
 INK, MUTED, TEAL, ORANGE, GREY = "#1f2a37", "#5b6673", "#00897b", "#d35400", "#7f8c8d"
 SUBS = ["HR+/HER2-", "HR+/HER2+", "HR-/HER2+", "TN"]
 SUBL = {"HR+/HER2-": "HR+/HER2−", "HR+/HER2+": "HR+/HER2+", "HR-/HER2+": "HR−/HER2+", "TN": "TN"}

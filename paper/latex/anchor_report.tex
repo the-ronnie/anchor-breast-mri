@@ -109,7 +109,7 @@ Role & training, calibration, internal test & pre-registered one-shot test & pre
 \end{table}
 
 \begin{figure}[htbp]
-  \centering\includegraphics[width=\linewidth]{paper/consort.png}
+  \centering\includegraphics[width=\linewidth]{print/consort.png}
   \caption{Cohort flow for the development and external cohorts.}
   \label{fig:consort}
 \end{figure}
@@ -195,7 +195,7 @@ Segmentation, by contrast, failed after treatment. The MAMA-MIA nnU-Net segments
 A natural objection is that this segmenter never saw a treated breast. In a pre-registered experiment we trained nnU-Net on the 517 training T3 scans with the trial's T3 FTV as label. It still called tumour in 95\% of calibration pCR patients (Table~\ref{tab:h4}). The reason is the label: the trial's own T3 FTV exceeds 0.1\,mL in 66\% of pCR patients, because enhancing tissue persists whether or not cancer does. Training had not fully converged at 250 epochs, but this endpoint is bounded by the label. ANCHOR therefore does not segment the tumour; it measures what remains where the tumour was.
 
 \begin{figure}[htbp]
-  \centering\includegraphics[width=0.68\linewidth]{paper/segshift.png}
+  \centering\includegraphics[width=0.68\linewidth]{print/segshift.png}
   \caption{Segmentation shift across the four visits in I-SPY~2. The share of pCR patients in whom the pre-treatment segmenter reports tumour stays at or above 90\%.}
   \label{fig:segshift}
 \end{figure}
@@ -263,7 +263,7 @@ NACT-Pilot & \textbf{ANCHOR}, pre-registered & -- & 0/41 (0.000, 0--0.086) & 1/5
 \end{table}
 
 \begin{figure}[htbp]
-  \centering\includegraphics[width=\linewidth]{paper/evidence.png}
+  \centering\includegraphics[width=\linewidth]{print/evidence.png}
   \caption{Observed miss rate against the target $\alpha=0.10$ across all evaluations: single cohorts with 95\% CIs and re-splits with 2.5--97.5 percentiles (teal), and two comparators that are not certified or broke the guarantee (orange).}
   \label{fig:evidence}
 \end{figure}
@@ -319,7 +319,7 @@ How serious are the misses? & 6 of 8 cleared residual cancers on I-SPY~1 were RC
 \end{table}
 
 \begin{figure}[htbp]
-  \centering\includegraphics[width=\linewidth]{paper/recertify.png}
+  \centering\includegraphics[width=\linewidth]{print/recertify.png}
   \caption{Recertification on I-SPY~1 with $m$ labelled local patients (1,000 random draws per $m$). Top: mean miss rate against $\alpha=0.10$ (black line); bottom: share of pCR patients cleared. Local CRC (blue) repairs the two models whose I-SPY~2 threshold broke externally once $m\approx30$.}
   \label{fig:recert}
 \end{figure}
@@ -328,7 +328,7 @@ How serious are the misses? & 6 of 8 cleared residual cancers on I-SPY~1 were RC
 Median FTV fell about 40-fold in pCR patients and 17-fold in patients with residual disease, and the separation appeared at T1 in every subtype (Figure~\ref{fig:traj}); four trajectory phenotypes had pCR rates of 9--46\%. Residual cancers that ANCHOR wrongly cleared kept more of their T2 enhancement at T3, in faint scattered foci. The staged rule cleared some pCR patients at 12 weeks and also worked on I-SPY~1 (23\% at T2) and NACT-Pilot (1 of 41 missed). A pre-registered ANCHOR~v2 with seven trajectory features kept the guarantee on the I-SPY~2 test split (FNR 0.061), I-SPY~1 (0.134, CI including 0.10) and NACT-Pilot (1 of 41). Its 10-point yield gain on the test split was not significant ($p=0.21$), and over 200 re-splits the trajectory features added only 0.6 points. A four-visit CNN gave no gain over its own two-visit control and transferred worse (I-SPY~1 AUROC 0.64).
 
 \begin{figure}[htbp]
-  \centering\includegraphics[width=\linewidth]{paper/trajectories.png}
+  \centering\includegraphics[width=\linewidth]{print/trajectories.png}
   \caption{Functional tumour volume over the four visits in I-SPY~2 by subtype and outcome (median and interquartile range; symmetric-log scale).}
   \label{fig:traj}
 \end{figure}
@@ -342,7 +342,7 @@ Over 200 re-splits of I-SPY~2, the certified yield of one fixed model ranged fro
 In the tabular model the certified yield came from the tumour-bed and persistence features; size, shape and kinetics were redundant once these were present. For the CNN we compared occlusion~\citep{zeiler2014visualizing} with Grad-CAM~\citep{selvaraju2017gradcam}. Occlusion showed that the score depends on the tumour bed: the bed holds 1--3\% of the volume but 19--29\% of the score's sensitivity, and for a flagged residual cancer the most important region lay on the residual enhancement (Figures~\ref{fig:pipeline}e and~\ref{fig:occl}). Blanking the bed raised the predicted risk only in patients ANCHOR clears, while a control region of the same size had no effect. Grad-CAM at the last layer, whose 16\,mm cells are the size of the residual tumours, disagreed with occlusion ($\rho$ between $-0.12$ and 0.28), in line with known failures of gradient saliency~\citep{adebayo2018sanity}; we therefore report occlusion. Missed cancers looked like responders to both branches: 6 of 14 misses had no enhancing tissue at T3.
 
 \begin{figure}[htbp]
-  \centering\includegraphics[width=\linewidth]{paper/occlusion.png}
+  \centering\includegraphics[width=\linewidth]{print/occlusion.png}
   \caption{What the Siamese CNN uses, for the patient of Figure~\ref{fig:pipeline} (largest-bed slice of the CNN input). (a)~Pre-surgery image with the tumour bed and enhancing tissue. (b)~Occlusion sensitivity: the drop in predicted risk when a region is blanked; the most important region lies on the residual enhancement inside the bed. (c)~Grad-CAM at the last layer, which is coarse (16\,mm cells) and points away from the bed.}
   \label{fig:occl}
 \end{figure}

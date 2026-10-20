@@ -1,6 +1,6 @@
 """Report figure: the ANCHOR pipeline on one real case (I-SPY 2 157270, demo case file built from the pipeline's
---demo-stages output). Outputs: report/figures/fig_pipeline.png (one wide row, slides / README) and
-report/figures/fig_pipeline_paper.png (two rows sized for a page-width figure in the report)."""
+--demo-stages output). Outputs: paper/figures/fig_pipeline.png (one wide row, slides / README) and
+paper/figures/fig_pipeline_paper.png (two rows sized for a page-width figure in the report)."""
 import json
 from pathlib import Path
 
@@ -69,7 +69,7 @@ def main():
     fig.text(0.008, 0.03, f"Real pipeline outputs for one I-SPY 2 patient with residual cancer at surgery ({m['subtype']}). "
              "\nOverlay: magenta = T0, green = T3; bed yellow, enhancement cyan. Steps 1–4: imaging pipeline; 5–7: models and the conformal threshold.",
              fontsize=10, color=MUTED)
-    fig.savefig(ROOT / "report/figures/fig_pipeline.png", dpi=150); plt.close(fig)
+    fig.savefig(ROOT / "paper/figures/fig_pipeline.png", dpi=150); plt.close(fig)
 
 
 def panel(ax, i, z, b0, b3):
@@ -119,7 +119,7 @@ def main_paper():
                                 transform=ax.transAxes))
     ax.text(0.5, 0.145, "Not cleared  →  surgery", fontsize=8.5, color="#922b21", transform=ax.transAxes, ha="center", va="center",
             weight="bold")
-    fig.savefig(ROOT / "report/figures/fig_pipeline_paper.png", dpi=300); plt.close(fig)
+    fig.savefig(ROOT / "paper/figures/fig_pipeline_paper.png", dpi=300); plt.close(fig)
 
 
 if __name__ == "__main__":

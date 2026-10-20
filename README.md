@@ -3,7 +3,7 @@
 
 After chemotherapy, many breast-cancer patients have no cancer left (a third in the I-SPY 2 trial), yet all of them have surgery. ANCHOR reads the before- and after-treatment MRI and picks out patients who could go to a biopsy instead, with a **mathematical guarantee that at most 10% of residual cancers are missed**.
 
-*Course project, Topics in AI for Healthcare, IIIT Hyderabad.* **Full report: [report/ANCHOR_report.pdf](report/ANCHOR_report.pdf).**
+*Course project, Topics in AI for Healthcare, IIIT Hyderabad.* **Full report: [paper/ANCHOR_report.pdf](paper/ANCHOR_report.pdf).**
 
 ## Key results
 - **5% of residual cancers missed** on the held-out test set (guarantee: ≤ 10%), while clearing 32% of cancer-free patients. A standard (Youden) cut-off misses **31%**.
@@ -13,10 +13,10 @@ After chemotherapy, many breast-cancer patients have no cancer left (a third in 
 - **Fully automatic:** an automatic tumour outline works as well as an expert one.
 - **Honest limit:** this is a triage to biopsy, not a replacement for surgery; 25–35% of cleared patients still have some disease.
 
-![Miss rate with 95% CIs across test, external and re-split evaluations](report/figures/fig_evidence.png)
+![Miss rate with 95% CIs across test, external and re-split evaluations](paper/figures/fig_evidence.png)
 
 ## How it works
-![The ANCHOR pipeline on one patient](report/figures/fig_pipeline.png)
+![The ANCHOR pipeline on one patient](paper/figures/fig_pipeline.png)
 
 1. Align the before-treatment MRI to the before-surgery MRI and carry the tumour outline forward as a *tumour bed*.
 2. Measure what is left inside the bed and compare the two scans with a Siamese 3D CNN.
@@ -41,7 +41,7 @@ Every claim is traceable: the analysis plans were written before seeing results 
 | `src/anchor/` | Pipeline, models, conformal risk control, metrics |
 | `scripts/` | One script per experiment; job scripts in `scripts/cluster/` |
 | `reports/` | Results of every experiment ([INDEX](reports/INDEX.md)) |
-| `report/` | Final report (PDF + LaTeX source), working draft and figures |
+| `paper/` | Final report (PDF + LaTeX source), working draft and figures |
 | `preds/`, `splits/` | Frozen predictions and data split |
 | `app/` | Demo app with 9 real cases |
 | `docs/` | Proposal, plan and project notes |

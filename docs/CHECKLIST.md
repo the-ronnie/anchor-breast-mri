@@ -127,7 +127,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 ## Writing track
 
 - [x] Data card v1
-- [~] Report draft v0.1 (`report/ANCHOR_report_draft.md`): all sections except the four-visit study; format / length still unknown
+- [~] Report draft v0.1 (`paper/ANCHOR_report_draft.md`): all sections except the four-visit study; format / length still unknown
 - [x] Methods: data + baselines (in the draft)
 - [x] Weekly updates: update 1 (12 Oct), update 2 (Tiers 1–3, 4 slides). Updates 3–7 mapped in STATUS.md
 - [ ] Results 1 and 2; discussion ("the bar we do not yet clear")

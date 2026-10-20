@@ -10,7 +10,7 @@ Status: ✅ done · ◐ partly · ✗ not applicable or gap (with reason).
 
 | Section | Topic | Status | Where / note |
 |---|---|---|---|
-| Title / abstract | Identify as development + external validation of an AI prediction model; target population, outcome | ◐ | Report draft `report/ANCHOR_report_draft.md`; final title to be fixed |
+| Title / abstract | Identify as development + external validation of an AI prediction model; target population, outcome | ◐ | Report draft `paper/ANCHOR_report_draft.md`; final title to be fixed |
 | Introduction | Clinical context, intended use (triage to biopsy after NAC), existing models | ✅ | Proposal (`docs/`), PROJECT_PLAN.md, report draft |
 | | Objectives: development vs validation | ✅ | STATUS.md, tier gates |
 | Methods: data | Sources (I-SPY 2, I-SPY 1, NACT-Pilot, ACRIN-6698 DWI), dates, settings | ✅ | reports/DATA_CARD.md |
