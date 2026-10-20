@@ -1,5 +1,5 @@
 #!/bin/bash
-# B5 four-visit deep model (one model per job). Submit from ~/anchor: sbatch scripts/ada/ada_deep_long.sbatch --model anchor_seq
+# B5 four-visit deep model (one model per job). Submit from ~/anchor: sbatch scripts/cluster/deep_long.sbatch --model anchor_seq
 #SBATCH -J anchor_dlong
 #SBATCH -A research
 #SBATCH --qos=medium

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 3 deep model (one model per job). Usage: sbatch scripts/ada/ada_deep.sbatch --model anchor [--epochs N --seeds S --folds 0,1]
+# Tier 3 deep model (one model per job). Usage: sbatch scripts/cluster/deep.sbatch --model anchor [--epochs N --seeds S --folds 0,1]
 #SBATCH -J anchor_deep
 #SBATCH -A research
 #SBATCH --qos=medium

@@ -1,4 +1,4 @@
-# Ada GPU env (~/envs/anchor), Python 3.12.4, built by scripts/ada/ada_env_build.sbatch; frozen 20 Oct 2026
+# GPU env (Python 3.12.4), built by scripts/cluster/env_build.sbatch; frozen 20 Oct 2026
 acvl_utils==0.2.6
 annotated-types==0.8.0
 antspyx==0.6.3

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Restore the derived data from the OneDrive backup ANCHOR_backup_2026-10-14/ (see HANDOFF_NOTES.md) into ~/anchor.
 # Run on the Ada login node after the archives are in BACKUP (default /share1/$USER/anchor_backup):
-#     bash scripts/ada/restore_backup.sh [BACKUP_DIR]
+#     bash scripts/cluster/restore_backup.sh [BACKUP_DIR]
 # Code comes from GitHub (synced to ~/anchor separately); this only fills data/ and models/.
 # anchor_small_files.tar is a 14 Oct code snapshot, so only its data/{clinical,locked,mamamia} are taken.
 set -euo pipefail

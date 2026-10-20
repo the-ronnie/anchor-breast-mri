@@ -1,6 +1,6 @@
 # Pre-flight checks and baseline runbook
 
-> **Status (12 Oct 2026):** Tier 0 is complete (GO). Live status and next commands are in [STATUS.md](../../STATUS.md) and [CHECKLIST.md](../CHECKLIST.md). Cluster specifics that changed after this runbook was written (partitions, CPU accounting, storage) are in [ADA_SETUP.md](../../ADA_SETUP.md). The baseline recipes below still apply. B6 is now extension X2; radiomics uses `anchor.features.radiomics_lite` instead of PyRadiomics.
+> **Status (12 Oct 2026):** Tier 0 is complete (GO). Live status and next commands are in [STATUS.md](../STATUS.md) and [CHECKLIST.md](../CHECKLIST.md). Cluster specifics that changed after this runbook was written (partitions, CPU accounting, storage) are in [ADA_SETUP.md](../ADA_SETUP.md). The baseline recipes below still apply. B6 is now extension X2; radiomics uses `anchor.features.radiomics_lite` instead of PyRadiomics.
 
 Companion to the final proposal, *When Can Surgery Be Safely Avoided?*
 ([Claude Doc](https://claude.ai/code/artifact/865ff753-5568-4a1a-b51e-65163dfe6a21)).
@@ -45,7 +45,7 @@ Each check has a **pass** criterion and a **fallback if it fails**. Do these bef
 
 ### A. Infrastructure on Ada — owner E + R, first
 
-Ada facts, storage plan, environment pins and job templates are in [ADA_SETUP.md](../../ADA_SETUP.md). Each student uses their **own** Ada account; sharing is prohibited.
+Ada facts, storage plan, environment pins and job templates are in [ADA_SETUP.md](../ADA_SETUP.md). Each student uses their **own** Ada account; sharing is prohibited.
 
 | ID | Check | How | Pass | If it fails |
 |---|---|---|---|---|

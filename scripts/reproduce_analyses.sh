@@ -1,10 +1,10 @@
 #!/bin/bash
 # Re-run every CPU analysis from the frozen predictions (preds/) and feature tables (data/), then show which
 # committed reports changed. Needs: pip install -r requirements.txt, and data/ restored from the backup
-# (data_small.tar + data_laptop_extra.tar; see REPRODUCE.md). About 10 minutes on a laptop.
+# (data_small.tar + data_extra.tar; see REPRODUCE.md). About 30 minutes on one CPU.
 # Not re-run here by design: one-time test unlocks (evaluate_test / evaluate_external / evaluate_nact / v2_evaluate
 # --unlock / b5_evaluate), scripts that rewrite frozen inputs (baselines_tier1, tier3_analysis, make_split), and
-# imaging / GPU scripts (see scripts/ada/). Several scripts append a line to reports/test_access_log.csv; that is expected.
+# imaging / GPU scripts (see scripts/cluster/). Several scripts append a line to reports/test_access_log.csv; that is expected.
 # Usage: bash scripts/reproduce_analyses.sh [python]
 PY=${1:-python3}
 cd "$(dirname "$0")/.."

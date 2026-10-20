@@ -1,6 +1,6 @@
 # What else would add value: review and deep analysis (14 Oct 2026; review updated 19 Oct)
 
-Written after Tiers 0–4 were completed and committed (tags / commits in [STATUS.md](../STATUS.md)). Inputs:
+Written after Tiers 0–4 were completed and committed (tags / commits in [STATUS.md](STATUS.md)). Inputs:
 - our own results;
 - a literature scan: [reports/lit_scan_2026-10-14.md](../reports/lit_scan_2026-10-14.md);
 - Rohan's ideas: [reports/future_work_user_ideas.md](../reports/future_work_user_ideas.md);
@@ -8,7 +8,7 @@ Written after Tiers 0–4 were completed and committed (tags / commits in [STATU
 
 ## 0. Review after rounds 1–4 (19 Oct 2026, Ekansh)
 
-Everything in §3 below has been run except D2 (multi-task Siamese), D4 (kinetic habitats), G1–G4 (release / papers) and the optional MNJ cohort. Results are in [STATUS.md](../STATUS.md) (grouped table) and `reports/*_summary.md` (28 summaries).
+Everything in §3 below has been run except D2 (multi-task Siamese), D4 (kinetic habitats), G1–G4 (release / papers) and the optional MNJ cohort. Results are in [STATUS.md](STATUS.md) (grouped table) and `reports/*_summary.md` (28 summaries).
 
 ### 0.1 Where the project stands
 - **The main claim holds.** A certified rule-out (CRC, α = 10%) kept its miss rate on I-SPY 2 test, I-SPY 1 and NACT-Pilot, and on average over 200 re-splits.

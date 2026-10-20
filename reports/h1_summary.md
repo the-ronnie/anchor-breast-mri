@@ -1,6 +1,6 @@
 # H1 summary: ANCHOR does not need an expert tumour outline (20 Oct 2026)
 
-Pre-registration: [round5_preregistration.md](round5_preregistration.md) (H1 section, pushed before the run). Pipeline: `python -m anchor.pipeline --prior nnunet` on Ada (`scripts/ada/ada_auto_prior.sbatch`, jobs 27795–27797). Evaluation: `scripts/h1_evaluate.py` (laptop, about 1 min). Full output: [h1_automation.md](h1_automation.md). No I-SPY 2 test data.
+Pre-registration: [round5_preregistration.md](round5_preregistration.md) (H1 section, pushed before the run). Pipeline: `python -m anchor.pipeline --prior nnunet` on Ada (`scripts/cluster/auto_prior.sbatch`, jobs 27795–27797). Evaluation: `scripts/h1_evaluate.py` (laptop, about 1 min). Full output: [h1_automation.md](h1_automation.md). No I-SPY 2 test data.
 
 **Question.** The tumour bed is the expert T0 tumour outline carried forward to the T3 scan. Does ANCHOR still work when that outline comes from the MAMA-MIA nnU-Net instead, so that no human draws anything?
 

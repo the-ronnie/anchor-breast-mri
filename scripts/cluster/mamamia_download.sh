@@ -1,7 +1,7 @@
 #!/bin/bash
 # B4 step 2: download the MAMA-MIA parts we need into /share1 (I-SPY cases only).
 # Runs detached with nohup on the login node; log: ~/anchor/logs/mamamia_dl.log
-# Run: ssh -o BatchMode=yes ada 'bash -l -s' < scripts/ada/mamamia_download.sh
+# Run: ssh -o BatchMode=yes ada 'bash -l -s' < scripts/cluster/mamamia_download.sh
 set -uo pipefail
 DEST=/share1/$USER/anchor/mamamia
 mkdir -p "$DEST" "$HOME/anchor/logs"

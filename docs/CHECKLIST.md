@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
-Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](history/PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](../ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 17 Oct 2026, 19:45. Resume from [STATUS.md](../STATUS.md).
+Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](history/PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
+Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 17 Oct 2026, 19:45. Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 

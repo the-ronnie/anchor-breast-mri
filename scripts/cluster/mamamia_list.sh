@@ -1,7 +1,7 @@
 #!/bin/bash
 # B4 step 1: list the top two levels of MAMA-MIA on Synapse (no download).
 # Token is read by synapseclient from ~/.synapseConfig and is never printed.
-# Run: ssh -o BatchMode=yes ada 'bash -l -s' < scripts/ada/mamamia_list.sh
+# Run: ssh -o BatchMode=yes ada 'bash -l -s' < scripts/cluster/mamamia_list.sh
 set -uo pipefail
 source /etc/profile.d/modules.sh 2>/dev/null
 module load u22/python/3.12.4

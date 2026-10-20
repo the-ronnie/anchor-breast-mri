@@ -1,6 +1,6 @@
 #!/bin/bash
 # Demo export: re-run the frozen pipeline with --demo-stages for the demo cases (separate output folder, frozen data
-# untouched), then Grad-CAM on their frozen crops. Submit from ~/anchor: sbatch scripts/ada/ada_demo_export.sbatch
+# untouched), then Grad-CAM on their frozen crops. Submit from ~/anchor: sbatch scripts/cluster/demo_export.sbatch
 #SBATCH -J anchor_demo
 #SBATCH -A research
 #SBATCH --qos=medium

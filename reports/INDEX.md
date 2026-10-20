@@ -1,6 +1,6 @@
 # Reports index
 
-Every experiment has a short **summary** (start there) and a **detail** file written by its script. Headline numbers and the verdict for each are in [STATUS.md](../STATUS.md) → Results. Pre-registrations are listed at the end; every look at outcome labels is logged in [test_access_log.csv](test_access_log.csv).
+Every experiment has a short **summary** (start there) and a **detail** file written by its script. Headline numbers and the verdict for each are in [STATUS.md](../docs/STATUS.md) → Results. Pre-registrations are listed at the end; every look at outcome labels is logged in [test_access_log.csv](test_access_log.csv).
 
 ## 1. Building and freezing ANCHOR (tiers 1–4)
 | ID | Question | Summary / detail |
@@ -72,4 +72,4 @@ Every experiment has a short **summary** (start there) and a **detail** file wri
 - Numbers audit (27 / 27 headline numbers re-derived): [audit_2026-10-19.md](audit_2026-10-19.md)
 - Pre-registrations: [tier4](tier4_preregistration.md) · [E2](e2_nact_preregistration.md) · [v2](v2_preregistration.md) · [S2](s2_preregistration.md) · [G7](g7_preregistration.md) · [round 4](round4_preregistration.md) · [round 5](round5_preregistration.md)
 - Planning notes: [lit_scan_2026-10-14.md](lit_scan_2026-10-14.md) · [future_work_user_ideas.md](future_work_user_ideas.md)
-- Superseded files: [archive/](archive/)
+- Superseded files: [archive/](archive)

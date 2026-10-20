@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bed radiomics (CPU) over all crops -> data/derived/radiomics.csv. Usage: sbatch scripts/ada/ada_radiomics.sbatch
+# Bed radiomics (CPU) over all crops -> data/derived/radiomics.csv. Usage: sbatch scripts/cluster/radiomics.sbatch
 #SBATCH -J anchor_rad
 #SBATCH -A research
 #SBATCH --qos=medium

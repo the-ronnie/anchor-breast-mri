@@ -1,4 +1,4 @@
-# Laptop imaging env (~/anchor_work/nactenv), Python 3.12.15 (uv venv -p 3.12); frozen 20 Oct 2026
+# CPU imaging env (Python 3.12.15, uv venv -p 3.12); frozen 20 Oct 2026
 annotated-doc==0.0.5
 annotated-types==0.8.0
 antspyx==0.6.3

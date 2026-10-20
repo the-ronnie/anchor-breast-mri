@@ -7,7 +7,7 @@ and the tumour-bed features on the same cal patients: "tumour" found in pCR pati
 volume as a rule-out score (AUROC; CRC alpha = 0.10 cal halves). No test data.
 Stages (run on one GPU node, everything on node-local /scratch; only small outputs go home):
   python scripts/h4_t3_segmenter.py export      # download T3, write nnU-Net raw dataset 501
-  (nnUNetv2_plan_and_preprocess / nnUNetv2_train / nnUNetv2_predict: see scripts/ada/ada_h4.sbatch)
+  (nnUNetv2_plan_and_preprocess / nnUNetv2_train / nnUNetv2_predict: see scripts/cluster/h4.sbatch)
   python scripts/h4_t3_segmenter.py evaluate    # cal predictions -> preds/h4_t3seg_cal.csv
 """
 import json

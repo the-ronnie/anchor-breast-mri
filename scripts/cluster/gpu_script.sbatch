@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run a GPU analysis script. Submit from ~/anchor: sbatch scripts/ada/ada_gpu_script.sbatch scripts/<name>.py [args]
+# Run a GPU analysis script. Submit from ~/anchor: sbatch scripts/cluster/gpu_script.sbatch scripts/<name>.py [args]
 #SBATCH -J anchor_gpu
 #SBATCH -A research
 #SBATCH --qos=medium

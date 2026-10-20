@@ -1,10 +1,10 @@
 #!/bin/bash
-# Ada pre-flight checks for runbook A1-A5 (see ADA_SETUP.md section 7).
+# Ada pre-flight checks for runbook A1-A5 (see docs/ADA_SETUP.md section 7).
 # Read-only: prints facts, creates no files. The only resource it uses is one
 # 5-minute, 1-GPU srun job on the u22 partition, never gnode022.
 #
 # Run from your laptop (IIIT LAN or VPN):
-#   ssh rohan.agarwal@ada-gw1 'bash -l -s' < scripts/ada/ada_preflight.sh | tee ada_preflight.log
+#   ssh rohan.agarwal@ada-gw1 'bash -l -s' < scripts/cluster/preflight.sh | tee ada_preflight.log
 # Then share ada_preflight.log (it contains no secrets).
 
 set -u

@@ -1,6 +1,6 @@
 # Handoff notes: Rohan → Ekansh (16 Oct 2026)
 
-Read [STATUS.md](../../STATUS.md) first: tiers, results and stop point. Then [FUTURE_WORK_REVIEW.md](../FUTURE_WORK_REVIEW.md) for next steps. This file covers what those two do not.
+Read [STATUS.md](../STATUS.md) first: tiers, results and stop point. Then [FUTURE_WORK_REVIEW.md](../FUTURE_WORK_REVIEW.md) for next steps. This file covers what those two do not.
 
 ## Where everything is
 
@@ -74,7 +74,7 @@ For a working setup you need `anchor_derived_ispy2.tar`, `anchor_derived_ispy1.t
 
 ## Resolved after the handoff (16 Oct 2026, Ekansh)
 
-- **Copy verified.** All needed OneDrive archives were downloaded straight onto Ekansh's Ada account (anonymous share link, no laptop hop), checked against `MANIFEST.txt` (sha256), restored with `scripts/ada/restore_backup.sh`, and the Tier 1 / Tier 3 scripts reproduce the committed predictions exactly. Rohan's Ada cleanup (above) can go ahead, including removing world-read access on the handoff folder.
+- **Copy verified.** All needed OneDrive archives were downloaded straight onto Ekansh's Ada account (anonymous share link, no laptop hop), checked against `MANIFEST.txt` (sha256), restored with `scripts/cluster/restore_backup.sh`, and the Tier 1 / Tier 3 scripts reproduce the committed predictions exactly. Rohan's Ada cleanup (above) can go ahead, including removing world-read access on the handoff folder.
 - **`anchor_home.tar` and `laptop_data_no_crops.zip` were not needed**: code is on GitHub, models and data/{clinical,locked,mamamia} are in the OneDrive archives.
 - **Restore note:** the derived archives contain their top folder (`derived/…`), so they unpack into `~/anchor/data`, not into `~/anchor/data/derived` as the table above suggests; `restore_backup.sh` handles this.
 - **MNJ:** data is not expected; the project does not depend on it. The A6 logistics items (deadline, report format, talk date) are still open.
