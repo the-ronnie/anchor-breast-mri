@@ -15,23 +15,17 @@
 
 **State (19 Oct, 21:30).**
 - Rounds 1–4 are finished.
-- Round 5 done: H2 / H3, H6, H7, H8, X5b (occlusion vs Grad-CAM), report draft v1 (figures, related work, verified references), numbers audit.
+- Round 5 done: H1 (automation), H2 / H3, H6, H7, H8, X5b (occlusion vs Grad-CAM), report draft v1 (figures, related work, verified references), numbers audit.
 - Everything is committed. **Commit `d7ce45f` (pipeline-figure titles + demo code switched to occlusion) may not be pushed yet** (network dropped): run `git push`.
 
-**Pending (pick up in this order).** Ada state as of 19 Oct 23:20.
-1. **H1 automation audit (Ada).**
-   - Jobs `27795` (I-SPY 2 train + cal, 3 shards: shards 0–1 done 460 / 460, shard 2 at 106 / 230, ETA about 02:00 20 Oct), `27796` (I-SPY 1, running) and `27797` (NACT, queued; ETA about 03:00), all with `scripts/ada_auto_prior.sbatch`, writing to node scratch.
-   - Only features (`~/anchor/data/auto_<cohort>/features`) and frozen-Siamese scores (`~/anchor/preds/anchor_ext_auto_<cohort>_<shard>.csv`) come home.
-   - When `squeue -u $USER -n anchor_auto` is empty:
-     - pull them: `ssh ada2 'cd ~/anchor && tar cf - data/auto_ispy2 data/auto_ispy1 data/auto_nact preds/anchor_ext_auto_*.csv' | tar xf -`;
-     - run `~/anchor_work/nactenv/bin/python scripts/h1_evaluate.py` (pre-registered in `reports/round5_preregistration.md`; one deviation: the stacker is not refit);
-     - write `reports/h1_summary.md` and fill report §5.12.
+**Pending (pick up in this order).** Ada state as of 20 Oct 08:40.
+1. ~~H1 automation audit~~ **Done 20 Oct:** fully automatic pipeline acceptable on all pre-registered criteria ([h1_summary.md](reports/h1_summary.md)); report §5.12 filled.
 2. **H4 post-treatment segmenter: resubmitted as Ada job `29070`, pinned to gnode025** (`scripts/ada_h4.sbatch`). The first run (27775) crashed at epoch 0: torch.compile / Triton does not support the GTX 1080 Ti, so `nnUNet_compile=f` is now set. The resubmission reuses gnode025's scratch export and preprocessing.
-   - Export (517 train / 173 cal T3 scans) and preprocessing are done on gnode025's scratch; training (250 epochs, about 1–1.5 days) starts when a CPU slot frees. It ends by predicting cal and writing `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`.
+   - Running since 20 Oct 00:34 on gnode025: 88 / 250 epochs by 08:37 (325 s per epoch, pseudo-Dice about 0.22), so training ends about 23:15 20 Oct and prediction + evaluate about 00:30 21 Oct. Writes `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`. (The job log is block-buffered; the live log is `/scratch/$USER/h4/res/.../fold_all/training_log_*.txt`, read with `srun --jobid=29070 --overlap`.)
    - Then pull them (small; VPN is fine): `ssh ada2 'cd ~/anchor && tar cf - preds/h4_t3seg_cal.csv data/h4' | tar xf -`, and run `python3 scripts/h4_evaluate.py` -> `reports/h4_t3_segmenter.md` (written 19 Oct before any H4 prediction existed; dry-run on dummy data only). It reports the pre-registered endpoints vs MAMA-MIA `nn_T3_ml`, the bed residue and the frozen tab-core / ANCHOR. Note: the trial FTV label itself exceeds 0.1 mL in many pCR patients, which bounds endpoint 1.
    - Then write `reports/h4_summary.md` and fill report §5.2.
 3. ~~Demo occlusion maps~~ **Done 19 Oct:** all 9 demo cases show occlusion maps (5 seeds) instead of Grad-CAM; X5b updated with the 9-case table.
-4. **Report and weekly decks.** Fill the pending report sections (H1, H4). Weekly decks follow the presentation map below; update 2 is done.
+4. **Report and weekly decks.** Fill the pending report section (H4). Weekly decks follow the presentation map below; update 2 is done.
 
 **Where things live.**
 - **Code:** GitHub `the-ronnie/anchor-breast-mri`, branch `master`.
@@ -118,6 +112,7 @@
 | **F1** statistics ([f1_summary.md](reports/f1_summary.md)) | v2 vs frozen p = 0.21; under-confident (slope 1.3–1.7); external guarantee only up to α = 0.10; subgroup FNRs descriptive (≥ 62 residual cases needed for a 0.20 bound) |
 | **H2 / H3** ([h2_h3_summary.md](reports/h2_h3_summary.md)) | Pre-registered, 200 re-splits. Staged 12-week rule robust (FNR 0.096, 10% of pCR certified at T2, yield −0.1). Treatment class matters through subtype (HER2-targeted 0.16; immunotherapy 0/33 held out); **age ≥ 60 a new weak spot (0.16) not explained by subtype**; Asian 0.17 (37 residual, partly HER2-enriched); Black 0.07 |
 | **H8** women ≥ 60 ([h8_summary.md](reports/h8_summary.md)) | Pre-registered. Smaller residual tumours (bed residue 0.25 vs 0.52 mL) and lower BPE, so lower scores. Age-mix-weighted CRC (label-free) keeps FNR ≤ 0.10 in older populations (pooled 0.104–0.108); within-group weakness remains |
+| **H1** automatic outline ([h1_summary.md](reports/h1_summary.md)) | Pre-registered. nnU-Net T0 outline instead of expert (Dice 0.83–0.86): drop-in frozen ANCHOR cal FNR 0.097, 32% vs 33% cleared; I-SPY 1 8/82 missed (same as expert), NACT 2/41. All criteria met: no expert outline needed |
 | **H6** prognosis ([h6_summary.md](reports/h6_summary.md)) | Negative: ANCHOR score not prognostic for I-SPY 1 RFS (HR 1.00 per SD, C 0.51; also within residual disease); RCB is (C 0.64) |
 | **H7** MNJ validation protocol ([h7_mnj_protocol.md](reports/h7_mnj_protocol.md)) | Document: mix weighting → recertify after about 30 patients → monitor; radiologist second reader; about 62 residual cases (80–90 patients) for an upper bound of 0.20 |
 | Numbers audit ([audit_2026-10-19.md](reports/audit_2026-10-19.md)) | 35 scripts re-run: tables reproduce; 27/27 headline numbers verified |

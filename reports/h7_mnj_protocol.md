@@ -19,7 +19,7 @@
 - **MRI.** Dynamic contrast-enhanced, with at least pre-contrast + one early post-contrast phase. A late phase is *not* required: the abbreviated-protocol ANCHOR keeps the guarantee [x6_p4_summary, p4_abbreviated]. A mid-treatment scan (about 12 weeks), if available, enables the staged rule [h2_h3_summary].
 - **Tumour outline at T0.**
   - A radiologist's contour (the expert input ANCHOR was built on), or
-  - the automatic nnU-Net outline, if H1 shows the automatic pipeline is acceptable **[pending H1]**.
+  - the automatic nnU-Net outline: H1 found the fully automatic pipeline as good as the expert one (cal 32% vs 33% cleared; I-SPY 1 8/82 missed either way) [h1_summary]. Because the segmenter has not seen MNJ scanners, a radiologist checks the automatic T0 outline on the first 20 cases (Dice vs a quick manual contour; switch to manual outlines if the median is < 0.7).
 - **Ethics and data handling.** Institutional ethics committee approval; de-identified DICOM and pathology exported locally; no identifiable data leave MNJ.
 
 ## 3. Procedure

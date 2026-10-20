@@ -4,7 +4,7 @@ Course project, *Topics in AI for Healthcare* (IIIT Hyderabad), with MNJ Institu
 
 **Question.** After neoadjuvant chemotherapy (NAC), 18% of breast-cancer patients overall (30–50% in triple-negative and HER2+ disease) have no residual cancer (pCR), yet all have surgery. Can MRI identify patients who could be triaged to a biopsy work-up instead, **with a guaranteed cap on the share of residual cancers that are missed**?
 
-**Approach.** Register the pre-treatment (T0) MRI onto the pre-surgery (T3) MRI, carry the expert tumour mask forward as a *tumour-bed prior*, measure what remains in the bed (volume, kinetics, radiomics) plus a Siamese 3D CNN on T0/T3 crops, fuse with subtype, and set the decision threshold with **conformal risk control** so that the miss rate (FNR) is ≤ α on new patients.
+**Approach.** Register the pre-treatment (T0) MRI onto the pre-surgery (T3) MRI, carry the expert tumour mask (or the automatic nnU-Net mask, equally good: [H1](reports/h1_summary.md)) forward as a *tumour-bed prior*, measure what remains in the bed (volume, kinetics, radiomics) plus a Siamese 3D CNN on T0/T3 crops, fuse with subtype, and set the decision threshold with **conformal risk control** so that the miss rate (FNR) is ≤ α on new patients.
 
 ## Headline results
 

@@ -4,7 +4,7 @@
 
 > **Drafting notes.**
 > - Every number is taken from a committed file in `reports/`, cited in brackets.
-> - Sections marked **[pending]** wait for round-5 runs (H1–H4, pre-registered in `reports/round5_preregistration.md`).
+> - Sections marked **[pending]** wait for round-5 runs (H4, pre-registered in `reports/round5_preregistration.md`). H1 filled 20 Oct.
 > - The course format and length are not known yet; this draft targets about 12–15 pages plus appendix and will be cut to the required length.
 > - References checked 19 Oct; one value (Hylton 2012 FTV AUC) still needs checking against the paper.
 
@@ -24,6 +24,7 @@
 - The guarantee held in a pre-registered one-shot external test on I-SPY 1 (FNR 0.098, 95% CI 0.043–0.183; 60% of pCR cleared), on NACT-Pilot (0/41 missed), and on average over 200 random re-splits.
 - A standard Youden cut-off would have missed 31% of cancers.
 - A pretrained tumour segmenter marked "tumour" in 90–93% of pCR patients after treatment, which motivates the tumour bed.
+- The pipeline also runs fully automatically: with the nnU-Net T0 outline instead of the expert one, the guarantee and yield were unchanged (cal 32% vs 33% of pCR cleared; I-SPY 1 8/82 missed either way).
 - At matched yield, ANCHOR missed as many cancers as the radiologist's "complete response" call. Requiring both to agree missed 2 of 82 (NPV 0.82).
 - A local site can re-certify a broken threshold with about 30 labelled patients, correct for its subtype mix without labels, and monitor the guarantee online.
 - The rule also certifies some pCR patients at 12 weeks, and it works on an abbreviated (no late phase) protocol.
@@ -332,8 +333,13 @@ Each of these was tested and is reported as negative:
 
 Together with the learning curve (the tabular model saturates by about 200 patients [c7_summary]), this indicates that the limit is information the T3 DCE scan does not contain, not model capacity.
 
-### 5.12 Automation [pending H1]
-Does ANCHOR still work when the expert T0 outline is replaced by the automatic nnU-Net outline (fully automatic pipeline)? Pre-registered; running.
+### 5.12 Automation: no expert outline needed
+Does ANCHOR still work when the expert T0 outline is replaced by the automatic MAMA-MIA nnU-Net outline, so that no human draws anything? Pre-registered (H1) [h1_summary].
+- **The automatic outline is close to the expert one:** median Dice 0.86 on I-SPY 2 (690 patients), 0.83 on I-SPY 1, 0.86 on NACT-Pilot; Dice < 0.3 in 4–12%.
+- **Drop-in** (frozen models unchanged, threshold recalibrated on automatic cal scores): cal AUROC 0.792 vs 0.786, mean FNR 0.097 vs 0.097, 32% vs 33% of pCR cleared (200 cal halves).
+- **Externally** the guarantee held: I-SPY 1 8/82 missed (FNR 0.098), identical to the expert pipeline; NACT-Pilot 2/41 (0.049; expert 0/41).
+- Refitting the tab-core model on automatic features was no better (30% cleared).
+- All three pre-registered criteria were met. Caveat: the nnU-Net was trained on the MAMA-MIA collections (out-of-fold per patient, but same sites), so at a new hospital its T0 outlines should be spot-checked.
 
 ## 6. Discussion
 - **What works.**
@@ -357,7 +363,7 @@ Does ANCHOR still work when the expert T0 outline is replaced by the automatic n
   - The I-SPY 2 test split accessed at several gates (logged).
   - Small subgroups.
   - pCR includes nodal status that a breast ROI cannot see.
-  - The bed needs an expert T0 outline **[unless H1]**.
+  - The automatic T0 outline was validated only on sites the segmenter had seen (out-of-fold patients) [h1_summary].
   - No MNJ (Indian) data.
   - No patient and public involvement and no inter-reader study.
 
@@ -365,9 +371,7 @@ Does ANCHOR still work when the expert T0 outline is replaced by the automatic n
 A certified rule-out of residual disease after NAC can be built from public MRI data, and its miss-rate guarantee survives changes of cohort, protocol and acquisition when its features are transportable. It is a triage rule, not an omission rule. Local recertification, subtype-mix correction, monitoring, deferral and biopsy are what make it deployable.
 
 ## 8. Future work
-- **Round 5 [pending]:**
-  - H1 a fully automatic pipeline;
-  - H4 a post-treatment segmenter.
+- **Round 5 [pending]:** H4 a post-treatment segmenter.
 - A validation protocol for a new hospital (MNJ): subtype-mix weighting before outcomes, recertification after about 30 local patients, online monitoring, an optional radiologist second reader, and about 62 residual cases for an upper bound of 0.20 ([h7_mnj_protocol.md](../reports/h7_mnj_protocol.md)).
 
 ## Appendix

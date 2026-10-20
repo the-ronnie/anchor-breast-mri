@@ -25,3 +25,5 @@ utc_time,user,gate,pred_file,reason
 2026-10-19T09:11:57+00:00,ekansh-the-great,h6,I-SPY 1 labels + RFS,H6 prognostic value of the ANCHOR score (descriptive)
 2026-10-19T09:21:20+00:00,ekansh-the-great,audit,re-run of 35 analysis scripts (no new analyses),"Numbers audit, reports/audit_2026-10-19.md"
 2026-10-19T11:48:55+00:00,ekansh-the-great,h8,I-SPY 2 labels (all) + frozen scores,H8 per reports/round5_preregistration.md
+2026-10-20T03:10:45+00:00,ekansh-the-great,h1,"I-SPY 2 train+cal, I-SPY 1, NACT labels",H1 automation audit per reports/round5_preregistration.md
+2026-10-20T03:10:57+00:00,ekansh-the-great,h1,"I-SPY 2 train+cal, I-SPY 1, NACT labels",H1 automation audit per reports/round5_preregistration.md

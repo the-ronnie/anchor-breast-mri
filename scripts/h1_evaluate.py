@@ -85,9 +85,9 @@ def main():
     L += ["", f"Drop-in without recalibration (frozen λ = {lam_frozen:.3f} on automatic scores): cal FNR "
           f"{((s_a < lam_frozen) & (y == 1)).sum() / (y == 1).sum():.3f}, {100 * ((s_a < lam_frozen) & (y == 0)).sum() / (y == 0).sum():.0f}% of pCR cleared.", ""]
     # external
-    e1 = pd.read_csv(ROOT / "preds/ext_ispy1_scores.csv")[["patient_id", "y", "ANCHOR_fused"]].merge(auto_frame("ispy1"), on="patient_id")
+    e1 = pd.read_csv(ROOT / "preds/ext_ispy1_scores.csv")[["patient_id", "y", "subtype", "ANCHOR_fused"]].merge(auto_frame("ispy1"), on="patient_id")
     lab = EN.read_labels().dropna(subset=["y"])[["patient_id", "y"]]
-    en = pd.read_csv(ROOT / "preds/ext_nact_scores.csv")[["patient_id", "ANCHOR_fused"]].merge(lab, on="patient_id").merge(auto_frame("nact"), on="patient_id")
+    en = pd.read_csv(ROOT / "preds/ext_nact_scores.csv")[["patient_id", "subtype", "ANCHOR_fused"]].merge(lab, on="patient_id").merge(auto_frame("nact"), on="patient_id")
     L += ["## External (threshold from I-SPY 2 cal, each score its own)", "",
           "| Cohort · score | Missed / residual = FNR (95% CI) | Guarantee | pCR cleared |", "|---|---|---|---|"]
     for coh, e in (("I-SPY 1", e1), ("NACT-Pilot", en)):
