@@ -39,10 +39,13 @@ Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_ga
 | `app/` | Demo app and its 9 case files |
 | `src/anchor/conformal/crc.py` | Conformal risk control, Neyman–Pearson and Mondrian thresholds (unit-tested) |
 | `src/anchor/eval/`, `src/anchor/io/` | Metrics (bootstrap, DeLong, Clopper–Pearson), prediction-file format, DICOM / SEG readers, I-SPY 1 loader |
-| `scripts/` | Tier scripts (`baselines_tier1.py`, `tier2_rule_out.py`, `tier3_analysis.py`, `evaluate_test.py`, `evaluate_external.py`, `tier4_reports.py`), extension analyses (`a*_*`, `b_longitudinal.py`, `c*_*`, `d3_*`, `e3_*`), ANCHOR v2 (`v2_evaluate.py`, `v2_posthoc.py`, `b5_evaluate.py`), round 3–4 (`r1_*`, `s2_*`, `f1_*`, `p4_*`, `x5_*`, `x6_*`, `x8_*`, `g7_*`, `e9_*`, `n10_*`), demo export (`demo_cam.py`, `demo_build.py`), external scoring with saved weights (`score_external_deep.py`, `score_external_long.py`), Ada job scripts (`ada_*.sbatch`), `restore_backup.sh` |
+| `scripts/ada/` | Ada job scripts (`ada_*.sbatch`), backup restore / archive, MAMA-MIA download |
+| `scripts/` | Tier scripts (`baselines_tier1.py`, `tier2_rule_out.py`, `tier3_analysis.py`, `evaluate_test.py`, `evaluate_external.py`, `tier4_reports.py`), extension analyses (`a*_*`, `b_longitudinal.py`, `c*_*`, `d3_*`, `e3_*`), ANCHOR v2 (`v2_evaluate.py`, `v2_posthoc.py`, `b5_evaluate.py`), round 3–4 (`r1_*`, `s2_*`, `f1_*`, `p4_*`, `x5_*`, `x6_*`, `x8_*`, `g7_*`, `e9_*`, `n10_*`), demo export (`demo_cam.py`, `demo_build.py`), external scoring with saved weights (`score_external_deep.py`, `score_external_long.py`) |
 | `splits/ispy2_split_v1.csv` | Frozen split: 517 train / 173 cal / 175 test, stratified by subtype × pCR |
 | `preds/` | Frozen per-patient prediction files for every model (train out-of-fold, cal, test; I-SPY 1 scores) |
-| `reports/` | Gate reports, data card, figures, extension summaries |
+| `reports/` | Every experiment's summary + detail file; start at [reports/INDEX.md](reports/INDEX.md). Superseded files in `reports/archive/` |
+| `report/` | Course report draft and its figures |
+| `docs/` | Proposal, project plan, experiment checklist, future-work review; `docs/history/` has the 12–16 Oct handoff notes |
 | `data/` (not in git) | Derived features, crops, clinical sheets; restored from the project backup (see below) |
 
 ## Reproducing
@@ -53,18 +56,27 @@ Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_ga
 
 ```bash
 # code: copy the repo to ~/anchor; data: put the backup archives in /share1/$USER/anchor_backup, then
-bash scripts/restore_backup.sh                 # verifies sha256 against MANIFEST.txt, unpacks data/ and models/
-sbatch scripts/ada_env_build.sbatch            # builds ~/envs/anchor (submit every job from ~/anchor)
+bash scripts/ada/restore_backup.sh                 # verifies sha256 against MANIFEST.txt, unpacks data/ and models/
+sbatch scripts/ada/ada_env_build.sbatch            # builds ~/envs/anchor (submit every job from ~/anchor)
 python -m anchor.pipeline --shard K --nshards N        # frozen T0+T3 pipeline (already done for all patients)
-sbatch --array=0-3 scripts/ada_long.sbatch             # four-visit pipeline
+sbatch --array=0-3 scripts/ada/ada_long.sbatch             # four-visit pipeline
 ```
 
 Unit tests: `python -m pytest tests/`.
 
-**Demo app.** `~/anchor_work/nactenv/bin/python app/anchor_demo.py` (needs `gradio`) opens a local page. Load a case file (`app/demo_cases/*.anchor.npz`: 9 real I-SPY 2 / I-SPY 1 / NACT-Pilot patients covering cleared pCR, flagged residual disease, an honest miss and a registration-failure deferral) and press Run. The pipeline is replayed step by step: input scans, contrast kinetics, baseline tumour, registration, tumour bed, segmenter check, features, models + Grad-CAM, and the certified decision with a live α slider. The stage images are the saved outputs of the real pipeline (`--demo-stages`, rebuilt with `scripts/ada_demo_export.sbatch` + `scripts/demo_build.py`); the decision is computed live.
+**Demo app.** `~/anchor_work/nactenv/bin/python app/anchor_demo.py` (needs `gradio`) opens a local page. Load a case file (`app/demo_cases/*.anchor.npz`: 9 real I-SPY 2 / I-SPY 1 / NACT-Pilot patients covering cleared pCR, flagged residual disease, an honest miss and a registration-failure deferral) and press Run. The pipeline is replayed step by step: input scans, contrast kinetics, baseline tumour, registration, tumour bed, segmenter check, features, models + occlusion map (where the CNN's score depends on the image), and the certified decision with a live α slider. The stage images are the saved outputs of the real pipeline (`--demo-stages`, rebuilt with `scripts/ada/ada_demo_export.sbatch` + `scripts/demo_build.py`); the decision is computed live.
 
 **Laptop imaging runs (small cohorts, e.g. NACT-Pilot).** The frozen pipeline also runs on a laptop CPU without nnU-Net (`python -m anchor.pipeline --cohort nact --no-nnunet`, ≈ 45 s / patient, ≈ 3–4 GB RAM). ANTsPy needs Python ≤ 3.12 (`uv venv -p 3.12`). Keep envs, downloads and `TMPDIR` on disk (not in a RAM-backed `/tmp`), run one heavy process at a time inside a memory cap (`systemd-run --user --property=MemoryMax=5G ...`), and quote paths that contain spaces.
 
 ## Data
 
 Public data only: I-SPY 2 / ACRIN-6698 and I-SPY 1 from the NCI Imaging Data Commons (TCIA collections), clinical sheets from TCIA, expert T0 masks and nnU-Net weights from MAMA-MIA (Synapse). Cohort flow and definitions: [reports/DATA_CARD.md](reports/DATA_CARD.md). No MNJ patient data is used; the project does not depend on it.
+
+## Where things live
+| What | Where |
+|---|---|
+| Code, docs, reports, figures, splits, prediction CSVs, demo case files | This GitHub repo |
+| Derived features, QC images, frozen ANCHOR weights, MAMA-MIA copy, env | Ada `~/anchor` (project account) |
+| Image crops and experiment checkpoints | Ada `/share1/$USER/anchor_backup_2026-10-20/` (tar + sha256 manifest; restore in [ADA_SETUP.md](ADA_SETUP.md) §3) |
+| Full 14–15 Oct backup | OneDrive `ANCHOR_backup_2026-10-14/` and Ada `/share1/$USER/anchor_backup/` |
+| Raw MRI | Not stored: re-downloaded from IDC / TCIA by the pipeline (`idc-index`) |

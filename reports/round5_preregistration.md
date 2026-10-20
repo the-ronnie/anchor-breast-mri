@@ -1,6 +1,6 @@
 # Round 5 pre-registration: H1 (automation), H2 (treatment arm and demographics), H3 (staged-rule robustness)
 
-Written 19 Oct 2026, before any H1–H3 result existed. Motivation: [FUTURE_WORK_REVIEW.md](../FUTURE_WORK_REVIEW.md) §0.2. No new look at the frozen I-SPY 2 test split is planned except where a method pools all I-SPY 2 patients over re-splits (H2, H3, as in E9); every outcome access is logged.
+Written 19 Oct 2026, before any H1–H3 result existed. Motivation: [FUTURE_WORK_REVIEW.md](../docs/FUTURE_WORK_REVIEW.md) §0.2. No new look at the frozen I-SPY 2 test split is planned except where a method pools all I-SPY 2 patients over re-splits (H2, H3, as in E9); every outcome access is logged.
 
 ## H1: does ANCHOR need an expert tumour outline?
 **Pipeline.**

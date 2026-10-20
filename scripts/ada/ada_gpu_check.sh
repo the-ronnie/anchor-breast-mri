@@ -1,7 +1,7 @@
 #!/bin/bash
 # One 5-minute, 1-GPU job on the u22 partition (never gnode022) that reports
 # the GPU model, memory, driver, scratch space and compute-node internet.
-# Run: ssh -o BatchMode=yes ada 'bash -l -s' < scripts/ada_gpu_check.sh
+# Run: ssh -o BatchMode=yes ada 'bash -l -s' < scripts/ada/ada_gpu_check.sh
 srun -A research -p u22 --qos=medium --gres=gpu:1 -c 10 --mem-per-cpu=1G \
   --time=00:05:00 --exclude=gnode022 bash -lc '
     echo "node: $(hostname)"

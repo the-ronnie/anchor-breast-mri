@@ -58,7 +58,7 @@ Subgroup audit, decision curves, failure cases and re-split variance: [tier4_fin
 
 ## Failure cases (T4.5)
 
-14 residual-disease patients were cleared by ANCHOR at α = 10%: 6 on I-SPY 2 test, 8 on I-SPY 1. Overlays are in [failures/](failures/); features are in [tier4_failures.csv](tier4_failures.csv).
+14 residual-disease patients were cleared by ANCHOR at α = 10%: 6 on I-SPY 2 test, 8 on I-SPY 1. Overlays are in [failures/](failures); features are in [tier4_failures.csv](tier4_failures.csv).
 
 - **Subtype.** 12 of 14 are triple-negative or HER2+, the subtypes with high pCR rates. Their imaging looks like a complete response, but pathology found residual cancer.
 - **No visible enhancement.**

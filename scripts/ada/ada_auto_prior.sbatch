@@ -1,8 +1,8 @@
 #!/bin/bash
 # H1: frozen pipeline with the automatic (nnU-Net T0) tumour-bed prior. Home is nearly full, so features / crops go to
 # node-local /scratch; the frozen Siamese scores the crops on the same node; only features (JSON) and scores come home.
-# Submit from ~/anchor:  sbatch --array=0-2 scripts/ada_auto_prior.sbatch ispy2   (train + cal, 3 shards)
-#                        sbatch scripts/ada_auto_prior.sbatch ispy1 ;  sbatch scripts/ada_auto_prior.sbatch nact
+# Submit from ~/anchor:  sbatch --array=0-2 scripts/ada/ada_auto_prior.sbatch ispy2   (train + cal, 3 shards)
+#                        sbatch scripts/ada/ada_auto_prior.sbatch ispy1 ;  sbatch scripts/ada/ada_auto_prior.sbatch nact
 #SBATCH -J anchor_auto
 #SBATCH -A research
 #SBATCH --qos=medium

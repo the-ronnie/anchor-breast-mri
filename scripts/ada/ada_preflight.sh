@@ -4,7 +4,7 @@
 # 5-minute, 1-GPU srun job on the u22 partition, never gnode022.
 #
 # Run from your laptop (IIIT LAN or VPN):
-#   ssh rohan.agarwal@ada-gw1 'bash -l -s' < scripts/ada_preflight.sh | tee ada_preflight.log
+#   ssh rohan.agarwal@ada-gw1 'bash -l -s' < scripts/ada/ada_preflight.sh | tee ada_preflight.log
 # Then share ada_preflight.log (it contains no secrets).
 
 set -u

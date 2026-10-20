@@ -1,6 +1,6 @@
 # Pre-flight checks and baseline runbook
 
-> **Status (12 Oct 2026):** Tier 0 is complete (GO). Live status and next commands are in [STATUS.md](STATUS.md) and [CHECKLIST.md](CHECKLIST.md). Cluster specifics that changed after this runbook was written (partitions, CPU accounting, storage) are in [ADA_SETUP.md](ADA_SETUP.md). The baseline recipes below still apply. B6 is now extension X2; radiomics uses `anchor.features.radiomics_lite` instead of PyRadiomics.
+> **Status (12 Oct 2026):** Tier 0 is complete (GO). Live status and next commands are in [STATUS.md](../../STATUS.md) and [CHECKLIST.md](../CHECKLIST.md). Cluster specifics that changed after this runbook was written (partitions, CPU accounting, storage) are in [ADA_SETUP.md](../../ADA_SETUP.md). The baseline recipes below still apply. B6 is now extension X2; radiomics uses `anchor.features.radiomics_lite` instead of PyRadiomics.
 
 Companion to the final proposal, *When Can Surgery Be Safely Avoided?*
 ([Claude Doc](https://claude.ai/code/artifact/865ff753-5568-4a1a-b51e-65163dfe6a21)).
@@ -9,7 +9,7 @@ The proposal says **what** we will do and why. This file says **how to start**:
 - the checks to run before any modelling, so nothing surprises us in later tiers;
 - the exact recipe for baselines B0–B6.
 
-Owners: **E** = Ekansh (imaging), **R** = Rohan (modelling). Work is organised by tier, as in [PROJECT_PLAN.md](PROJECT_PLAN.md). This file covers Tier 0 (checks) and the baseline recipes used in Tiers 1–3.
+Owners: **E** = Ekansh (imaging), **R** = Rohan (modelling). Work is organised by tier, as in [PROJECT_PLAN.md](../PROJECT_PLAN.md). This file covers Tier 0 (checks) and the baseline recipes used in Tiers 1–3.
 
 ---
 
@@ -45,7 +45,7 @@ Each check has a **pass** criterion and a **fallback if it fails**. Do these bef
 
 ### A. Infrastructure on Ada — owner E + R, first
 
-Ada facts, storage plan, environment pins and job templates are in [ADA_SETUP.md](ADA_SETUP.md). Each student uses their **own** Ada account; sharing is prohibited.
+Ada facts, storage plan, environment pins and job templates are in [ADA_SETUP.md](../../ADA_SETUP.md). Each student uses their **own** Ada account; sharing is prohibited.
 
 | ID | Check | How | Pass | If it fails |
 |---|---|---|---|---|

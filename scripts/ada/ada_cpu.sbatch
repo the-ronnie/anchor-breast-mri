@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generic CPU job in the anchor env. Usage: sbatch scripts/ada_cpu.sbatch python scripts/x.py args
+# Generic CPU job in the anchor env. Usage: sbatch scripts/ada/ada_cpu.sbatch python scripts/x.py args
 #SBATCH -J anchor_cpu
 #SBATCH -A research
 #SBATCH --qos=medium

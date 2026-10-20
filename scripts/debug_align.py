@@ -17,7 +17,7 @@ from idc_index import IDCClient  # noqa: E402
 
 SCR = Path(f"/scratch/{os.environ['USER']}/anchor/smoke")
 mf = pd.read_excel(ROOT / "data/clinical/Multi-feature-MRI-NACT-Data.xlsx").set_index("CLINICAL-TRIAL-SUBJECT-ID")
-res = pd.read_csv(ROOT / "reports/smoke/smoke_results.csv")
+res = pd.read_csv(ROOT / "reports/archive/smoke/smoke_results.csv")
 c = IDCClient()
 
 

@@ -1,4 +1,4 @@
-"""Build the demo case files (app/demo_cases/<id>.anchor.npz) from the demo export (scripts/ada_demo_export.sbatch).
+"""Build the demo case files (app/demo_cases/<id>.anchor.npz) from the demo export (scripts/ada/ada_demo_export.sbatch).
 
 Each case file holds: the pipeline's stage views (data/demo_run/<cohort>/demo/<pid>.npz), the Grad-CAM crop slice
 (data/demo_run/cam/<pid>.npz), the frozen scores (tab-core, Siamese, fused; v2 where available), key features,

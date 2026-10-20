@@ -1,11 +1,11 @@
 # STATUS (last updated Mon 19 Oct 2026, 21:30 IST)
 
-**Owner from 16 Oct: Ekansh.** Ekansh owns all remaining work; Rohan did Tiers 0–4 on 12–14 Oct (see [HANDOFF_NOTES.md](HANDOFF_NOTES.md)). The formal report is due **end of November 2026**. MNJ data is not expected, and nothing depends on it.
+**Owner from 16 Oct: Ekansh.** Ekansh owns all remaining work; Rohan did Tiers 0–4 on 12–14 Oct (see [HANDOFF_NOTES.md](docs/history/HANDOFF_NOTES.md)). The formal report is due **end of November 2026**. MNJ data is not expected, and nothing depends on it.
 
 **Other docs:**
 - [README.md](README.md): overview, how to reproduce, demo.
-- [CHECKLIST.md](CHECKLIST.md): item by item.
-- [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md): menu, review and next round.
+- [CHECKLIST.md](docs/CHECKLIST.md): item by item.
+- [FUTURE_WORK_REVIEW.md](docs/FUTURE_WORK_REVIEW.md): menu, review and next round.
 - [ADA_SETUP.md](ADA_SETUP.md): cluster setup and lessons.
 - [reports/DATA_CARD.md](reports/DATA_CARD.md).
 - [reports/reporting_checklists.md](reports/reporting_checklists.md): TRIPOD+AI / CLAIM.
@@ -20,12 +20,13 @@
 
 **Pending (pick up in this order).** Ada state as of 20 Oct 08:40.
 1. ~~H1 automation audit~~ **Done 20 Oct:** fully automatic pipeline acceptable on all pre-registered criteria ([h1_summary.md](reports/h1_summary.md)); report §5.12 filled.
-2. **H4 post-treatment segmenter: resubmitted as Ada job `29070`, pinned to gnode025** (`scripts/ada_h4.sbatch`). The first run (27775) crashed at epoch 0: torch.compile / Triton does not support the GTX 1080 Ti, so `nnUNet_compile=f` is now set. The resubmission reuses gnode025's scratch export and preprocessing.
+2. **H4 post-treatment segmenter: resubmitted as Ada job `29070`, pinned to gnode025** (`scripts/ada/ada_h4.sbatch`). The first run (27775) crashed at epoch 0: torch.compile / Triton does not support the GTX 1080 Ti, so `nnUNet_compile=f` is now set. The resubmission reuses gnode025's scratch export and preprocessing.
    - Running since 20 Oct 00:34 on gnode025: 88 / 250 epochs by 08:37 (325 s per epoch, pseudo-Dice about 0.22), so training ends about 23:15 20 Oct and prediction + evaluate about 00:30 21 Oct. Writes `~/anchor/preds/h4_t3seg_cal.csv` + `data/h4/progress.png`. (The job log is block-buffered; the live log is `/scratch/$USER/h4/res/.../fold_all/training_log_*.txt`, read with `srun --jobid=29070 --overlap`.)
    - Then pull them (small; VPN is fine): `ssh ada2 'cd ~/anchor && tar cf - preds/h4_t3seg_cal.csv data/h4' | tar xf -`, and run `python3 scripts/h4_evaluate.py` -> `reports/h4_t3_segmenter.md` (written 19 Oct before any H4 prediction existed; dry-run on dummy data only). It reports the pre-registered endpoints vs MAMA-MIA `nn_T3_ml`, the bed residue and the frozen tab-core / ANCHOR. Note: the trial FTV label itself exceeds 0.1 mL in many pCR patients, which bounds endpoint 1.
    - Then write `reports/h4_summary.md` and fill report §5.2.
 3. ~~Demo occlusion maps~~ **Done 19 Oct:** all 9 demo cases show occlusion maps (5 seeds) instead of Grad-CAM; X5b updated with the 9-case table.
-4. **Report and weekly decks.** Fill the pending report section (H4). Weekly decks follow the presentation map below; update 2 is done.
+4. **Repo tidy and storage (20 Oct, in progress).** Done: planning docs moved to `docs/` (`docs/CHECKLIST.md`, `docs/FUTURE_WORK_REVIEW.md`, `docs/PROJECT_PLAN.md`; handoff notes in `docs/history/`), Ada job scripts to `scripts/ada/`, superseded reports to `reports/archive/`, new [reports/INDEX.md](reports/INDEX.md); Ada crops + experiment checkpoints moved to `/share1` (see [ADA_SETUP.md](ADA_SETUP.md) §3). Next: final model weights and the demo to a private Hugging Face model repo / Space, uploaded from the laptop with the existing HF login (no HF token on Ada).
+5. **Report and weekly decks.** Fill the pending report section (H4). Weekly decks follow the presentation map below; update 2 is done.
 
 **Where things live.**
 - **Code:** GitHub `the-ronnie/anchor-breast-mri`, branch `master`.
@@ -46,7 +47,7 @@
   ```
 
   In zsh, put the options in a bash array or write them out; zsh does not word-split `$VAR`.
-- **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/ada_demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
+- **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/ada/ada_demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
 - **Presentations:** the week 2 deck "ANCHOR project update 2" is a private claude.ai artifact; share it from its Share menu.
 
 **Presentation map** (7 weekly updates; each deck shows only that week's work):
@@ -167,13 +168,14 @@
 | Rounds 1–4 (16–19 Oct) | Done: 28 summaries in `reports/*_summary.md` |
 
 ## Infrastructure notes
-- Data restored on the project Ada account from the OneDrive backup (`scripts/restore_backup.sh`, sha256 verified). The Tier 1 / Tier 3 scripts reproduce the committed predictions.
+- Data restored on the project Ada account from the OneDrive backup (`scripts/ada/restore_backup.sh`, sha256 verified). The Tier 1 / Tier 3 scripts reproduce the committed predictions.
 - Pipeline fixes:
   - nnU-Net weights are unpacked privately, then renamed (shards on one node raced).
   - ANTs transforms are deleted per patient (they filled the laptop's RAM-backed `/tmp`).
 - **Pipelines run:**
   - **Frozen T0 / T3:** I-SPY 2, I-SPY 1, NACT (laptop CPU, `--no-nnunet`).
   - **Four-visit (`anchor.longitudinal`):** I-SPY 2 865/865, I-SPY 1 121/121, NACT 64/64. All with 0 errors and identical shared T0 / T3 features.
+- **Storage (20 Oct):** Ada `/home2` 72% full after moving crops (13.9 GB) and experiment checkpoints (3.3 GB) to `/share1/$USER/anchor_backup_2026-10-20/`, verified by file count + sha256; restore commands in ADA_SETUP §3. The Ada copy of the scripts still uses the old flat `scripts/` layout (only comments changed).
 - **Saved-weight scoring** reproduces the training runs to 3e-8 (`score_external_deep.py`, `score_external_long.py`).
 - **Test / outcome accesses** are all logged in `reports/test_access_log.csv`: 22 entries (Tier gates, I-SPY 1 unlock, NACT ×2, v2, B5, v2 post hoc, R1, S2, F1, P4, X6 / P4, G7, E9, N10). The I-SPY 2 test split has been used for gates, v2 and B5. New work should use cal, re-splits, external cohorts or simulation.
 

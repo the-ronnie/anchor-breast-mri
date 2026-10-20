@@ -1,5 +1,5 @@
 #!/bin/bash
-# Score four-visit crops with saved B5 weights. Submit from ~/anchor: sbatch scripts/ada_score_long.sbatch --crops ... [--tag ...|--check]
+# Score four-visit crops with saved B5 weights. Submit from ~/anchor: sbatch scripts/ada/ada_score_long.sbatch --crops ... [--tag ...|--check]
 #SBATCH -J anchor_slong
 #SBATCH -A research
 #SBATCH --qos=medium

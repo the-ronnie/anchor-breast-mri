@@ -1,6 +1,6 @@
 #!/bin/bash
 # Four-visit longitudinal pipeline shard (anchor.longitudinal). Submit from ~/anchor:
-#   sbatch --array=0-3 scripts/ada_long.sbatch [extra args]
+#   sbatch --array=0-3 scripts/ada/ada_long.sbatch [extra args]
 #SBATCH -J anchor_long
 #SBATCH -A research
 #SBATCH --qos=medium

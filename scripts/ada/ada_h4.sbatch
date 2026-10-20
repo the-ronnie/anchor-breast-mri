@@ -1,6 +1,6 @@
 #!/bin/bash
 # H4: train nnU-Net on I-SPY 2 train T3 scans (label = trial T3 FTV), predict cal; all on node-local /scratch.
-# Submit from ~/anchor:  sbatch scripts/ada_h4.sbatch  (add --nodelist=<node> to reuse that node's scratch export)
+# Submit from ~/anchor:  sbatch scripts/ada/ada_h4.sbatch  (add --nodelist=<node> to reuse that node's scratch export)
 #SBATCH -J anchor_h4
 #SBATCH -A research
 #SBATCH --qos=medium

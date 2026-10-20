@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 1 per-patient pipeline shard. Usage: sbatch --array=0-3 scripts/ada_pipeline.sbatch [extra args]
+# Tier 1 per-patient pipeline shard. Usage: sbatch --array=0-3 scripts/ada/ada_pipeline.sbatch [extra args]
 #SBATCH -J anchor_pipe
 #SBATCH -A research
 #SBATCH --qos=medium

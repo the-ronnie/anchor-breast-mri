@@ -7,7 +7,7 @@ For each patient (T0 and T3 VOLSER series):
   D2  ANTs rigid -> affine -> SyN registration of T0 pre-contrast onto T3
       pre-contrast; warp the expert T0 mask; overlap with the T3 UCSF mask
   C6  PNG overlay per patient
-Outputs: reports/smoke/smoke_results.csv, reports/smoke/*.png
+Outputs: reports/archive/smoke/smoke_results.csv, reports/archive/smoke/*.png
 """
 from __future__ import annotations
 

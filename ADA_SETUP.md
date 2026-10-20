@@ -6,7 +6,7 @@ Commands below write `ssh $ADA ...`: set `ADA` to the SSH alias of **your own** 
 
 The public Ada User Guide is partly **out of date**. The cluster has been upgraded: partitions are now `u22` / `u22-cpu` (no `long` / `short`), the OS is Ubuntu 22.04-era, and the driver is new. Where the guide and this file disagree, trust this file.
 
-Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKLIST.md](CHECKLIST.md) · [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md)
+Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](docs/PROJECT_PLAN.md) · [CHECKLIST.md](docs/CHECKLIST.md) · [PREFLIGHT_AND_BASELINES.md](docs/history/PREFLIGHT_AND_BASELINES.md)
 
 ---
 
@@ -36,7 +36,11 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 | Internet | Login and compute nodes reach AWS S3 (IDC). **PyPI is very slow on compute nodes (~130 kB/s)** |
 | SSH compute → login | Fails: compute nodes have no key for `ada-gw1`. `/share1` is **not mounted** on compute nodes |
 
-## 3. Storage (as measured on 12 Oct; quotas are per user)
+## 3. Storage (quotas are per user)
+
+**State on 20 Oct 2026 (project account):** `/home2` 36 / 50 GB used (15 GB free) after moving the bulky, re-creatable files to `/share1/$USER/anchor_backup_2026-10-20/` with `scripts/ada/ada_archive.sh` (tar → file count vs `find` → sha256 → MANIFEST.txt; originals removed only when the counts matched). Moved: all image crops (`data/derived*/crops`, `data/derived*/long/crops`, 13.9 GB) and the 25 experiment checkpoints (`models/{anchor_ap,anchor_mednet,anchor_seq,anchor_t0t3_64,b5_t3}_seed*.pt`, 3.3 GB). Kept on `/home2`: code, env, features, QC, tables, MAMA-MIA copy, the frozen ANCHOR weights (`models/anchor_seed0-4.pt`) and the MedicalNet weights. **Restore** (login node, a few minutes each): `cd ~/anchor && tar xf /share1/$USER/anchor_backup_2026-10-20/<archive>` (`crops_ispy2.tar`, `longcrops_ispy2.tar`, `crops_ispy1.tar`, `crops_nact.tar`, `models_experiments.tar`). Crops are needed only to retrain or re-score a CNN, rebuild demo stages or rerun occlusion. `/share1` also holds the 16 Oct backup (`anchor_backup/`). `~/project` and the `results_backup_*` folders in the home directory are not part of ANCHOR; leave them alone.
+
+Measured on 12 Oct:
 
 | Space | Quota | Free | Visible from | Our use |
 |---|---|---|---|---|
@@ -51,14 +55,14 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
   - Installed: torch 2.14.1+cu126, MONAI 1.6.1, nnU-Net v2, ANTsPy 0.6.3, SimpleITK 2.5.6, highdicom 0.28.2, idc-index 0.13.0, pydicom, nibabel, dcm2niix, scikit-learn, statsmodels, MAPIE, pandas, openpyxl, matplotlib, pytest.
   - **PyRadiomics is not installed** (no cp312 wheel); `anchor.features.radiomics_lite` replaces it.
 - **Small env:** `~/envs/syn` (system Python 3.9 on the login node). Holds `synapseclient` and idc-index for login-node tasks only. Synapse token: `~/.synapseConfig` (Ekansh's Synapse account `ekansh0301`); never print it.
-- Build or install recipe: `scripts/ada_env_build.sbatch` (installs inside a GPU job; caches on `/scratch`).
+- Build or install recipe: `scripts/ada/ada_env_build.sbatch` (installs inside a GPU job; caches on `/scratch`).
 
 ## 5. How we run things
 
 - **Sync code:** `tar czf x.tgz src scripts …` locally, then `ssh -o BatchMode=yes $ADA 'tar xzf - -C ~/anchor' < x.tgz`.
 - **Pipeline shard** (1 GPU, 5 CPUs, 3 GB/CPU, 2-day limit):
   ```bash
-  ssh -o BatchMode=yes $ADA 'cd ~/anchor && sbatch -c 5 --mem-per-cpu=3G scripts/ada_pipeline.sbatch --shard K --nshards 4'
+  ssh -o BatchMode=yes $ADA 'cd ~/anchor && sbatch -c 5 --mem-per-cpu=3G scripts/ada/ada_pipeline.sbatch --shard K --nshards 4'
   ```
   Finished patients (features JSON with `feat_version` ≥ 2) are skipped automatically, so resubmitting is always safe.
 - **Monitor:**
@@ -66,7 +70,7 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
   ssh -o BatchMode=yes $ADA 'squeue -u $USER; ls ~/anchor/data/derived/features | wc -l; ls ~/anchor/data/derived/logs'
   ```
   Logs: `~/anchor/logs/anchor_pipe_<jobid>_*.out`.
-- **Generic job templates:** `scripts/ada_pipeline.sbatch`, `scripts/ada_smoke.sbatch`, `scripts/ada_diag.sbatch`, `scripts/ada_gpu_check.sh`.
+- **Generic job templates:** `scripts/ada/ada_pipeline.sbatch`, `scripts/ada/ada_smoke.sbatch`, `scripts/ada/ada_diag.sbatch`, `scripts/ada/ada_gpu_check.sh`.
 
 ## 6. Lessons learned (12 Oct)
 
@@ -84,16 +88,16 @@ Related: [STATUS.md](STATUS.md) · [PROJECT_PLAN.md](PROJECT_PLAN.md) · [CHECKL
 | Topic | What we found / did |
 |---|---|
 | **Concurrent jobs** | QoS `medium` allows **4 running jobs per user** (an extra `srun` stays queued while 4 shards run). The account has `research` / `medium` only: no `sub` account. Plan CPU side work on the laptop while a 4-shard run is going |
-| **Data restore** | The derived data exist only in the project backup (OneDrive folder `ANCHOR_backup_2026-10-14/`, see HANDOFF_NOTES.md). An "anyone with the link" SharePoint folder can be fetched on the **login node** without rclone: `scripts/sp_fetch.sh LINK DEST FILE...` (anonymous session cookie + `_layouts/15/download.aspx`, resumable; ≈ 1–1.5 MB/s per connection, so run 2–3 in parallel). Then `bash scripts/restore_backup.sh` (sha256 vs `MANIFEST.txt`, unpacks into `~/anchor/data` and `~/anchor/models`) |
+| **Data restore** | The derived data exist only in the project backup (OneDrive folder `ANCHOR_backup_2026-10-14/`, see HANDOFF_NOTES.md). An "anyone with the link" SharePoint folder can be fetched on the **login node** without rclone: `scripts/ada/sp_fetch.sh LINK DEST FILE...` (anonymous session cookie + `_layouts/15/download.aspx`, resumable; ≈ 1–1.5 MB/s per connection, so run 2–3 in parallel). Then `bash scripts/ada/restore_backup.sh` (sha256 vs `MANIFEST.txt`, unpacks into `~/anchor/data` and `~/anchor/models`) |
 | **Never two writers on one file** | Restarting a downloader while an old `curl` was still writing corrupted one archive (size larger than the manifest). Kill old processes first, and always verify sha256 |
 | **`/share1` file limit** | ≈ 3,000 files per user: keep backups there as tar archives, unpack into `/home2` |
 | **Laptop ↔ Ada** | Laptop → Ada upload measured 0.17 MB/s over the VPN: never move bulk data through the laptop |
-| **Env build** | `sbatch scripts/ada_env_build.sbatch` (submit from `~/anchor`) took 32 min on a 1080 Ti node; PyTorch wheels download fast (≈ 12 MB/s), PyPI ≈ 0.5 MB/s. PyRadiomics still fails (not needed) |
+| **Env build** | `sbatch scripts/ada/ada_env_build.sbatch` (submit from `~/anchor`) took 32 min on a 1080 Ti node; PyTorch wheels download fast (≈ 12 MB/s), PyPI ≈ 0.5 MB/s. PyRadiomics still fails (not needed) |
 | **Job logs** | `#SBATCH --output` paths are now relative (`logs/%x_%j.out`): **always submit from `~/anchor`** |
 | **Shards on one node** | Several shards can land on the same node and share its `/scratch`; nnU-Net weights are now unpacked to a private folder and renamed (fixed 16 Oct after two shards crashed) |
 | **Array resubmits** | `sbatch --array=1,2 ... ` sets `SLURM_ARRAY_TASK_COUNT=2`; pass `--nshards 4` explicitly so the shards keep their patient lists |
 | **Gateway** | Many rapid SSH connections were briefly refused (port 22) on 16 Oct; poll every few minutes, not every few seconds |
 | **Gateway resets (18 Oct)** | After a burst of logins the gateway accepts TCP and then resets before the banner (`kex_exchange_identification: read: Connection reset by peer`) for up to about an hour; truncated `scp` / `tar` transfers result. Use **one shared connection**: `ssh -o ControlMaster=auto -o ControlPath=~/.ssh/cm-ada2-%C -o ControlPersist=30m -fN ada2` once, then every `ssh` / `scp` with `-o ControlPath=~/.ssh/cm-ada2-%C` reuses it. Watchers poll through it every 2–15 min. In zsh, `$OPTS` is not word-split: use a bash array (`bash -c 'CM=(...); ssh "${CM[@]}" ...'`) |
 | **Ada copy is not a git clone** | `~/anchor` was restored from the backup; push changed scripts with `scp` (one shared connection) |
-| **Demo export** | `sbatch scripts/ada_demo_export.sbatch` re-runs the frozen pipeline with `--demo-stages` into `data/demo_run/<cohort>` (separate `ANCHOR_DERIVED`, frozen data untouched): 9 cases in 11 min |
+| **Demo export** | `sbatch scripts/ada/ada_demo_export.sbatch` re-runs the frozen pipeline with `--demo-stages` into `data/demo_run/<cohort>` (separate `ANCHOR_DERIVED`, frozen data untouched): 9 cases in 11 min |
 

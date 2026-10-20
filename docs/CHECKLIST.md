@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
-Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 17 Oct 2026, 19:45. Resume from [STATUS.md](STATUS.md).
+Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](history/PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](../ADA_SETUP.md).
+Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 17 Oct 2026, 19:45. Resume from [STATUS.md](../STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -67,7 +67,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] T1.7 Radiomics done for 865 patients (120 features, 5 min with 5 processes). `anchor.features.radiomics_lite` (NumPy first-order + 3D GLCM on PE / SER from crops; 120 features) written and tested; runs after the pipeline. PyRadiomics dropped (no cp312 wheel)
 - [x] T1.8 B3 radiomics (L1): CV 0.781, cal 0.730
 - [x] T1.9 Evaluation harness `anchor.eval.report` (train/cal metrics + conformal thresholds from cal)
-- [x] **Gate PASSED (13 Oct):** test AUROC B1 0.717 (published 0.70), B2 0.784 (published 0.81). [reports/tier1_gate.md](reports/tier1_gate.md)
+- [x] **Gate PASSED (13 Oct):** test AUROC B1 0.717 (published 0.70), B2 0.784 (published 0.81). [reports/tier1_gate.md](../reports/tier1_gate.md)
 
 ## Tier 2: Certified rule-out (N1) + segmentation shift (N3). Minimum bar
 
@@ -77,7 +77,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] T2.4 Segmentation shift on all 690 train + cal patients: T0 Dice vs expert 0.86; at T3 nnU-Net non-empty in **91% of pCR** patients (n = 234); T3 Dice vs UCSF FTV 0.009 (T1/T2 → extension X1)
 - [x] T2.5 B4 nnU-Net volumes: CV 0.700, cal 0.708
 - [ ] T2.6 Mid-term write-up / slides
-- [x] **Gate PASSED (13 Oct):** ANCHOR-tab on test: AUROC 0.843, FNR 0.070 at α = 10%, 36.7% of pCR cleared. [reports/tier2_gate.md](reports/tier2_gate.md)
+- [x] **Gate PASSED (13 Oct):** ANCHOR-tab on test: AUROC 0.843, FNR 0.070 at α = 10%, 36.7% of pCR cleared. [reports/tier2_gate.md](../reports/tier2_gate.md)
 
 ## Tier 3: ANCHOR model (N2)
 
@@ -87,15 +87,15 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [ ] T3.4 B6 frozen foundation encoder (MST / Pillar-0) + linear probe
 - [x] T3.5 Siamese `anchor` CV 0.701 / cal 0.708 (weights saved, I-SPY 1 scored). Ablations: `anchor_nobed` 0.655 / 0.737; `anchor_t3only` 0.717 / 0.742
 - [x] T3.6 ANCHOR fused (tab-core + Siamese stacker): CV 0.777, cal 0.786 (DeLong p = 0.040 vs B2); 33% of pCR cleared at α = 10%; deferral 14.5%
-- [x] T3.7 Ablation table ([reports/tier3_ablation.md](reports/tier3_ablation.md)). Youden cutoff → FNR 0.31 vs conformal 0.09. Registration-variant and mask-source ablations not run (limitations)
+- [x] T3.7 Ablation table ([reports/tier3_ablation.md](../reports/tier3_ablation.md)). Youden cutoff → FNR 0.31 vs conformal 0.09. Registration-variant and mask-source ablations not run (limitations)
 - [x] T3.8 Frozen: git tag `tier3-freeze`
-- [x] **Gate (14 Oct):** minimum PASSED (frozen, ablations reported); "good" criterion NOT met (TN +6, HER2+ −4 points vs B2, intervals include 0). [reports/tier3_gate.md](reports/tier3_gate.md)
+- [x] **Gate (14 Oct):** minimum PASSED (frozen, ablations reported); "good" criterion NOT met (TN +6, HER2+ −4 points vs B2, intervals include 0). [reports/tier3_gate.md](../reports/tier3_gate.md)
 
 ## Tier 4: External validation and audit (N4)
 
-- [x] T4.1 I-SPY 1 preprocessing with the frozen pipeline: 121 processed, **117** after the pre-registered ≥3-phase rule; radiomics done; nnU-Net pass running. [Pre-registration](reports/tier4_preregistration.md) committed; `evaluate_external.py --check` passes
-- [x] T4.2 I-SPY 1 one-shot (n = 112): **ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared** — guarantee held. BPE-using models broke it (FNR 0.22–0.23); Mondrian worse than plain. [reports/tier4_external.md](reports/tier4_external.md)
-- [x] T4.3 Subgroup audit + forest plot ([reports/tier4_final.md](reports/tier4_final.md))
+- [x] T4.1 I-SPY 1 preprocessing with the frozen pipeline: 121 processed, **117** after the pre-registered ≥3-phase rule; radiomics done; nnU-Net pass running. [Pre-registration](../reports/tier4_preregistration.md) committed; `evaluate_external.py --check` passes
+- [x] T4.2 I-SPY 1 one-shot (n = 112): **ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared** — guarantee held. BPE-using models broke it (FNR 0.22–0.23); Mondrian worse than plain. [reports/tier4_external.md](../reports/tier4_external.md)
+- [x] T4.3 Subgroup audit + forest plot ([reports/tier4_final.md](../reports/tier4_final.md))
 - [x] T4.4 Decision curves: at 2–10% no model beats operate-on-all (almost no predicted risk < 10%); differences only ≥ 30% → triage-to-biopsy framing
 - [x] T4.5 Failure gallery: 14 cleared residual cases (12 TN / HER2+; mostly no T3 enhancement; 3 registration failures). `reports/failures/`
 - [x] T4.6 Breast-MRI-NACT-Pilot (E2, 16–17 Oct): all models incl. fused ANCHOR (`reports/e2_summary.md`)
@@ -146,7 +146,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] C5 RCB / RFS on I-SPY 1 (`reports/c5_summary.md`)
 - [x] C3 vendor audit (`reports/c3_summary.md`)
 - [x] C2 bed margin (`reports/c2_summary.md`)
-- [x] B5 trajectory-aware deep model (jobs 25353 / 25354, 18 Oct): four-visit CNN = its T0 + T3 control, transfers worse; not in v2 ([b5_summary.md](reports/b5_summary.md))
+- [x] B5 trajectory-aware deep model (jobs 25353 / 25354, 18 Oct): four-visit CNN = its T0 + T3 control, transfers worse; not in v2 ([b5_summary.md](../reports/b5_summary.md))
 - [x] C4 phase-count / protocol robustness: P4 abbreviated protocol + X8 late-phase timing (`reports/p4_abbreviated.md`, `reports/x8_summary.md`)
 - [x] E2 NACT-Pilot external test incl. fused ANCHOR (`reports/e2_summary.md`)
 - [x] E1 QIN-Breast feasibility checked 17 Oct: deferred (`reports/e1_qin_feasibility.md`: no subtype, last scan not always pre-surgery, no DCE masks)
@@ -154,7 +154,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Round 2: C7 learning curve, A7 subtype-aware models, A8 three-way decision (`reports/c7_summary.md`, `a7_summary.md`, `a8_summary.md`)
 - [x] Demo app (`app/anchor_demo.py`, Gradio; NACT locally, I-SPY crops to copy on LAN)
 - [x] I-SPY 1 four-visit features (`anchor.longitudinal --cohort ispy1`, job 25437): 121 / 121, 0 errors; B5 models scored on I-SPY 1 (`scripts/score_external_long.py`)
-- [x] ANCHOR v2 (pre-registered; one logged look 18 Oct): I-SPY 2 test FNR 0.061, 42% of pCR cleared (frozen 32%); I-SPY 1 FNR 0.134, 67% (frozen 60%), extra misses all TN; staged rule 10% at T2 ([v2_summary.md](reports/v2_summary.md), post hoc [v2_posthoc.md](reports/v2_posthoc.md))
+- [x] ANCHOR v2 (pre-registered; one logged look 18 Oct): I-SPY 2 test FNR 0.061, 42% of pCR cleared (frozen 32%); I-SPY 1 FNR 0.134, 67% (frozen 60%), extra misses all TN; staged rule 10% at T2 ([v2_summary.md](../reports/v2_summary.md), post hoc [v2_posthoc.md](../reports/v2_posthoc.md))
 - [x] Demo app cases for I-SPY 2 / I-SPY 1 / NACT: 9 real cases via `--demo-stages` export (18 Oct)
 - [x] Round 3 (18 Oct): R1 radiologist benchmark, S2 subtype-mix CRC (pre-registered), F1 statistics pack + TRIPOD/CLAIM map, P4 abbreviated protocol, X5 interpretability, X6 MedicalNet Siamese, G7 v2 / TN guard on NACT (pre-registered), X8 synthetic shifts (`reports/{r1,s2,f1,x5,x6_p4,g7,x8}_summary.md`)
 - [x] Round 4 (18 Oct): E9 repeated re-splits (trajectory gain not robust) and N10 new-enhancement flag (negative), both pre-registered (`reports/e9_summary.md`, `reports/n10_summary.md`)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Generic 1-GPU job in the anchor env (nnU-Net paths set). Usage: sbatch scripts/ada_gpu.sbatch python -m anchor.x args
+# Generic 1-GPU job in the anchor env (nnU-Net paths set). Usage: sbatch scripts/ada/ada_gpu.sbatch python -m anchor.x args
 #SBATCH -J anchor_gpu
 #SBATCH -A research
 #SBATCH --qos=medium
