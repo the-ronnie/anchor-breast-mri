@@ -6,7 +6,7 @@
 > - Every number is taken from a committed file in `reports/`, cited in brackets.
 > - All round-5 results are filled in (H1 20 Oct, H4 21 Oct).
 > - The course format and length are not known yet; this draft targets about 12–15 pages plus appendix and will be cut to the required length.
-> - References checked 19 Oct; one value (Hylton 2012 FTV AUC) still needs checking against the paper.
+> - References checked 19 Oct; Hylton 2012 AUC checked 21 Oct (0.70 is the early-treatment volume, footnoted).
 
 ## Abstract
 
@@ -40,7 +40,7 @@
 - Biopsy sensitivity for residual disease ranges from about 50% (NRG-BR005, Basik 2025) to about 95% (intelligent vacuum-assisted biopsy, Pfob 2022).
 
 **The gap.**
-- MRI response models reach AUROC 0.70–0.81 on the pre-surgery scan (Hylton 2012; Li 2020).
+- MRI response models reach AUROC 0.70–0.81 (Hylton 2012, early-treatment volume; Li 2020, four visits).
 - Deep radiomics did not beat volume + subtype in the multicentre LIMA study (Janse 2025).
 - None of these reports how many residual cancers a decision rule would miss, or whether that number survives a change of hospital. A rule-out needs a miss-rate guarantee, not an AUROC.
 
@@ -173,7 +173,7 @@
   - Thresholds come from the calibration split only.
   - The test split is scored by logged scripts at gates.
   - External labels are opened once after a written pre-registration (Tier 4, E2, v2, S2, G7, E9, N10, round 5).
-  - Every outcome access is in `reports/test_access_log.csv` (22 entries to date).
+  - Every outcome access is in `reports/test_access_log.csv` (29 entries by 21 Oct).
 - **Re-split evaluation** (E9): 200 random 517 / 173 / 175 re-splits of all 865 I-SPY 2 patients with refitting, because single-split yield comparisons proved unreliable (§5.9).
 - **How we label I-SPY 1 results.** I-SPY 1 labels were unlocked once (Tier 4) and later reused in descriptive analyses. Only the Tier 4 one-shot test and NACT-Pilot (E2, G7) are clean external tests, and every other I-SPY 1 number is labelled descriptive.
 
@@ -182,8 +182,10 @@
 ### 5.1 Baselines reproduce the literature [tier1_gate, tier1_baselines]
 | Model | Train CV AUROC | Cal AUROC | Test AUROC (95% CI) | Published |
 |---|---|---|---|---|
-| B1 FTV at T3 | 0.682 | 0.662 | 0.717 (0.635–0.790) | 0.70 (Hylton 2012) |
+| B1 FTV at T3 | 0.682 | 0.662 | 0.717 (0.635–0.790) | 0.70 (Hylton 2012)† |
 | B2 multi-feature + subtype | 0.737 | 0.734 | 0.784 (0.715–0.848) | 0.81 (Li 2020)* |
+
+† Hylton et al. report AUC 0.70 for MRI volume at the *early-treatment* examination (I-SPY 1); the pre-surgery value is not stated in the abstract, so this is a reference point, not a like-for-like comparison.
 
 \* Li et al. used baseline values plus changes at all four visits, 384 complete-data patients, contralateral-breast BPE and repeated cross-validation. Our re-implementation uses T0 and T3 only, on all 865 patients.
 
@@ -389,7 +391,7 @@ A certified rule-out of residual disease after NAC can be built from public MRI 
 - Garrucho L et al. A large-scale multicenter breast cancer DCE-MRI benchmark dataset with expert segmentations (MAMA-MIA). Sci Data 2025;12:453.
 - Han et al. Tumour-preserving longitudinal registration. Radiology: AI 2026;8(4):e250789. doi:10.1148/ryai.250789
 - Heil J et al. RESPONDER trial protocol: vacuum-assisted biopsy to diagnose pCR after NACT. BMC Cancer 2018. doi:10.1186/s12885-018-4760-4
-- Hylton NM et al. Locally advanced breast cancer: MR imaging for prediction of response to neoadjuvant chemotherapy, results from ACRIN 6657/I-SPY TRIAL. Radiology 2012;263(3):663–72. (The FTV AUC of 0.70 quoted in §5.1 still needs checking against the paper's table.)
+- Hylton NM et al. Locally advanced breast cancer: MR imaging for prediction of response to neoadjuvant chemotherapy, results from ACRIN 6657/I-SPY TRIAL. Radiology 2012;263(3):663–72.
 - Hylton NM et al. Neoadjuvant chemotherapy for breast cancer: functional tumor volume by MR imaging predicts recurrence-free survival (ACRIN 6657/I-SPY 1). Radiology 2016. doi:10.1148/radiol.2015150013
 - Janse MHA et al. LIMA. Eur Radiol 2025. doi:10.1007/s00330-025-11801-z
 - Jin Y, Candès EJ. Selection by prediction with conformal p-values. JMLR 2023;24(244):1–41.
