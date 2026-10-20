@@ -50,6 +50,12 @@ MRI is the natural first stage of such a pathway, but the evidence that would ju
 
 We therefore cast post-NAC MRI as a \emph{certified rule-out}. A patient is cleared for a biopsy work-up only if residual disease can be excluded at a pre-specified miss rate $\alpha$, with a finite-sample, distribution-free guarantee from conformal risk control~\citep{angelopoulos2024crc}. The scientific questions then become: how many pCR patients can be cleared under the guarantee (the \emph{yield}), and does the guarantee survive changes of cohort, subgroup, scanner, patient mix and acquisition? We answer them with ANCHOR, a model built entirely on public data and evaluated with pre-registered external tests and a logged record of every look at held-out outcomes.
 
+\begin{figure}[t]
+  \centering\includegraphics[width=0.8\linewidth]{fig_pipeline_paper.png}
+  \caption{The ANCHOR pipeline on one I-SPY~2 patient with residual disease at surgery. The pre-treatment tumour is carried to the pre-surgery scan as a tumour bed (a--d), where residual enhancement persists and the CNN's score concentrates (e). The fused score exceeds the certified threshold, so the patient is correctly not cleared (f).}
+  \label{fig:pipeline}
+\end{figure}
+
 \paragraph{Contributions.}
 \begin{enumerate}
   \item \textbf{A certified MRI rule-out of residual disease after NAC} that combines a tumour-bed representation with a Siamese 3D CNN and CRC, and that kept its miss-rate guarantee in pre-registered tests on two external cohorts.
@@ -57,13 +63,9 @@ We therefore cast post-NAC MRI as a \emph{certified rule-out}. A patient is clea
   \item \textbf{A deployment toolkit with each part evaluated}: label-free correction for a new hospital's subtype and age mix, local recertification, anytime-valid monitoring, a fully automatic pipeline, registration-quality deferral, staged certification at 12 weeks and a biopsy-pathway analysis.
   \item \textbf{A map of the limits}: where the guarantee is weak, which modelling improvements raise AUROC without raising the certified yield, and how the rule compares with and complements the radiologist.
 \end{enumerate}
-\begin{figure}[t]
-  \centering\includegraphics[width=0.97\linewidth]{fig_pipeline_paper.png}
-  \caption{The ANCHOR pipeline on one I-SPY~2 patient with residual disease at surgery; every panel is a saved output of the frozen pipeline. The pre-treatment tumour is carried to the pre-surgery scan as a tumour bed (a--d), where residual enhancement persists and the CNN's score concentrates (e). The fused score exceeds the certified threshold, so the patient is correctly not cleared (f).}
-  \label{fig:pipeline}
-\end{figure}
 
-Section~\ref{sec:related} reviews related work, Sections~\ref{sec:data} and~\ref{sec:methods} describe the data and methods, Section~\ref{sec:results} reports the results and Section~\ref{sec:discussion} discusses them.
+
+
 
 \section{Related work}
 \label{sec:related}
