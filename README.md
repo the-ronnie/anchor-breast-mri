@@ -50,6 +50,8 @@ Full story: [STATUS.md](STATUS.md) (start here), tier gates in `reports/tier*_ga
 
 ## Reproducing
 
+**Step-by-step guide for a third party: [REPRODUCE.md](REPRODUCE.md)** (level A: all analyses from frozen predictions in ~10 min; B: deep scores from saved weights; C: from raw public scans). Python dependencies: `requirements.txt` (analysis), `requirements-imaging.txt` (imaging / GPU); exact environments in `env/`.
+
 **Laptop (analysis only).** Everything under `scripts/a*_*.py`, `scripts/c*_*.py` runs in seconds with plain Python 3 (numpy, scipy, pandas, scikit-learn, matplotlib, openpyxl) from `preds/` plus two small feature tables in `data/derived*/features_table.csv`.
 
 **Ada cluster (imaging).** See [ADA_SETUP.md](ADA_SETUP.md). In short:

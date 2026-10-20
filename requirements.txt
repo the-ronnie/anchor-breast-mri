@@ -1,0 +1,12 @@
+# Analysis layer: every scripts/*.py that works from preds/ and feature tables (CPU, seconds to minutes).
+# Tested with Python 3.12 and 3.14. Full pinned environments: env/*_freeze_2026-10-20.txt
+numpy>=2.3
+scipy>=1.15
+pandas>=2.3
+scikit-learn>=1.7
+matplotlib>=3.10
+openpyxl>=3.1
+xlrd>=2.0
+statsmodels>=0.14
+tabulate>=0.9
+pytest>=8
