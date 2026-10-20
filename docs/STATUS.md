@@ -26,7 +26,7 @@
    - Then write `reports/h4_summary.md` and fill report §5.2.
 3. ~~Demo occlusion maps~~ **Done 19 Oct:** all 9 demo cases show occlusion maps (5 seeds) instead of Grad-CAM; X5b updated with the 9-case table.
 4. **Repo tidy and storage (20 Oct, in progress).** Done: planning docs moved to `docs/` (`docs/CHECKLIST.md`, `docs/FUTURE_WORK_REVIEW.md`, `docs/PROJECT_PLAN.md`; handoff notes in `docs/history/`), Ada job scripts to `scripts/cluster/`, superseded reports to `reports/archive/`, new [reports/INDEX.md](../reports/INDEX.md); Ada crops + experiment checkpoints moved to `/share1` (see [ADA_SETUP.md](ADA_SETUP.md) §3). Next: final model weights and the demo to a private Hugging Face model repo / Space, uploaded from the laptop with the existing HF login (no HF token on Ada).
-5. **Report and weekly decks.** Fill the pending report section (H4). Weekly decks follow the presentation map below; update 2 is done.
+5. **After H4: a proper, professional course report** (user request 20 Oct): turn `report/ANCHOR_report_draft.md` into a polished final report with H4 filled in. **Weekly decks** follow the redistributed presentation map below (update 2 done; update 7 = best-of final deck).
 
 **Where things live.**
 - **Code:** GitHub `the-ronnie/anchor-breast-mri`, branch `master`.
@@ -50,17 +50,17 @@
 - **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/cluster/demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
 - **Presentations:** the week 2 deck "ANCHOR project update 2" is a private claude.ai artifact; share it from its Share menu.
 
-**Presentation map** (7 weekly updates; each deck shows only that week's work):
+**Presentation map** (7 weekly updates; redistributed 20 Oct to fit round 5). Updates 3–6 each show one theme; **update 7 is a best-of final deck** that re-uses the strongest slides of all updates for impact.
 
-| Update | Content |
-|---|---|
-| 1 (12 Oct, done) | Proposal, interim baselines, segmenter failure on 187 patients |
-| 2 (done, 4 slides) | Tiers 1–3: full cohort, baselines vs published, certified decision test, segmenter study, Siamese CNN + fusion, Youden vs conformal |
-| 3 | Tier 4: one-shot I-SPY 1 external test, subgroup forest plot, failure gallery, decision curves, re-split variance; C5 (RCB / RFS of the misses) |
-| 4 | Deployment: A1 recertification + monitoring, A6 transportability, C1 registration-QC deferral, A4 false-omission, A5 biopsy pathway, E2 NACT-Pilot external test |
-| 5 | Four-visit study: B3 segmentation-shift curve, B1 phenotypes, B2 shrinkage pattern, B4 staged 12-week rule, D3 diffusion, B5 four-visit CNN, ANCHOR v2 (pre-registered) |
-| 6 | Robustness and honesty: A3 / C3 / E3 / S2 subgroup, vendor, site and subtype-mix guarantees; X8 synthetic shifts; P4 abbreviated protocol; R1 radiologist benchmark; E9 re-splits; G7 v2 on NACT; X5 / X6 interpretability and pretraining; negatives (A2, A7, N10) |
-| 7 | Demo, final story, limitations, report |
+| Update | Theme | Content |
+|---|---|---|
+| 1 (12 Oct, done) | Proposal | Proposal, interim baselines, segmenter failure on 187 patients |
+| 2 (done, 4 slides) | Building ANCHOR | Tiers 1–3: full cohort, baselines vs published, certified decision, segmenter study, Siamese CNN + fusion, Youden vs conformal |
+| 3 | Does it hold outside? | Tier 4 one-shot I-SPY 1 test, E2 NACT-Pilot test, evidence plot (`report/figures/fig_evidence.png`), C5 how serious the misses are, **R1 ANCHOR + radiologist (2/82 missed)** |
+| 4 | Deploying at a new hospital | A1 recertification (~30 patients) + live monitoring, S2 subtype-mix and H8 age-mix weighting, C1 registration-QC deferral, A4 / A5 biopsy pathway, **H1 fully automatic pipeline**, H7 MNJ protocol |
+| 5 | Four visits and segmentation | B3 segmentation-shift curve, B1 / B2 phenotypes, B4 staged 12-week rule + H3 robustness, v2 (pre-registered) with E9 "split luck" and G7, B5 four-visit CNN, **H4 post-treatment segmenter** |
+| 6 | Robustness and honesty | A3 / C3 / E3 / H2 subgroups (TN, HER2+, scanners, age ≥ 60, treatment arms), X8 synthetic shifts, P4 abbreviated protocol, X5 / X5b what the CNN looks at (occlusion vs unfaithful Grad-CAM), H6 prognosis, negatives (A2, A7, B5, X6, N10, C3b, D3), F1 statistics + numbers audit |
+| 7 (final) | The whole story | Problem → the guarantee in one picture (evidence plot) → pipeline on a real patient (`fig_pipeline.png`) → **live demo** → three headline findings (segmenters fail after chemo; ANCHOR + radiologist 2/82; fully automatic) → how a new hospital adopts it (H7) → honest limits (NPV ≈ 0.7, uneven subgroups) → future work |
 
 ## What the project shows (19 Oct)
 
