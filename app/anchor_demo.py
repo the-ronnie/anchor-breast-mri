@@ -343,4 +343,4 @@ with gr.Blocks(title="ANCHOR demo") as demo:
 
 if __name__ == "__main__":
     print("cases:", case_list())
-    demo.launch(server_name="127.0.0.1", css=CSS, theme=gr.themes.Base(primary_hue="blue", neutral_hue="slate"))
+    demo.launch(server_name=os.environ.get("GRADIO_SERVER_NAME", "127.0.0.1"), css=CSS, theme=gr.themes.Base(primary_hue="blue", neutral_hue="slate"))
