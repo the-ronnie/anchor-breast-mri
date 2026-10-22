@@ -1,10 +1,14 @@
 # Reproducing ANCHOR
 
-Three levels, from minutes to days. All imaging data are public (TCIA / IDC, MAMA-MIA); the derived data and weights are in a private backup available from the authors on request.
+Three levels, from minutes to days. All imaging data are public (TCIA / IDC, MAMA-MIA). The derived data and weights are in two **private** Hugging Face repositories (access on request, because they are derived from TCIA and MAMA-MIA data under those collections' licences):
+- [datasets/Ekansh112/anchor-data](https://huggingface.co/datasets/Ekansh112/anchor-data): `data_small.tar`, `data_extra.tar`, `misc_extra.tar`, the crop archives, `models_frozen.tar`, `models_experiments.tar`, `models_h4.tar` and `MANIFEST.txt` (sha256 of each). Download with `hf download Ekansh112/anchor-data --repo-type dataset --local-dir backup` and check with `sha256sum`.
+- [Ekansh112/anchor-models](https://huggingface.co/Ekansh112/anchor-models): the frozen ANCHOR weights, `frozen_params.json` (stacker, threshold) and a model card.
+
+Without access, Level C rebuilds everything from the public scans.
 
 | Level | What it reproduces | Needs | Time |
 |---|---|---|---|
-| A | Every table and figure in `reports/` from the frozen predictions | This repo + `data_small.tar` + `data_extra.tar` | ~30 min, CPU |
+| A | Every table and figure in `reports/` from the frozen predictions | This repo + `data_small.tar` + `data_extra.tar` (+ `misc_extra.tar` for the X5 figure) | ~30 min, CPU |
 | B | The deep-model scores from the frozen weights; occlusion maps; the demo | + crop archives + `models_frozen.tar` | ~1 h, one GPU |
 | C | Everything from the raw public scans | GPU cluster, MAMA-MIA (Synapse account) | ~2–3 days of compute |
 

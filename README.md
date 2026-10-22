@@ -51,7 +51,9 @@ Every claim is traceable: the analysis plans were written before seeing results 
 pip install -r requirements.txt
 python -m pytest tests/
 ```
-Full reproduction: [REPRODUCE.md](REPRODUCE.md). Demo: `pip install gradio` then `python app/anchor_demo.py`.
+Full reproduction: [REPRODUCE.md](REPRODUCE.md).
+
+**Data and weights.** Derived data (image crops, feature tables, four-visit features) and all trained weights, including the post-treatment nnU-Net, are archived in two private Hugging Face repositories, available on request: [datasets/Ekansh112/anchor-data](https://huggingface.co/datasets/Ekansh112/anchor-data) (10 archives, 19 GB, with a sha256 manifest) and [Ekansh112/anchor-models](https://huggingface.co/Ekansh112/anchor-models) (frozen ANCHOR weights and model card). Demo: `pip install gradio` then `python app/anchor_demo.py`.
 
 ## Data
 Public data only: I-SPY 2 / ACRIN-6698, I-SPY 1 and Breast-MRI-NACT-Pilot (The Cancer Imaging Archive), and MAMA-MIA tumour masks. See [reports/DATA_CARD.md](reports/DATA_CARD.md). Research prototype, not for clinical use.
