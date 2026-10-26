@@ -53,7 +53,7 @@
 \head{Week 2 \textbullet{} Building it}
 \begin{tight}\small
 \item All 865 I-SPY 2 patients processed
-\item Baselines match published models
+\item Baselines close to published results
 \item Tumour-bed features + Siamese 3D CNN
 \item Calibrated threshold (conformal risk control)
 \item Model \hl{frozen} before any external test
@@ -71,18 +71,18 @@
 \end{frame}
 
 % ================================================================ 2
-\begin{frame}{Recap: ANCHOR on I-SPY 2 (weeks 1--2)}
+\begin{frame}{Recap: the frozen ANCHOR model on I-SPY 2}
 \begin{columns}[c,onlytextwidth]
 \column{0.70\textwidth}
 \centering
-\includegraphics[height=0.84\textheight]{fig_pipeline_paper.png}
+\includegraphics[height=0.84\textheight]{recap_pipeline.png}
 \column{0.28\textwidth}
 \renewcommand{\arraystretch}{1.0}
 \raggedright
-\sstat{\color{anchorblue}0.846}{test AUROC (175 held-out patients)}
+\sstat{\color{anchorblue}0.846}{test AUROC, frozen tabular + CNN model (175 held-out patients)}
 \sstat{\color{anchorteal}5.2\%}{residual cancers missed (target $\le$ 10\%)}
 \sstat{\color{anchorteal}32\%}{cancer-free patients cleared for biopsy work-up}
-\sstat{\color{anchorred}31\%}{missed by a standard (Youden) cut-off instead}
+\sstat{\color{anchorred}31\%}{missed by a standard (Youden) cut-off (calibration set)}
 \end{columns}
 \end{frame}
 
@@ -97,16 +97,17 @@
 Model & AUROC & Missed (95\% CI) & pCR cleared & Target \\
 \midrule
 \rowcolor{anchorteal!12}\textbf{ANCHOR (primary)} & \textbf{0.847} & \textbf{9.8\% (4.3--18.3)} & \textbf{60\%} & \good{held} \\
-ANCHOR-tab-core & 0.835 & 12.2\% (6.0--21.3) & 70\% & \good{held} \\
+ANCHOR-tab-core & 0.835 & 12.2\% (6.0--21.3) & 70\% & \good{held}$^{*}$ \\
 ANCHOR-tab (with BPE feature) & 0.819 & 22.0\% (13.6--32.5) & 70\% & \bad{broken} \\
 B2 published-style (with BPE) & 0.792 & 23.2\% (14.6--33.8) & 63\% & \bad{broken} \\
 B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 \bottomrule
-\end{tabular}
+\end{tabular}\\[2pt]
+{\scriptsize $^{*}$Observed 12.2\%, but the 95\% CI includes 10\%, so the target is not rejected.\par}
 
 \vfill
 \raggedright
-\takeaway{\small\textbf{The pre-registered claim held:} same AUROC as on I-SPY 2 (0.847 vs 0.846) and a 9.8\% miss rate at the 10\% target. Models with a site-specific breast-tissue (BPE) feature broke it, so \textbf{transportable features} are what make the threshold transfer.}
+\takeaway{\small\textbf{The pre-registered claim held:} same AUROC as on I-SPY 2 (0.847 vs 0.846) and a 9.8\% miss rate at the 10\% target. The two models with a site-specific breast-tissue (BPE) feature and the volume-only baseline broke it; the pre-specified \textbf{transportable} model held.}
 \end{frame}
 
 % ================================================================ 4
@@ -128,7 +129,7 @@ B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 \raggedright
 \begin{columns}[T,onlytextwidth]
 \column{0.50\textwidth}
-{\color{anchorblue}\bfseries\small What they look like}\par\vspace{1pt}
+{\color{anchorblue}\bfseries\small What they look like (6 + 8 patients)}\par\vspace{1pt}
 \begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
 \item \textbf{12 of 14} triple-negative or HR$-$/HER2+
 \item Almost invisible: bed residue $\le$ 0.06\,mL in \textbf{all 14}
@@ -139,7 +140,7 @@ B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 \begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
 \item \bad{6 of 8} had substantial residual burden (RCB II--III)
 \item \bad{4 of 8} relapsed or died during follow-up
-\item Cleared is not a good-prognosis label: 5-year RFS 65\% vs 72\%
+\item Cleared is not a good-prognosis label: 5-year RFS 65\% vs 72\% ($p = 0.33$)
 \end{itemize}
 \end{columns}
 \end{frame}
@@ -152,7 +153,7 @@ B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 \toprule
  & Patients & AUROC & Missed & pCR cleared \\
 \midrule
-I-SPY 2 calibration & 173 & 0.786 & 9.7\% & 33\% \\
+I-SPY 2 calibration (half-splits) & 173 & 0.786 & 9.7\% & 33\% \\
 I-SPY 2 held-out test & 175 & 0.846 & 5.2\% & 32\% \\
 \rowcolor{anchorteal!12}\textbf{I-SPY 1 (external)} & \textbf{112} & \textbf{0.847} & \textbf{9.8\%} & \textbf{60\%} \\
 \bottomrule

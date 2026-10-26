@@ -1,6 +1,7 @@
 """Slide-sized figures for the weekly Beamer decks (large fonts, 16:9 friendly), computed from the frozen predictions.
 Outputs: slides/update3/fig/subgroup.png  (ANCHOR miss rate by subtype on the I-SPY 2 test split and on I-SPY 1)
          slides/update3/fig/failure_example.png  (one wrongly cleared residual cancer; needs its crop, see failure_example)
+         slides/update3/fig/recap_pipeline.png  (pipeline on one patient, CNN panel = its input crop, no occlusion: that is later work)
 Run: python scripts/fig_slides.py [path/to/ISPY1_1128.npz]
 """
 from pathlib import Path
@@ -92,8 +93,48 @@ def failure_example(crop):
     return int(ftv3.sum()), int(ftv3[k].sum())
 
 
+def recap_pipeline():
+    import json
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fig_pipeline as FP  # noqa: E402
+    from matplotlib.patches import FancyBboxPatch
+    z = np.load(ROOT / "app/demo_cases/ISPY2-157270.anchor.npz"); m = json.loads(str(z["meta"]))
+    b0, b3 = FP.box(z["t0_prior"], z["spacing_t0"]), FP.box(z["bed"], z["spacing_t3"])
+    s, f = m["scores"], m["features"]
+    plt.rcParams.update({"font.size": 10})
+    fig = plt.figure(figsize=(7.2, 5.3), facecolor="white")
+    titles = ["(a) Before chemotherapy (T0)\nwith tumour outline", "(b) Before surgery (T3)", "(c) T0 registered to T3\n(magenta T0, green T3)",
+              "(d) Tumour bed (yellow) and\nresidual enhancement (cyan)", "(e) Siamese CNN input:\nT3 crop with the bed"]
+    W, H = 0.30, 0.34
+    pos = [(0.02, 0.56), (0.35, 0.56), (0.68, 0.56), (0.02, 0.10), (0.35, 0.10)]
+    for i, (x, y) in enumerate(pos):
+        ax = fig.add_axes([x, y, W, H]); ax.axis("off"); ax.set_title(titles[i], fontsize=9.5, color=FP.INK, linespacing=1.15)
+        if i < 4:
+            FP.panel(ax, i, z, b0, b3)
+        else:
+            ax.imshow(FP.norm(z["crop_t3"].astype(float)), cmap="gray"); ax.contour(z["crop_bed"], [0.5], colors="#ffd400", linewidths=1.2)
+    ax = fig.add_axes([0.68, 0.10, 0.30, H]); ax.axis("off")
+    ax.set_title("(f) Features, fusion and the\ncalibrated decision", fontsize=9.5, color=FP.INK, linespacing=1.15)
+    ax.add_patch(FancyBboxPatch((0.02, 0.02), 0.96, 0.96, boxstyle="round,pad=0.0,rounding_size=0.05", fc="#f4f6f7", ec="#cfd5db", lw=1.0,
+                                transform=ax.transAxes))
+    rows_ = [("Residual FTV in bed", f"{f['bed_resid_ftv_ml']:.2f} mL"), ("FTV T0 → T3", f"{f['T0_ftv_ml']:.0f} → {f['T3_ftv_ml']:.1f} mL"),
+             ("Tabular score", f"{s['tab']:.2f}"), ("CNN score", f"{s['deep']:.2f}"), ("ANCHOR (fused)", f"{s['fused']:.2f}"),
+             ("Threshold λ (α = 0.10)", "0.476"), ("Pathology at surgery", "residual")]
+    for j, (k, v) in enumerate(rows_):
+        yy = 0.89 - j * 0.1
+        ax.text(0.08, yy, k, fontsize=8.5, color=FP.MUTED, transform=ax.transAxes, va="center")
+        ax.text(0.92, yy, v, fontsize=8.5, color=FP.INK, transform=ax.transAxes, va="center", ha="right")
+    ax.add_patch(FancyBboxPatch((0.08, 0.06), 0.84, 0.17, boxstyle="round,pad=0.0,rounding_size=0.04", fc="#fdecea", ec="#c0392b", lw=1.0,
+                                transform=ax.transAxes))
+    ax.text(0.5, 0.145, "Not cleared  →  surgery", fontsize=9, color="#922b21", transform=ax.transAxes, ha="center", va="center", weight="bold")
+    out = ROOT / "slides/update3/fig"; out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / "recap_pipeline.png", dpi=250); plt.close(fig)
+
+
 if __name__ == "__main__":
     import sys
+    recap_pipeline()
     print(subgroup())
     crop = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/derived_ispy1/crops/ISPY1_1128.npz"
     if crop.exists():
