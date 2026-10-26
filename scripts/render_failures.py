@@ -28,10 +28,15 @@ for _, r in F.iterrows():
     fig, ax = plt.subplots(1, 3, figsize=(11, 3.8))
     ax[0].imshow(z["t0_early"][k].astype(float), cmap="gray"); ax[0].contour(z["ftv_t0w"][k], [0.5], colors="lime")
     ax[0].set_title("T0 early (warped), FTV green")
-    ax[1].imshow(early[k], cmap="gray"); ax[1].contour(bed[k], [0.5], colors="yellow"); ax[1].contour(ftv[k], [0.5], colors="cyan")
-    if "nn_t3" in z.files:
-        ax[1].contour(z["nn_t3"][k], [0.5], colors="red")
-    ax[1].set_title("T3: bed yellow, FTV cyan, nnU-Net red")
+    ax[1].imshow(early[k], cmap="gray"); ax[1].contour(bed[k], [0.5], colors="yellow")
+    shown = ["bed yellow"]  # name only the overlays actually drawn on this slice
+    if ftv[k].any():
+        ax[1].contour(ftv[k], [0.5], colors="cyan"); shown.append("FTV cyan")
+    else:
+        shown.append("no FTV on this slice")
+    if "nn_t3" in z.files and z["nn_t3"][k].any():
+        ax[1].contour(z["nn_t3"][k], [0.5], colors="red"); shown.append("nnU-Net red")
+    ax[1].set_title("T3: " + ", ".join(shown))
     ax[2].imshow(early[k], cmap="gray"); im = ax[2].imshow(ser[k], cmap="magma", vmin=0, vmax=1.6, alpha=0.8)
     ax[2].set_title("T3 SER in bed (>1.1 = washout)"); fig.colorbar(im, ax=ax[2], fraction=0.046)
     for a in ax:

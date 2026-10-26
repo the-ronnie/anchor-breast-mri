@@ -1,6 +1,7 @@
 """Slide-sized figures for the weekly Beamer decks (large fonts, 16:9 friendly), computed from the frozen predictions.
-Output: slides/update3/fig/subgroup.png  (ANCHOR miss rate by subtype on the I-SPY 2 test split and on I-SPY 1)
-Run: python scripts/fig_slides.py
+Outputs: slides/update3/fig/subgroup.png  (ANCHOR miss rate by subtype on the I-SPY 2 test split and on I-SPY 1)
+         slides/update3/fig/failure_example.png  (one wrongly cleared residual cancer; needs its crop, see failure_example)
+Run: python scripts/fig_slides.py [path/to/ISPY1_1128.npz]
 """
 from pathlib import Path
 
@@ -64,5 +65,36 @@ def subgroup():
     return R
 
 
+def failure_example(crop):
+    """I-SPY 1 patient 1128 (HR+/HER2+): residual cancer at surgery, cleared by ANCHOR. Crop from data/derived_ispy1/crops
+    (backup archive crops_ispy1.tar). Titles name only what is drawn: the crops hold no nnU-Net mask."""
+    z = np.load(crop)
+    bed, ftv3, ftv0 = z["bed"].astype(bool), z["ftv_t3"].astype(bool), z["ftv_t0w"].astype(bool)
+    k = int(np.argmax(bed.sum((1, 2))))
+    norm = lambda a: np.clip((a - np.percentile(a, 1)) / (np.percentile(a, 99.5) - np.percentile(a, 1) + 1e-9), 0, 1)  # noqa: E731
+    sub = z["t3_early"][k].astype(float) - z["t3_pre"][k].astype(float)
+    plt.rcParams.update({"font.size": 15})
+    fig, ax = plt.subplots(1, 3, figsize=(13, 4.9))
+    ax[0].imshow(norm(z["t0_early"][k].astype(float)), cmap="gray"); ax[0].contour(ftv0[k], [0.5], colors="#39d353", linewidths=2)
+    ax[0].set_title("Before chemotherapy (T0)\ntumour (green)")
+    ax[1].imshow(norm(z["t3_early"][k].astype(float)), cmap="gray"); ax[1].contour(bed[k], [0.5], colors="#ffd400", linewidths=2)
+    if ftv3[k].any():
+        ax[1].contour(ftv3[k], [0.5], colors="#00e5ff", linewidths=1.5)
+    ax[1].set_title("Before surgery (T3)\ntumour bed (yellow)")
+    lo, hi = np.percentile(sub, 1), np.percentile(sub, 99.5)
+    ax[2].imshow(np.clip((sub - lo) / (hi - lo + 1e-9), 0, 1), cmap="magma"); ax[2].contour(bed[k], [0.5], colors="#ffd400", linewidths=2)
+    ax[2].set_title("T3 contrast enhancement\nnothing bright left in the bed")
+    for a in ax:
+        a.axis("off")
+    fig.tight_layout()
+    out = ROOT / "slides/update3/fig"; out.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out / "failure_example.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+    return int(ftv3.sum()), int(ftv3[k].sum())
+
+
 if __name__ == "__main__":
+    import sys
     print(subgroup())
+    crop = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data/derived_ispy1/crops/ISPY1_1128.npz"
+    if crop.exists():
+        print("failure example: T3 FTV voxels (crop, slice) =", failure_example(crop))
