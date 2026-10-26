@@ -6,7 +6,7 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{xcolor}
 \usepackage{colortbl}
-\graphicspath{{../../reports/}{../../paper/figures/}{../../reports/failures/}}
+\graphicspath{{fig/}{../../reports/}{../../paper/figures/}{../../reports/failures/}}
 
 \definecolor{anchorblue}{HTML}{1F4E79}
 \definecolor{anchorteal}{HTML}{2A9D8F}
@@ -63,11 +63,10 @@
 \item \good{One-shot external test on I-SPY 1} (written plan before unlocking labels)
 \item Subgroup audit by tumour subtype
 \item Review of every wrongly cleared cancer, incl.\ residual burden and relapse
-\item Decision curves and re-split variance
 \end{tight}
 \end{columns}
 \vfill
-\takeaway{\small All four experiments planned in update 2 are done; results on the next slides.}
+\takeaway{\small Week 3 covers the external test, the subgroup audit and the failure analysis. Decision curves and re-split variance move to week 4.}
 \end{frame}
 
 % ================================================================ 2
@@ -110,17 +109,11 @@ B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 % ================================================================ 4
 \begin{frame}{Subgroup audit: who is protected?}
 \centering
-\includegraphics[height=0.52\textheight]{fig_forest.png}
+\includegraphics[height=0.62\textheight]{subgroup.png}
 
 \vspace{2pt}
 \raggedright
-\begin{columns}[T,onlytextwidth]
-\column{0.32\textwidth}\small \good{HR+/HER2$-$}: almost no misses (0--2\%)
-\column{0.32\textwidth}\small \bad{Triple-negative}: 14\% (I-SPY 2) and 16\% (I-SPY 1)
-\column{0.32\textwidth}\small \bad{HR$-$/HER2+}: 1 of 5 and 3 of 6 missed (very small groups)
-\end{columns}
-\vspace{6pt}
-\takeaway{\small The overall target holds, but protection is \textbf{uneven}: weakest exactly where complete response is most common.}
+\takeaway{\small The overall target holds on both cohorts, but protection is \textbf{uneven}: almost no misses in HR+/HER2$-$, more in triple-negative and HR$-$/HER2+ disease, exactly where complete response is most common (the HER2 groups are very small).}
 \end{frame}
 
 % ================================================================ 5
@@ -145,30 +138,6 @@ B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 \item \bad{4 of 8} relapsed or died during follow-up
 \item Cleared is not a good-prognosis label: 5-year RFS 65\% vs 72\%
 \end{tight}
-\end{columns}
-\end{frame}
-
-% ================================================================ 6
-\begin{frame}{Decision curves and re-split variance}
-\begin{columns}[T,onlytextwidth]
-\column{0.62\textwidth}
-\includegraphics[width=\linewidth]{fig_dca.png}\\[2pt]
-{\small At the 2--10\% risk thresholds (shaded) no model beats \emph{operating on everyone}: almost no patient is predicted below 10\% risk.\par}
-\column{0.35\textwidth}
-\head{100 re-splits (I-SPY 2 cal + test, 50/50)}
-\renewcommand{\arraystretch}{1.3}
-{\small
-\begin{tabular}{@{}lc@{}}
-\toprule
-Mean miss rate & \good{9.9\%} \\
-Middle 80\% of splits & 5.2--15.9\% \\
-Splits above 10\% & 45\% \\
-pCR cleared & 45\% (32--59\%) \\
-\bottomrule
-\end{tabular}}
-\vspace{8pt}
-
-{\small The target holds \emph{on average}; a single 175-patient test set is noisy, so we report re-splits and external tests, not one number.\par}
 \end{columns}
 \end{frame}
 
@@ -207,17 +176,19 @@ I-SPY 2 held-out test & 175 & 0.846 & 5.2\% & 32\% \\
 \end{frame}
 
 % ================================================================ 8
-\begin{frame}{Plan for the upcoming weeks}
-\renewcommand{\arraystretch}{1.25}
+\begin{frame}{Plan for next week: deploying at a new hospital}
+\renewcommand{\arraystretch}{1.22}
 \small
-\begin{tabular}{@{}L{0.17\textwidth}L{0.55\textwidth}L{0.24\textwidth}@{}}
+\begin{tabular}{@{}L{0.37\textwidth}L{0.33\textwidth}L{0.26\textwidth}@{}}
 \toprule
-Week & Planned work & Question \\
+Experiment & What we measure & Question it answers \\
 \midrule
-\rowcolor{anchorteal!12}\textbf{4: Deployment} & Second external test (NACT-Pilot) \textbullet{} recertifying with local patients \textbullet{} online monitoring \textbullet{} registration-quality deferral \textbullet{} biopsy pathway & What would a new hospital need? \\
-\textbf{5: Four visits} & Segmentation across four MRI visits \textbullet{} response trajectories \textbullet{} clearing at 12 weeks \textbullet{} a trajectory model & Can we decide earlier? \\
-\textbf{6: Robustness} & Scanner vendors and sites \textbullet{} simulated acquisition changes \textbullet{} comparison with the radiologist \textbullet{} interpretability & When does it break, and why? \\
-\textbf{7: Final} & Demo app \textbullet{} final report \textbullet{} final presentation & \\
+1. Second external test: NACT-Pilot (pre-registered) & Misses at the 10\% target (95\% CI) & Does it hold on a third cohort? \\
+2. Decision curves, re-split variance \emph{(from week 3)} & Net benefit; spread over re-splits & Is it clinically useful and stable? \\
+3. Recertification + online monitoring & Miss rate vs local patients; alarm time & How many local patients are needed? \\
+4. Label-free transportability screen & Feature shift, no outcomes needed & Can bad features be caught early? \\
+5. Registration-quality deferral & Misses removed by deferral & Does failed registration cause misses? \\
+6. False-omission rate, biopsy pathway & NPV; misses and biopsies per 100 & What does the full pathway look like? \\
 \bottomrule
 \end{tabular}
 \end{frame}

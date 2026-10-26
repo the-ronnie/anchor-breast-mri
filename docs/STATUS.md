@@ -47,14 +47,14 @@
 - **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/cluster/demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
 - **Presentations:** the week 2 deck "ANCHOR project update 2" is an online slide deck kept outside the repo (link with the user).
 
-**Presentation map** (7 weekly updates; redistributed 20 Oct to fit round 5). Each update presents only what the previous update's plan slide promised (decks are cumulative recaps + that week's work); **update 7 is a best-of final deck** that re-uses the strongest slides of all updates for impact.
+**Presentation map** (7 weekly updates; redistributed 20 Oct to fit round 5). The pre-decided plan is the original map of 19 Oct (commit `31eb1f1`); each deck = recap + that week's planned work, and its plan slide shows only the next week; **update 7 is a best-of final deck** that re-uses the strongest slides of all updates for impact.
 
 | Update | Theme | Content |
 |---|---|---|
 | 1 (12 Oct, done) | Proposal | Proposal, interim baselines, segmenter failure on 187 patients |
 | 2 (done, 4 slides) | Building ANCHOR | Tiers 1–3: full cohort, baselines vs published, certified decision, segmenter study, Siamese CNN + fusion, Youden vs conformal |
-| 3 (26 Oct, done: `slides/update3/`, Beamer) | Does it hold outside? | Exactly the four experiments promised in update 2: Tier 4 one-shot I-SPY 1 test, subgroup audit (forest plot), failure analysis of cleared cancers (incl. C5 RCB / relapse), decision curves and re-split variance; plus a cumulative recap of weeks 1–2 |
-| 4 | Deploying at a new hospital | E2 NACT-Pilot external test, A1 recertification + live monitoring, A6 transportability, C1 registration-QC deferral, A4 / A5 biopsy pathway, S2 / H8 mix weighting, H1 fully automatic pipeline (no MNJ content: the MNJ contact only arrived 26 Oct) |
+| 3 (26 Oct, done: `slides/update3/`, Beamer) | Does it hold outside? | From the original 19 Oct map: Tier 4 one-shot I-SPY 1 test, subgroup audit (`scripts/fig_slides.py` → `slides/update3/fig/subgroup.png`), failure analysis of cleared cancers incl. C5 (RCB / relapse); plus a recap of weeks 1–2. Decision curves and re-split variance moved to update 4 (user, 26 Oct) |
+| 4 | Deploying at a new hospital | As in the original 19 Oct map: E2 NACT-Pilot external test, A1 recertification + monitoring, A6 transportability, C1 registration-QC deferral, A4 false-omission, A5 biopsy pathway; plus decision curves and re-split variance (moved from 3). No MNJ content |
 | 5 | Four visits and segmentation | B3 segmentation-shift curve, B1 / B2 phenotypes, B4 staged 12-week rule + H3 robustness, v2 (pre-registered) with E9 "split luck" and G7, B5 four-visit CNN, **H4 post-treatment segmenter** |
 | 6 | Robustness and honesty | A3 / C3 / E3 / H2 subgroups, X8 synthetic shifts, P4 abbreviated protocol, **R1 ANCHOR vs radiologist**, X5 / X5b interpretability, H6 prognosis, negatives (A2, A7, B5, X6, N10, C3b, D3), F1 statistics + numbers audit |
 | 7 (final) | The whole story | Problem → the guarantee in one picture (evidence plot) → pipeline on a real patient (`fig_pipeline.png`) → **live demo** → three headline findings (segmenters fail after chemo; ANCHOR + radiologist 2/82; fully automatic) → how a new hospital adopts it (H7) → honest limits (NPV ≈ 0.7, uneven subgroups) → future work |
