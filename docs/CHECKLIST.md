@@ -129,7 +129,12 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Data card v1
 - [~] Report draft v0.1 (`paper/ANCHOR_report_draft.md`): all sections except the four-visit study; format / length still unknown
 - [x] Methods: data + baselines (in the draft)
-- [x] Weekly updates: update 1 (12 Oct), update 2 (Tiers 1–3, 4 slides). Updates 3–7 mapped in STATUS.md
+- [x] Weekly updates: update 1 (12 Oct, Beamer), update 2 (Tiers 1–3, 4 slides, online deck), update 3 (26 Oct, Beamer `slides/update3/` + speaker script). Updates 4–7 mapped in STATUS.md
+- [ ] Update 4 (NACT-Pilot, decision curves + re-split variance, recertification + monitoring, transportability screen)
+- [x] Final paper v2 (`paper/ANCHOR_report.pdf`, 20 pages, 43 DOI-verified references); [ ] fit to course format once known
+- [x] Reproducibility: requirements files, `REPRODUCE.md`, fresh-clone test (36 / 36 analysis scripts)
+- [x] Backups: Ada `/share1` + private HF (`Ekansh112/anchor-data`, `Ekansh112/anchor-models`), all sha256-verified; [ ] make repo + HF public (user)
+- [ ] MNJ: feedback + aggregate statistics from the assigned contact (email drafted 26 Oct); MNJ-adjusted threshold if numbers arrive
 - [ ] Results 1 and 2; discussion ("the bar we do not yet clear")
 - [~] Final report: TRIPOD+AI / CLAIM map drafted (`reports/reporting_checklists.md`); report, talk, code release to do
 

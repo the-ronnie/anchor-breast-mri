@@ -1,51 +1,48 @@
-# STATUS (last updated Mon 19 Oct 2026, 21:30 IST)
+# STATUS (last updated Mon 26 Oct 2026)
 
-**Owner from 16 Oct: Ekansh.** Ekansh owns all remaining work; Rohan did Tiers 0–4 on 12–14 Oct (see [HANDOFF_NOTES.md](history/HANDOFF_NOTES.md)). The formal report is due **end of November 2026**. MNJ data is not expected, and nothing depends on it.
+**Owner from 16 Oct: Ekansh** (Rohan did Tiers 0–4 on 12–14 Oct, see [HANDOFF_NOTES.md](history/HANDOFF_NOTES.md)); a teammate continues from GitHub from late October. The formal report is due **end of November 2026**. An MNJ point of contact was assigned on 26 Oct (see "MNJ" below); patient-level MNJ data is not expected within the course and nothing depends on it.
 
 **Other docs:**
-- [README.md](../README.md): overview, how to reproduce, demo.
-- [CHECKLIST.md](CHECKLIST.md): item by item.
-- [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md): menu, review and next round.
-- [ADA_SETUP.md](ADA_SETUP.md): cluster setup and lessons.
-- [reports/DATA_CARD.md](../reports/DATA_CARD.md).
-- [reports/reporting_checklists.md](../reports/reporting_checklists.md): TRIPOD+AI / CLAIM.
+- [README.md](../README.md): overview, results, quick start. [REPRODUCE.md](../REPRODUCE.md): three-level reproduction guide (tested on a fresh clone 20 Oct).
+- [reports/INDEX.md](../reports/INDEX.md): every experiment, by theme.
+- [CHECKLIST.md](CHECKLIST.md), [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md), [ADA_SETUP.md](ADA_SETUP.md) (cluster, storage, backups), [reports/DATA_CARD.md](../reports/DATA_CARD.md), [reports/reporting_checklists.md](../reports/reporting_checklists.md).
 - Proposal PDF in `docs/`.
 
-## ▶ Resume here (19 Oct)
+## ▶ Resume here (26 Oct)
 
-**State (19 Oct, 21:30).**
-- Rounds 1–4 are finished.
-- Round 5 done: H1 (automation), H4 (post-treatment segmenter), H2 / H3, H6, H7, H8, X5b (occlusion vs Grad-CAM), report draft v1 (figures, related work, verified references), numbers audit.
-- Everything is committed. **Commit `d7ce45f` (pipeline-figure titles + demo code switched to occlusion) may not be pushed yet** (network dropped): run `git push`.
+**State.**
+- **All experiments are done** (rounds 1–5, incl. H1 automatic outline and H4 post-treatment segmenter). No Ada jobs running.
+- **Final paper:** `paper/ANCHOR_report.pdf` (20 pages, LaTeX master `paper/latex/anchor_report.tex` + `refs.bib`, 43 DOI-verified references, single-paragraph abstract, repo link). Build: `latexmk -pdf` in `paper/latex`. Page-width figures: `python3 scripts/fig_paper.py`, `scripts/fig_evidence.py`, `scripts/fig_pipeline.py`, `scripts/fig_demo.py`.
+- **Weekly decks:** update 1 (Beamer, `slides/update1/`), update 2 (online slide deck, outside the repo), **update 3 done 26 Oct** (Beamer, `slides/update3/main.pdf` + speaker script `slides/update3/speech.pdf`; slide figures from `python3 scripts/fig_slides.py [path/to/ISPY1_1128.npz]`). Accuracy-checked against the reports.
+- **Backups:** Ada `/share1/$USER/anchor_backup_2026-10-20/` (10 archives, permanent) and private Hugging Face `datasets/Ekansh112/anchor-data` (same 10 archives, sha256-verified) + `Ekansh112/anchor-models` (frozen weights, model card). The laptop backup copy and `~/anchor_work` were deleted.
+- Everything is committed and pushed.
 
-**Pending (pick up in this order).** All experiments done (21 Oct 02:30); no Ada jobs running.
-1. ~~H1 automation audit~~ **Done 20 Oct:** fully automatic pipeline acceptable on all pre-registered criteria ([h1_summary.md](../reports/h1_summary.md)); report §5.12 filled.
-2. ~~H4 post-treatment segmenter~~ **Done 21 Oct:** fails both pre-registered criteria (95% of pCR called "tumour"; yield 12% vs 17% bed residue), so the tumour-bed approach stays ([h4_summary.md](../reports/h4_summary.md)); report §5.2 filled. Trained model saved to `~/anchor/models/h4` and `/share1/.../models_h4.tar`.
-3. ~~Demo occlusion maps~~ **Done 19 Oct:** all 9 demo cases show occlusion maps (5 seeds) instead of Grad-CAM; X5b updated with the 9-case table.
-4. **Repo tidy and storage (20 Oct, in progress).** Done: planning docs moved to `docs/` (`docs/CHECKLIST.md`, `docs/FUTURE_WORK_REVIEW.md`, `docs/PROJECT_PLAN.md`; handoff notes in `docs/history/`), Ada job scripts to `scripts/cluster/`, superseded reports to `reports/archive/`, new [reports/INDEX.md](../reports/INDEX.md); Ada crops + experiment checkpoints moved to `/share1` (see [ADA_SETUP.md](ADA_SETUP.md) §3). Next: final model weights and the demo to a private Hugging Face model repo / Space, uploaded from the laptop with the existing HF login (no HF token on Ada).
-5. **Professional report: v2 done 21 Oct** — `paper/ANCHOR_report.pdf` (19 pages; LaTeX master `paper/latex/anchor_report.tex` + `refs.bib` with 43 references verified by DOI; build with `latexmk -pdf` in `paper/latex`). Structured as a paper: problem formulation, formal CRC proposition and extensions (mix-weighted CRC, e-process, staged rule), cohort table, results by question, robustness / deployment / negative-results tables, discussion (why yield is bounded, clinical and methodological implications, adoption, limitations). Figure 1 = two-row pipeline figure (`scripts/fig_pipeline.py` → `paper/figures/fig_pipeline_paper.png`). All other report figures are page-width redraws at 300 dpi from saved outputs: `python scripts/fig_paper.py` (cohort flow, segmentation shift, recertification, trajectories, occlusion) and `scripts/fig_evidence.py` (writes `paper/figures/print/evidence.png` too); the demo figure is rendered at print resolution (`ANCHOR_DEMO_DPI=300`, `scripts/fig_demo.py`). Tables use 1.25 row height with light rules between rows (`\rowrule`). The LaTeX file is now the master; `paper/ANCHOR_report_draft.md` is the older working draft. Open: course format / page limit and author list to confirm.
+**Pending (in order).**
+1. **Update 4** (next week): Beamer like update 3, following the presentation map below: NACT-Pilot external test (E2), decision curves + re-split variance (from `reports/tier4_final.md`), recertification + online monitoring (A1), label-free transportability screen (A6). Its plan slide shows only week 5. Rules: each deck shows only that week's planned work, and nothing about MNJ goes in plans.
+2. **MNJ:** contact Dr Mrunalini ("MRI Based Assessment of Chemo response"); the user is sending an email (drafted 26 Oct) with the paper, asking for feedback and **aggregate** information only (subtype and age mix, pCR rate, scanner and DCE protocol, MRI timing / volume). If numbers arrive: compute an MNJ-adjusted threshold with the S2 / H8 mix weighting (`scripts/s2_subtype_mix.py`, `scripts/h8_age.py`) and check protocol compatibility. Patient data only with ethics approval (protocol: `reports/h7_mnj_protocol.md`).
+3. **Paper:** fit to the course format / page limit once known; confirm author list and partner line.
+4. **Wording:** README and paper still say "guarantee" in places; the user prefers "controls the expected miss rate at 10%" (the email and update 3 already use "target"). Tone down when next editing.
+5. **Public release (user, later):** make the GitHub repo and both HF repos public (HF data repo preferably gated); then update the "private … on request" wording in README ("Data and weights") and REPRODUCE.md.
+6. **Small fixes:** the 14 images in `reports/failures/` carry a misleading "nnU-Net red" title (crops have no nnU-Net mask); `scripts/render_failures.py` is fixed, but re-rendering needs the crops (on Ada: `tar xf` `crops_ispy2.tar` / `crops_ispy1.tar` from `/share1`). The local branch `backup/pre-msg-rewrite` (old commit messages) can be deleted.
+
+**Done since 19 Oct (for the record):** H1 (automation acceptable), H4 (post-treatment segmenter fails), repo tidy (`docs/`, `scripts/cluster/`, `reports/archive/`, `report/` → `paper/`), reproducibility files and fresh-clone test, simple README, Claude mentions removed from files (history rewrite of old blobs left to the user), storage moves on Ada.
 
 **Where things live.**
-- **Code:** GitHub `the-ronnie/anchor-breast-mri`, branch `master`.
-- **Laptop working copy:** `~/Music/Topic in Ai/anchor-breast-mri`. Quote the path: it has spaces.
-- **Laptop environments:**
-  - `~/anchor_work/nactenv` (Python 3.12: ANTsPy, idc-index, gradio, xlrd) for imaging, the demo and anything reading the NACT `.xls`;
-  - the system `python3` for the CPU analyses.
-  - Keep envs, downloads and `TMPDIR` out of `/tmp`, which is RAM. Cap heavy jobs with `systemd-run --user --property=MemoryMax=…`.
+- **Code:** GitHub `the-ronnie/anchor-breast-mri` (private for now), branch `master`. Clone with `gh repo clone the-ronnie/anchor-breast-mri`; restore `data/` from `data_small.tar` + `data_extra.tar` (HF or `/share1`) to rerun analyses.
+- **Laptop:** the working copy `~/Music/Topic in Ai/anchor-breast-mri` (path has spaces; the user may delete it, everything is on GitHub / backups). `~/anchor_work/nactenv` no longer exists: recreate an imaging env with `uv venv -p 3.12` + `requirements-imaging.txt` when needed. The system `python3` runs the analyses and the slide / paper figure scripts. Keep envs, downloads and `TMPDIR` out of `/tmp`, which is RAM.
 - **Ada:**
-  - Use the project account via `ssh ada2`. The project is at `~/anchor`; it is a copy, not a git clone, so update scripts with `scp`.
-  - The env `~/envs/anchor` works only on compute nodes.
-  - Submit jobs from `~/anchor`. The QoS allows 4 jobs at a time.
-- **Transfers:** big laptop ↔ Ada transfers only on the IIIT LAN; the VPN runs at about 0.1 MB/s.
-- **Ada gateway:** it resets connections (`kex_exchange_identification: Connection reset`) after a burst of logins. Reuse one connection:
+  - Use the project account via `ssh ada2`. The project is at `~/anchor`; it is a copy, not a git clone, with the old flat script names (`scripts/ada_*.sbatch`; in git they are `scripts/cluster/*.sbatch`). Update scripts with `scp`.
+  - The env `~/envs/anchor` works only on compute nodes. Submit jobs from `~/anchor`. `/home2` 66% full (18 GB free); bulky files are in `/share1` (never delete those archives).
+- **Transfers:** big laptop ↔ Ada transfers only on the IIIT LAN; the VPN runs at about 0.1 MB/s. Patient-derived data goes to HF / OneDrive only by the user's own upload.
+- **Ada gateway:** it resets connections after a burst of logins. Reuse one connection:
 
   ```bash
   ssh -o ControlMaster=auto -o ControlPath=~/.ssh/cm-ada2-%C -o ControlPersist=30m ada2
   ```
 
   In zsh, put the options in a bash array or write them out; zsh does not word-split `$VAR`.
-- **Demo:** run `~/anchor_work/nactenv/bin/python app/anchor_demo.py`, which opens a local page. It holds 9 real cases (`app/demo_cases/*.anchor.npz`). Rebuild them with `sbatch scripts/cluster/demo_export.sbatch` on Ada, copy `data/demo_run` back, then run `python3 scripts/demo_build.py`.
-- **Presentations:** the week 2 deck "ANCHOR project update 2" is an online slide deck kept outside the repo (link with the user).
+- **Demo:** `python app/anchor_demo.py` (needs gradio), local page with 9 real cases (`app/demo_cases/*.anchor.npz`).
+- **Presentations:** `slides/update1/` and `slides/update3/` (Beamer, metropolis, colours `1F4E79` / `2A9D8F`); update 2 is an online slide deck outside the repo.
 
 **Presentation map** (7 weekly updates; redistributed 20 Oct to fit round 5). The pre-decided plan is the original map of 19 Oct (commit `31eb1f1`); each deck = recap + that week's planned work, and its plan slide shows only the next week; **update 7 is a best-of final deck** that re-uses the strongest slides of all updates for impact.
 
