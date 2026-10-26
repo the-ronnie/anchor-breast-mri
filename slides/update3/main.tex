@@ -26,6 +26,7 @@
 \newcommand{\stat}[2]{\begin{minipage}[t]{\linewidth}\centering{\Huge\bfseries\color{anchorblue}#1}\\[3pt]{\small #2}\end{minipage}}
 \newcommand{\takeaway}[1]{\begin{beamercolorbox}[sep=6pt,rounded=true]{takeaway}#1\end{beamercolorbox}}
 \setbeamercolor{takeaway}{bg=anchorteal!14,fg=black}
+\newcommand{\sstat}[2]{{\Large\bfseries #1}\\[0pt]{\scriptsize #2}\\[7pt]}
 
 \title{When Can Surgery Be Safely Avoided?}
 \subtitle{MRI-based assessment of response to chemotherapy in breast cancer}
@@ -71,15 +72,17 @@
 
 % ================================================================ 2
 \begin{frame}{Recap: ANCHOR on I-SPY 2 (weeks 1--2)}
+\begin{columns}[c,onlytextwidth]
+\column{0.70\textwidth}
 \centering
-\includegraphics[width=\textwidth]{fig_pipeline.png}
-
-\vspace{4pt}
-\begin{columns}[T,onlytextwidth]
-\column{0.24\textwidth}\stat{0.846}{test AUROC (175 held-out patients)}
-\column{0.24\textwidth}\stat{\color{anchorteal}5.2\%}{residual cancers missed (target $\le$ 10\%)}
-\column{0.24\textwidth}\stat{\color{anchorteal}32\%}{cancer-free patients cleared for biopsy work-up}
-\column{0.24\textwidth}\stat{\color{anchorred}31\%}{missed by a standard (Youden) cut-off instead}
+\includegraphics[height=0.84\textheight]{fig_pipeline_paper.png}
+\column{0.28\textwidth}
+\renewcommand{\arraystretch}{1.0}
+\raggedright
+\sstat{\color{anchorblue}0.846}{test AUROC (175 held-out patients)}
+\sstat{\color{anchorteal}5.2\%}{residual cancers missed (target $\le$ 10\%)}
+\sstat{\color{anchorteal}32\%}{cancer-free patients cleared for biopsy work-up}
+\sstat{\color{anchorred}31\%}{missed by a standard (Youden) cut-off instead}
 \end{columns}
 \end{frame}
 
@@ -119,25 +122,25 @@ B1 tumour volume only & 0.719 & 34.1\% (24.0--45.4) & 63\% & \bad{broken} \\
 % ================================================================ 5
 \begin{frame}{The 14 residual cancers ANCHOR wrongly cleared}
 \centering
-\includegraphics[height=0.36\textheight]{ispy1_ISPY1_1128.png}\\[1pt]
-{\footnotesize Example (I-SPY 1, HR+/HER2+): residual cancer at surgery, yet no enhancement left in the tumour bed (yellow).\par}
-\vspace{6pt}
+\includegraphics[width=0.93\textwidth]{ispy1_ISPY1_1128.png}\\[-1pt]
+{\scriptsize Example (I-SPY 1, HR+/HER2+): residual cancer at surgery, yet no enhancement left in the tumour bed (yellow).\par}
+\vspace{5pt}
 \raggedright
 \begin{columns}[T,onlytextwidth]
 \column{0.50\textwidth}
-\head{What they look like}
-\begin{tight}\small
+{\color{anchorblue}\bfseries\small What they look like}\par\vspace{1pt}
+\begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
 \item \textbf{12 of 14} triple-negative or HR$-$/HER2+
 \item Almost invisible: bed residue $\le$ 0.06\,mL in \textbf{all 14}
 \item Registration failed in 3 of 14
-\end{tight}
-\column{0.46\textwidth}
-\head{How serious? (I-SPY 1, 8 misses)}
-\begin{tight}\small
+\end{itemize}
+\column{0.48\textwidth}
+{\color{anchorblue}\bfseries\small How serious? (I-SPY 1, 8 misses)}\par\vspace{1pt}
+\begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
 \item \bad{6 of 8} had substantial residual burden (RCB II--III)
 \item \bad{4 of 8} relapsed or died during follow-up
 \item Cleared is not a good-prognosis label: 5-year RFS 65\% vs 72\%
-\end{tight}
+\end{itemize}
 \end{columns}
 \end{frame}
 
