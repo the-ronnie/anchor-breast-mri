@@ -1,5 +1,5 @@
 % One-page project outline for the MNJ point of contact (idea and intended use only, no results). Build: latexmk -pdf project_outline.tex
-\documentclass[10pt]{article}
+\documentclass[11pt]{article}
 \usepackage[a4paper,margin=1.7cm,top=1.4cm,bottom=1.3cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -79,36 +79,8 @@ After chemotherapy given before surgery (neoadjuvant chemotherapy), many patient
 {\centering\scriptsize\color{black!55}Schematic drawing, not patient images. Yellow dashed line: where the tumour was before chemotherapy.\par}
 \begin{itemize}
 \item \textbf{Look where the tumour was.} After chemotherapy, scarring and inflammation can look like tumour and often mislead automatic tools. Instead, we line up the two scans and examine the area where the tumour originally was.
-\item \textbf{Test on other trials.} We build the system on public, anonymised trial data (I-SPY 2) and test it, without changing the cut-off (explained below), on trials with different scanners (I-SPY 1, NACT-Pilot). We also check each tumour subtype, review every cancer it would miss, and compare it with radiologists' reading of the same scans.
-\end{itemize}
-
-\section{What the score and the cut-off mean}
-Each patient gets a \textbf{score from 0 to 1}: the higher the score, the more likely it is that cancer remains. To turn the score into a decision we draw a line on this scale, the \textbf{cut-off}. Patients whose score falls below the line are flagged ``likely no cancer left''; everyone else goes to surgery as usual.
-
-\begin{center}
-\begin{tikzpicture}[x=0.95cm,y=1cm, dot/.style={circle, inner sep=0pt, minimum size=6.5pt}]
-\fill[anchorteal!14] (0,-0.5) rectangle (3.0,1.15);
-\draw[anchorblue, thick, dash pattern=on 3pt off 2pt] (3.0,-0.6) -- (3.0,1.45) node[right, font=\scriptsize\bfseries, anchorblue]{cut-off};
-\node[font=\scriptsize\bfseries, text=anchorteal!70!black, anchor=north west] at (0.05,1.12) {flagged for biopsy};
-\node[font=\scriptsize\bfseries, text=anchorblue, anchor=north east] at (10,1.12) {surgery as usual};
-\draw[black!50] (0,-0.6) -- (10,-0.6);
-\foreach \x in {0,10} \draw[black!50] (\x,-0.67) -- (\x,-0.53);
-\node[font=\scriptsize, anchor=north] at (0,-0.67) {0};
-\node[font=\scriptsize, anchor=north] at (10,-0.67) {1};
-\node[font=\scriptsize, anchor=north] at (5,-0.67) {score: how likely it is that cancer remains};
-\node[font=\scriptsize, anchor=east, align=right, text=anchorteal!70!black] at (-0.25,0.55) {no cancer left\\at surgery};
-\node[font=\scriptsize, anchor=east, align=right, text=anchorblue] at (-0.25,-0.15) {cancer remained\\at surgery};
-\foreach \x in {0.5,1.0,1.4,1.9,2.3,2.7,3.4,4.2,5.1,6.3} \node[dot, fill=anchorteal] at (\x,0.55) {};
-\foreach \x in {3.6,4.6,5.4,5.9,6.6,7.0,7.5,7.9,8.3,8.7,9.1,9.6} \node[dot, fill=anchorblue] at (\x,-0.15) {};
-\node[dot, fill=anchorblue, draw=red!80!black, line width=1.3pt, minimum size=8pt] at (1.7,-0.15) {};
-\node[draw=black!25, rounded corners=2pt, fill=white, font=\scriptsize, align=left, text width=38mm, anchor=west] at (10.5,0.35)
-  {\textbf{Illustration} (each dot is an imaginary patient, not data)\\[1pt] \textbullet{} 6 of 10 patients without cancer are flagged for biopsy\\ \textbullet{} 1 of 13 patients with cancer is \textcolor{red!80!black}{wrongly flagged} (ringed)};
-\end{tikzpicture}
-\end{center}
-\vspace{-8pt}
-\begin{itemize}
-\item \textbf{It is a trade-off.} Moving the line to the right flags more patients for biopsy, but lets more patients who still have cancer fall below it; moving it to the left is safer but flags fewer.
-\item \textbf{We place it for safety, not accuracy.} Using earlier patients whose pathology is known, we move the line as far right as possible while, \emph{on average}, no more than an agreed share of patients with remaining cancer fall below it. With a target of 1 in 10: of every 100 patients who still have cancer, about 10 or fewer would be wrongly flagged. The share is a clinical choice (1 in 20 is safer but flags fewer patients), and because it holds on average, small groups can do worse, so we check each tumour subtype separately.
+\item \textbf{Choose a cut-off.} Each patient gets a score of how likely it is that cancer remains, and patients below a cut-off are flagged ``likely no cancer left''. A higher cut-off flags more patients but lets more remaining cancers through. We set it on earlier patients with known pathology, aiming to keep the share of wrongly flagged patients near a target agreed in advance (for example about 1 in 10 of those who still have cancer), and then check whether this actually holds on other trials and in each tumour subtype.
+\item \textbf{Test on other trials.} We build the system on public, anonymised trial data (I-SPY 2) and test it, without changing the cut-off, on trials with different scanners (I-SPY 1, NACT-Pilot). We also review every cancer it would miss, and compare it with radiologists' reading of the same scans.
 \end{itemize}
 
 \section{How we expect it to be used}
