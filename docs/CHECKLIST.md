@@ -134,7 +134,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Final paper v2 (`paper/ANCHOR_report.pdf`, 20 pages, 43 DOI-verified references); [ ] fit to course format once known
 - [x] Reproducibility: requirements files, `REPRODUCE.md`, fresh-clone test (36 / 36 analysis scripts)
 - [x] Backups: Ada `/share1` + private HF (`Ekansh112/anchor-data`, `Ekansh112/anchor-models`), all sha256-verified; [ ] make repo + HF public (user)
-- [ ] MNJ: feedback + aggregate statistics from the assigned contact (email drafted 26 Oct); MNJ-adjusted threshold if numbers arrive
+- [ ] MNJ: feedback + aggregate statistics from the assigned contact (email + one-page outline sent 27 Oct; CC coordinator and all professors on every reply); MNJ-adjusted threshold if numbers arrive
 - [ ] Results 1 and 2; discussion ("the bar we do not yet clear")
 - [~] Final report: TRIPOD+AI / CLAIM map drafted (`reports/reporting_checklists.md`); report, talk, code release to do
 
