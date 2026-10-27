@@ -79,8 +79,14 @@ After chemotherapy given before surgery (neoadjuvant chemotherapy), many patient
 {\centering\scriptsize\color{black!55}Schematic drawing, not patient images. Yellow dashed line: where the tumour was before chemotherapy.\par}
 \begin{itemize}
 \item \textbf{Look where the tumour was.} After chemotherapy, scarring and inflammation can look like tumour and often mislead automatic tools. Instead, we line up the two scans and examine the area where the tumour originally was.
-\item \textbf{Set the cut-off around safety.} Rather than picking the score cut-off with the best accuracy, we set it on earlier patients with known pathology, aiming to keep the share of remaining cancers that are wrongly flagged near a pre-agreed target (e.g.\ about 1 in 10). We then check whether this holds on other trials and in each tumour subtype.
+\item \textbf{Set the cut-off around safety.} Rather than picking the score cut-off with the best accuracy, we set it on earlier patients with known pathology, aiming to keep the share of remaining cancers that are wrongly flagged near a pre-agreed target. We then check whether this holds on other trials and in each tumour subtype.
 \item \textbf{Test on other trials.} We build the system on public, anonymised trial data (I-SPY 2) and test it, without changing the cut-off, on trials with different scanners (I-SPY 1, NACT-Pilot). We also review every cancer it would miss, and compare it with radiologists' reading of the same scans.
+\end{itemize}
+
+\section{What it needs}
+\begin{itemize}
+\item \textbf{Routine data only:} breast contrast MRI at diagnosis and before surgery (one scan before contrast and at least one early scan after it) from standard clinical scanners, plus receptor status (hormone receptor and HER2).
+\item \textbf{No extra work after chemotherapy:} the tumour is outlined only on the scan at diagnosis (automatically or by a radiologist); the rest is automatic.
 \end{itemize}
 
 \section{How we expect it to be used}
