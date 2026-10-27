@@ -1,6 +1,6 @@
 % One-page project outline for the MNJ point of contact (idea and intended use only, no results). Build: latexmk -pdf project_outline.tex
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=1.8cm,top=1.5cm,bottom=1.4cm]{geometry}
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.7cm,top=1.4cm,bottom=1.3cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -16,7 +16,7 @@
 \definecolor{anchorgray}{HTML}{F2F4F7}
 \definecolor{bedyellow}{HTML}{F4C20D}
 \titleformat{\section}{\color{anchorblue}\normalsize\bfseries}{}{0pt}{}
-\titlespacing*{\section}{0pt}{8pt}{2pt}
+\titlespacing*{\section}{0pt}{6pt}{1pt}
 \setlist{nosep,leftmargin=1.2em,topsep=1pt,itemsep=1pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
@@ -41,7 +41,7 @@
 {\color{anchorblue}\Large\bfseries When Can Surgery Be Safely Avoided?}\\[2pt]
 {\large Using breast MRI to judge response to chemotherapy before surgery}\\[4pt]
 {\small Ekansh Goyal and Rohan Agarwal \textbullet{} Topics in AI for Healthcare, IIIT Hyderabad \textbullet{} Project outline}\par\vspace{1pt}
-{\color{anchorblue}\rule{\linewidth}{0.8pt}}
+{\color{anchorblue}\rule{\linewidth}{0.8pt}}\par\vspace{-10pt}
 
 \section{The clinical question}
 After chemotherapy given before surgery (neoadjuvant chemotherapy), many patients, especially those with triple-negative or HER2-positive disease, have no invasive cancer left when the breast is examined after surgery (a \emph{pathological complete response}). All of them still have surgery, because MRI alone cannot reliably tell who has no cancer left. Our project asks whether MRI taken before and after chemotherapy can pick out the patients who \emph{most likely} have no cancer left, so that they could be considered for a targeted biopsy first.
@@ -78,16 +78,43 @@ After chemotherapy given before surgery (neoadjuvant chemotherapy), many patient
 \vspace{-6pt}
 {\centering\scriptsize\color{black!55}Schematic drawing, not patient images. Yellow dashed line: where the tumour was before chemotherapy.\par}
 \begin{itemize}
-\item \textbf{Look where the tumour was.} After chemotherapy, scarring and inflammation can look like tumour, and automatic tools often mistake them for cancer. Instead, we line up the scan at diagnosis with the scan after chemotherapy and examine the area where the tumour originally was.
-\item \textbf{Set the cut-off for safety, not accuracy.} Using earlier patients with known pathology, we choose the score cut-off so that, on average, only a small share of remaining cancers, agreed in advance (for example 1 in 10), would be wrongly labelled ``likely no cancer left''.
-\item \textbf{Test on other trials.} We build the system on public, anonymised trial data (I-SPY 2) and test it, without changing the cut-off, on other trials with different scanners (I-SPY 1 and NACT-Pilot). We also check each tumour subtype separately, look at every cancer it would miss, and compare it with radiologists' reading of the same scans.
+\item \textbf{Look where the tumour was.} After chemotherapy, scarring and inflammation can look like tumour and often mislead automatic tools. Instead, we line up the two scans and examine the area where the tumour originally was.
+\item \textbf{Test on other trials.} We build the system on public, anonymised trial data (I-SPY 2) and test it, without changing the cut-off (explained below), on trials with different scanners (I-SPY 1, NACT-Pilot). We also check each tumour subtype, review every cancer it would miss, and compare it with radiologists' reading of the same scans.
+\end{itemize}
+
+\section{What the score and the cut-off mean}
+Each patient gets a \textbf{score from 0 to 1}: the higher the score, the more likely it is that cancer remains. To turn the score into a decision we draw a line on this scale, the \textbf{cut-off}. Patients whose score falls below the line are flagged ``likely no cancer left''; everyone else goes to surgery as usual.
+
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=1cm, dot/.style={circle, inner sep=0pt, minimum size=6.5pt}]
+\fill[anchorteal!14] (0,-0.5) rectangle (3.0,1.15);
+\draw[anchorblue, thick, dash pattern=on 3pt off 2pt] (3.0,-0.6) -- (3.0,1.45) node[right, font=\scriptsize\bfseries, anchorblue]{cut-off};
+\node[font=\scriptsize\bfseries, text=anchorteal!70!black, anchor=north west] at (0.05,1.12) {flagged for biopsy};
+\node[font=\scriptsize\bfseries, text=anchorblue, anchor=north east] at (10,1.12) {surgery as usual};
+\draw[black!50] (0,-0.6) -- (10,-0.6);
+\foreach \x in {0,10} \draw[black!50] (\x,-0.67) -- (\x,-0.53);
+\node[font=\scriptsize, anchor=north] at (0,-0.67) {0};
+\node[font=\scriptsize, anchor=north] at (10,-0.67) {1};
+\node[font=\scriptsize, anchor=north] at (5,-0.67) {score: how likely it is that cancer remains};
+\node[font=\scriptsize, anchor=east, align=right, text=anchorteal!70!black] at (-0.25,0.55) {no cancer left\\at surgery};
+\node[font=\scriptsize, anchor=east, align=right, text=anchorblue] at (-0.25,-0.15) {cancer remained\\at surgery};
+\foreach \x in {0.5,1.0,1.4,1.9,2.3,2.7,3.4,4.2,5.1,6.3} \node[dot, fill=anchorteal] at (\x,0.55) {};
+\foreach \x in {3.6,4.6,5.4,5.9,6.6,7.0,7.5,7.9,8.3,8.7,9.1,9.6} \node[dot, fill=anchorblue] at (\x,-0.15) {};
+\node[dot, fill=anchorblue, draw=red!80!black, line width=1.3pt, minimum size=8pt] at (1.7,-0.15) {};
+\node[draw=black!25, rounded corners=2pt, fill=white, font=\scriptsize, align=left, text width=38mm, anchor=west] at (10.5,0.35)
+  {\textbf{Illustration} (each dot is an imaginary patient, not data)\\[1pt] \textbullet{} 6 of 10 patients without cancer are flagged for biopsy\\ \textbullet{} 1 of 13 patients with cancer is \textcolor{red!80!black}{wrongly flagged} (ringed)};
+\end{tikzpicture}
+\end{center}
+\vspace{-8pt}
+\begin{itemize}
+\item \textbf{It is a trade-off.} Moving the line to the right flags more patients for biopsy, but lets more patients who still have cancer fall below it; moving it to the left is safer but flags fewer.
+\item \textbf{We place it for safety, not accuracy.} Using earlier patients whose pathology is known, we move the line as far right as possible while, \emph{on average}, no more than an agreed share of patients with remaining cancer fall below it. With a target of 1 in 10: of every 100 patients who still have cancer, about 10 or fewer would be wrongly flagged. The share is a clinical choice (1 in 20 is safer but flags fewer patients), and because it holds on average, small groups can do worse, so we check each tumour subtype separately.
 \end{itemize}
 
 \section{How we expect it to be used}
 \begin{itemize}
-\item \textbf{Who:} patients finishing neoadjuvant chemotherapy who had breast MRI at diagnosis and again before surgery.
-\item \textbf{When:} after the pre-surgery MRI, next to the radiologist's report, before surgery is planned.
-\item \textbf{What it gives:} one of the two outcomes above, together with the images showing the marked area, so the radiologist can see what the score is based on.
+\item \textbf{Who and when:} patients finishing neoadjuvant chemotherapy with breast MRI at diagnosis and before surgery; used after the pre-surgery MRI, next to the radiologist's report, before surgery is planned.
+\item \textbf{What it gives:} one of the two outcomes above, with images of the marked area so the radiologist can see what the score is based on.
 \item \textbf{What it does not do:} it never decides on its own. It only picks out patients who may benefit from a biopsy; whether surgery could be avoided depends on the biopsy result and the clinical team, ideally within a clinical study.
 \item \textbf{At a new hospital:} scanners and patients differ, so the cut-off is first re-checked on a modest number of local patients whose pathology is known.
 \end{itemize}
