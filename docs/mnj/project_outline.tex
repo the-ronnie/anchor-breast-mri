@@ -1,6 +1,6 @@
-% One-page project outline for the MNJ point of contact (idea and plan only, no results). Build: latexmk -pdf project_outline.tex
+% One-page project outline for the MNJ point of contact (idea and intended use only, no results). Build: latexmk -pdf project_outline.tex
 \documentclass[11pt]{article}
-\usepackage[a4paper,margin=1.8cm,top=1.5cm,bottom=1.5cm]{geometry}
+\usepackage[a4paper,margin=1.8cm,top=1.5cm,bottom=1.4cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
@@ -8,63 +8,91 @@
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{anchorblue}{HTML}{1F4E79}
 \definecolor{anchorteal}{HTML}{2A9D8F}
 \definecolor{anchorgray}{HTML}{F2F4F7}
+\definecolor{bedyellow}{HTML}{F4C20D}
 \titleformat{\section}{\color{anchorblue}\normalsize\bfseries}{}{0pt}{}
-\titlespacing*{\section}{0pt}{9pt}{3pt}
-\setlist{nosep,leftmargin=1.2em,topsep=1pt}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\setlist{nosep,leftmargin=1.2em,topsep=1pt,itemsep=1pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
 \pagestyle{empty}
 
+% Schematic breast MRI slices for the diagram (drawn shapes, not patient images)
+\tikzset{
+  scan/.pic={
+    \fill[black, rounded corners=3pt] (-1.1,-1.1) rectangle (1.1,1.1);
+    \fill[gray!45] (-0.95,-1.1) arc[start angle=180, end angle=0, x radius=0.95, y radius=1.85];
+    \fill[gray!70] (-0.95,-1.1) rectangle (0.95,-0.92);
+  },
+  tumour/.pic={\fill[white] plot[smooth cycle, tension=0.8] coordinates {(0.38,0.05) (0.22,0.33) (-0.12,0.36) (-0.36,0.10) (-0.28,-0.22) (0.05,-0.34) (0.32,-0.22)};},
+  bed/.pic={\draw[bedyellow, line width=1.3pt, dash pattern=on 2.5pt off 1.5pt] plot[smooth cycle, tension=0.8] coordinates {(0.50,0.06) (0.30,0.45) (-0.16,0.48) (-0.48,0.13) (-0.38,-0.31) (0.07,-0.46) (0.43,-0.30)};},
+  steplabel/.style={font=\footnotesize, align=center, text width=28mm, anchor=north},
+  box/.style={draw=anchorblue, fill=anchorgray, rounded corners=3pt, align=left, font=\footnotesize, inner sep=4pt},
+  arr/.style={-{Stealth[length=2.2mm]}, anchorblue, thick},
+}
+
 \begin{document}
 
 {\color{anchorblue}\Large\bfseries When Can Surgery Be Safely Avoided?}\\[2pt]
-{\large MRI-based assessment of response to neoadjuvant chemotherapy in breast cancer}\\[4pt]
-{\small Ekansh Goyal and Rohan Agarwal \textbullet{} Topics in AI for Healthcare, IIIT Hyderabad \textbullet{} Project outline}\par\vspace{2pt}
+{\large Using breast MRI to judge response to chemotherapy before surgery}\\[4pt]
+{\small Ekansh Goyal and Rohan Agarwal \textbullet{} Topics in AI for Healthcare, IIIT Hyderabad \textbullet{} Project outline}\par\vspace{1pt}
 {\color{anchorblue}\rule{\linewidth}{0.8pt}}
 
-\section{Clinical question}
-After neoadjuvant chemotherapy (NAC), a substantial share of patients, particularly with triple-negative and HER2-positive disease, have no invasive cancer left at surgery (pathological complete response, pCR). All of them still undergo surgery, because imaging alone cannot reliably exclude residual disease. We ask whether breast MRI before and after NAC can identify a subset of patients who are \emph{likely} to have achieved pCR, so that they could be considered for a targeted biopsy work-up. The aim is a triage aid that supports this decision, not a replacement for pathology or surgery.
+\section{The clinical question}
+After chemotherapy given before surgery (neoadjuvant chemotherapy), many patients, especially those with triple-negative or HER2-positive disease, have no invasive cancer left when the breast is examined after surgery (a \emph{pathological complete response}). All of them still have surgery, because MRI alone cannot reliably tell who has no cancer left. Our project asks whether MRI taken before and after chemotherapy can pick out the patients who \emph{most likely} have no cancer left, so that they could be considered for a targeted biopsy first.
 
-\section{Proposed approach}
+\section{How it works}
 \begin{center}
-\begin{tikzpicture}[node distance=4mm, every node/.style={font=\small}, box/.style={draw=anchorblue, fill=anchorgray, rounded corners=2pt, align=center, minimum height=11mm, text width=28.5mm, inner sep=3pt}, >={Stealth[length=2mm]}]
-\node[box] (a) {DCE-MRI before\\and after NAC};
-\node[box, right=of a] (b) {Register the two\\scans};
-\node[box, right=of b] (c) {Carry the original\\tumour outline\\forward as the\\\emph{tumour bed}};
-\node[box, right=of c] (d) {Score residual\\enhancement in the bed\\+ subtype};
-\node[box, right=of d, draw=anchorteal, fill=anchorteal!12] (e) {Calibrated threshold:\\biopsy work-up\\or surgery};
-\foreach \x/\y in {a/b, b/c, c/d, d/e} \draw[->, anchorblue, thick] (\x) -- (\y);
+\begin{tikzpicture}[x=1cm,y=1cm]
+% 1: at diagnosis
+\pic at (0,0) {scan}; \pic at (0.12,-0.05) {tumour};
+\node[steplabel] at (0,-1.25) {\textbf{1} \textbullet{} MRI at diagnosis};
+% 2: after chemotherapy
+\pic at (2.85,0) {scan}; \fill[white!75!gray] (2.99,0.0) circle (0.07);
+\node[steplabel] at (2.85,-1.25) {\textbf{2} \textbullet{} MRI after\\chemotherapy};
+% 3: where the tumour was
+\pic at (5.7,0) {scan}; \fill[white!75!gray] (5.84,0.0) circle (0.07); \pic at (5.82,-0.05) {bed};
+\node[steplabel] at (5.7,-1.25) {\textbf{3} \textbullet{} Line up the scans and mark where the tumour was};
+\draw[arr] (1.15,0) -- (1.7,0);
+\draw[arr] (4.0,0) -- (4.55,0);
+% 4: score
+\node[box, text width=36mm, anchor=west] (s) at (7.45,0) {\textbf{4} \textbullet{} One score from:\\[2pt]
+  \textbullet{} tissue still lighting up with contrast in the marked area\\
+  \textbullet{} tumour subtype\\
+  \textbullet{} a neural network comparing the area on both scans};
+\draw[arr] (6.85,0) -- (s.west);
+% 5: two outcomes
+\node[box, draw=anchorteal, fill=anchorteal!12, text width=36mm, anchor=west] (yes) at (11.95,0.95)
+  {\textbf{Low score: likely no cancer left}\\ $\rightarrow$ targeted biopsy of the marked area};
+\node[box, draw=anchorblue, fill=anchorblue!8, text width=36mm, anchor=west] (no) at (11.95,-0.95)
+  {\textbf{High score: cancer may remain}\\ $\rightarrow$ standard surgery, as today};
+\draw[arr, anchorteal] (s.east) -- ++(0.35,0) |- (yes.west);
+\draw[arr] (s.east) -- ++(0.35,0) |- (no.west);
 \end{tikzpicture}
 \end{center}
-\vspace{-2pt}
+\vspace{-6pt}
+{\centering\scriptsize\color{black!55}Schematic drawing, not patient images. Yellow dashed line: where the tumour was before chemotherapy.\par}
 \begin{itemize}
-\item \textbf{Follow the tumour bed.} Rather than segmenting the tumour on the post-treatment scan, where automatic tools often mistake treatment-related enhancement for tumour, we register the pre-treatment scan to the post-treatment scan and look at the region where the tumour originally was.
-\item \textbf{Combine simple and learned features.} Volumetric enhancement measures inside the bed and receptor subtype are combined with a 3D neural network that compares the bed on the two scans.
-\item \textbf{Calibrated decision.} The decision threshold is set with a statistical calibration method (conformal risk control), so that the expected share of residual cancers that are missed stays at a target fixed in advance (for example 10\%), instead of choosing a cut-off by accuracy.
+\item \textbf{Look where the tumour was.} After chemotherapy, scarring and inflammation can look like tumour, and automatic tools often mistake them for cancer. Instead, we line up the scan at diagnosis with the scan after chemotherapy and examine the area where the tumour originally was.
+\item \textbf{Set the cut-off for safety, not accuracy.} Using earlier patients with known pathology, we choose the score cut-off so that, on average, only a small share of remaining cancers, agreed in advance (for example 1 in 10), would be wrongly labelled ``likely no cancer left''.
+\item \textbf{Test on other trials.} We build the system on public, anonymised trial data (I-SPY 2) and test it, without changing the cut-off, on other trials with different scanners (I-SPY 1 and NACT-Pilot). We also check each tumour subtype separately, look at every cancer it would miss, and compare it with radiologists' reading of the same scans.
 \end{itemize}
 
-\section{Data and evaluation}
+\section{How we expect it to be used}
 \begin{itemize}
-\item Public, de-identified trial datasets from The Cancer Imaging Archive (I-SPY 2, I-SPY 1 and the NACT-Pilot cohort), with pathology at surgery as the reference.
-\item Development on one cohort and testing on the others with the threshold kept fixed, to see how well the approach transfers across scanners and protocols.
-\item Analysis by tumour subtype, a review of the residual cancers that would be missed, and a comparison with radiologists' response assessment.
-\item How the threshold should be re-checked before use at a new hospital with a different patient mix and MRI protocol.
-\end{itemize}
-
-\section{Where clinical input would help}
-\begin{itemize}
-\item Whether a ``likely pCR $\rightarrow$ targeted biopsy'' pathway is realistic in practice, and what share of missed residual disease would be acceptable for it.
-\item Subtypes or situations (e.g.\ multifocal disease, nodal involvement, clip placement) where such an approach should not be used.
-\item How MRI is typically used during NAC (timing of scans, DCE protocol), so that the method matches real practice.
+\item \textbf{Who:} patients finishing neoadjuvant chemotherapy who had breast MRI at diagnosis and again before surgery.
+\item \textbf{When:} after the pre-surgery MRI, next to the radiologist's report, before surgery is planned.
+\item \textbf{What it gives:} one of the two outcomes above, together with the images showing the marked area, so the radiologist can see what the score is based on.
+\item \textbf{What it does not do:} it never decides on its own. It only picks out patients who may benefit from a biopsy; whether surgery could be avoided depends on the biopsy result and the clinical team, ideally within a clinical study.
+\item \textbf{At a new hospital:} scanners and patients differ, so the cut-off is first re-checked on a modest number of local patients whose pathology is known.
 \end{itemize}
 
 \vfill
-{\footnotesize\color{black!60} This is a course research project. It uses only public, de-identified data and is not a clinical tool.}
+{\footnotesize\color{black!60} A course research project using only public, anonymised data; not a clinical tool.}
 
 \end{document}
