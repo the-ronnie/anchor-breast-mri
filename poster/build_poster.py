@@ -201,8 +201,8 @@ for i, (lab, col) in enumerate((("Clear", TEAL), ("Defer", C("B7791F")), ("Surge
 # ------------------------------------------------------------------ WHAT WE LEARNED (text)
 pic("results.png", 17.98, 14.4, w=6.9)
 learned = [("Site-specific features break.", "Background enhancement of normal tissue (BPE) broke on a new trial; we dropped it."),
-           ("The Siamese network adds little.", [("Accuracy ", {}), ("\u2191", {"color": TEAL, "bold": True}), (". Patients cleared: no change.", {})]),
-           ("Limits.", [("Cleared patients still need a biopsy. Protection ", {}), ("\u2193", {"color": RED, "bold": True}), (" for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.", {})])]
+           ("The Siamese network adds little.", "More accuracy, but no more patients cleared."),
+           ("Limits.", "Cleared patients still need a biopsy. Weaker for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.")]
 paras = []
 for lead, rest in learned:
     paras.append([(lead, {"bold": True, "color": MAROON, "size": 22})])
@@ -219,7 +219,7 @@ tb(27.9, 9.4, 4.3, 0.9, ["patients with no cancer left cleared for biopsy work-u
 tb(25.8, 10.3, 6.35, 0.7, ["6 of 115 cancers missed. New trial (I-SPY 1): 18 of 30 cleared, 8 of 82 missed."], size=18, bold=True, color=MAROON)
 tb(25.6, 11.2, 6.7, 0.5, ["What’s next"], size=24, color=MAROON, bold=True)
 nxt = ["Run inside hospitals, with ethics approval; scans stay on site.", "Test outside the US trial network, on other scanners.",
-       "Pair with a biopsy in a prospective study.", [("\u2191", {"color": TEAL, "bold": True, "size": 24}), (" Protection for triple-negative and HER2+ tumours.", {})]]
+       "Pair with a biopsy in a prospective study.", "Improve protection for triple-negative and HER2+ tumours."]
 for i, t in enumerate(nxt):
     y = 11.85 + i * 1.0
     numbered(25.6, y + 0.03, i + 1, size=0.5, fs=20)
