@@ -232,10 +232,9 @@ by_id[57].top = Inches(16.4)
 tb(25.51, 17.0, 6.9, 1.2, [[("Clinical partner: ", {"bold": True}), ("MNJ Institute of Oncology", {})],
                             [("Data: ", {"bold": True}), ("I-SPY 2, I-SPY 1, NACT-Pilot (TCIA); MAMA-MIA tumour masks", {})]], size=18, space_after=3)
 by_id[58].top = Inches(18.4)
-tb(25.51, 19.05, 6.9, 2.8, ["Angelopoulos et al. Conformal risk control. ICLR 2024.", "Li et al. Multi-feature MRI, I-SPY 2. npj Breast Cancer 2020.",
-                            "Hylton et al. MRI response prediction. Radiology 2012.", "Garrucho et al. MAMA-MIA dataset. Sci Data 2025.",
-                            "Isensee et al. nnU-Net. Nature Methods 2021.", "He et al. Deep residual learning. CVPR 2016.",
-                            "Kuerer et al. Eliminating breast surgery. Lancet Oncol 2022.", "Pfob et al. Vacuum-assisted biopsy. J Clin Oncol 2022."], size=16, space_after=2)
+tb(25.51, 19.05, 6.9, 2.85, ["Angelopoulos et al. Conformal risk control. ICLR 2024.", "He et al. Deep residual learning. CVPR 2016.",
+                             "Li et al. Multi-feature MRI. npj Breast Cancer 2020.", "Garrucho et al. MAMA-MIA dataset. Sci Data 2025.",
+                             "Kuerer et al. Omitting surgery. Lancet Oncol 2022.", "Pfob et al. Vacuum-assisted biopsy. J Clin Oncol 2022."], size=18, space_after=3)
 retext(by_id[3], "Ekansh Goyal, Rohan Agarwal", size=28)
 tb(17.0, 22.55, 9.0, 0.6, ["Research prototype, not for clinical use."], size=24, color=MAROON, bold=True)
 
