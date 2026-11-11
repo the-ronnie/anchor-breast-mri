@@ -208,7 +208,7 @@ for lead, rest in learned:
     paras.append([(lead, {"bold": True, "color": MAROON, "size": 22})])
     paras.append([(rest, {})])
     paras.append([(" ", {"size": 8})])
-tb(17.98, 17.95, 6.95, 4.0, paras, size=20, space_after=0)
+tb(17.98, 18.05, 6.95, 3.9, paras, size=20, space_after=0)
 
 # ------------------------------------------------------------------ IMPACT AND WHAT'S NEXT
 tb(25.51, 7.75, 6.9, 0.8, ["Who benefits: patients, and the teams caring for them."], size=20)
