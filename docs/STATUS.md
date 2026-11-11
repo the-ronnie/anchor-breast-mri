@@ -1,4 +1,4 @@
-# STATUS (last updated Mon 26 Oct 2026)
+# STATUS (last updated Wed 11 Nov 2026)
 
 **Owner from 16 Oct: Ekansh** (Rohan did Tiers 0–4 on 12–14 Oct, see [HANDOFF_NOTES.md](history/HANDOFF_NOTES.md)); a teammate continues from GitHub from late October. The formal report is due **end of November 2026**. An MNJ point of contact was assigned on 26 Oct (see "MNJ" below); patient-level MNJ data is not expected within the course and nothing depends on it.
 
@@ -21,7 +21,7 @@
 1. **Update 4** (next week): Beamer like update 3, following the presentation map below: NACT-Pilot external test (E2), decision curves + re-split variance (from `reports/tier4_final.md`), recertification + online monitoring (A1), label-free transportability screen (A6). Its plan slide shows only week 5. Rules: each deck shows only that week's planned work, and nothing about MNJ goes in plans.
 2. **MNJ:** contact Dr Mrunalini ("MRI Based Assessment of Chemo response"). **Email sent 27 Oct** by Ekansh, with the one-page outline [docs/mnj/project_outline.pdf](mnj/project_outline.pdf) (idea, approach, intended use; no results, the paper was deliberately not attached). It asks for feedback (is a biopsy-first pathway realistic at MNJ, acceptable miss share) and **aggregate** information only (subtype and age mix, pCR rate, scanner and DCE protocol, MRI timing / volume). Course rule: the course coordinator and **all course professors must be CC'd on every email with the POC** (always reply-all); POC contact is for progress, feedback and next-step guidance at her convenience, so accept a meeting if she offers one. Share progress with her gradually, in step with the weekly updates. If numbers arrive: compute an MNJ-adjusted threshold with the S2 / H8 mix weighting (`scripts/s2_subtype_mix.py`, `scripts/h8_age.py`) and check protocol compatibility. If she says MNJ does not biopsy after chemotherapy: expected (omission is trial-only worldwide; see Kuerer 2022, Pfob 2022, RESPONDER in the paper); frame ANCHOR as the imaging step that selects who is biopsied, and ask where an MRI response score would help most. Patient data only with ethics approval (protocol: `reports/h7_mnj_protocol.md`).
 3. **Paper:** fit to the course format / page limit once known; confirm author list and partner line.
-4. **Wording:** README and paper still say "guarantee" in places; the user prefers "controls the expected miss rate at 10%" (the email and update 3 already use "target"). Tone down when next editing.
+4. **Wording: done 11 Nov** in the README, paper (PDF rebuilt, 19 pages), the evidence / pipeline figures and the demo: "guarantee" and "certified" became target wording ("the threshold is set so the expected miss rate stays at a pre-set 10% target"). Experiment reports and pre-registrations keep their original wording on purpose (they are dated records). New text should use the target wording.
 5. **Public release (user, later):** make the GitHub repo and both HF repos public (HF data repo preferably gated); then update the "private … on request" wording in README ("Data and weights") and REPRODUCE.md.
 6. **Small fixes:** the 14 images in `reports/failures/` carry a misleading "nnU-Net red" title (crops have no nnU-Net mask); `scripts/render_failures.py` is fixed, but re-rendering needs the crops (on Ada: `tar xf` `crops_ispy2.tar` / `crops_ispy1.tar` from `/share1`). The local branch `backup/pre-msg-rewrite` (old commit messages) can be deleted.
 
@@ -54,7 +54,7 @@
 | 4 | Deploying at a new hospital | E2 NACT-Pilot external test, decision curves and re-split variance, A1 recertification + online monitoring, A6 label-free transportability screen (4 items, as on the update-3 plan slide). No MNJ content |
 | 5 | Four visits and segmentation (+ deployment items moved from 4) | C1 registration-QC deferral, A4 false-omission rate, A5 biopsy pathway; B3 segmentation-shift curve, B1 / B2 phenotypes, B4 staged 12-week rule + H3 robustness, v2 (pre-registered) with E9 "split luck" and G7, B5 four-visit CNN, **H4 post-treatment segmenter** |
 | 6 | Robustness and honesty | A3 / C3 / E3 / H2 subgroups, X8 synthetic shifts, P4 abbreviated protocol, **R1 ANCHOR vs radiologist**, X5 / X5b interpretability, H6 prognosis, negatives (A2, A7, B5, X6, N10, C3b, D3), F1 statistics + numbers audit |
-| 7 (final) | The whole story | Problem → the guarantee in one picture (evidence plot) → pipeline on a real patient (`fig_pipeline.png`) → **live demo** → three headline findings (segmenters fail after chemo; ANCHOR + radiologist 2/82; fully automatic) → how a new hospital adopts it (H7) → honest limits (NPV ≈ 0.7, uneven subgroups) → future work |
+| 7 (final) | The whole story | Problem → the miss-rate target in one picture (evidence plot) → pipeline on a real patient (`fig_pipeline.png`) → **live demo** → three headline findings (segmenters fail after chemo; ANCHOR + radiologist 2/82; fully automatic) → how a new hospital adopts it (H7) → honest limits (NPV ≈ 0.7, uneven subgroups) → future work |
 
 ## What the project shows (19 Oct)
 
@@ -66,7 +66,7 @@
 2. **Segmenters fail after chemotherapy.** The MAMA-MIA nnU-Net calls "tumour" in 90–93% of pCR patients at T3; its Dice against FTV collapses from 0.64 to 0.008 across visits. ANCHOR models the tumour bed instead.
 3. **It matches current practice.**
    - At equal yield, ANCHOR misses as many residual cancers as a radiologic complete response.
-   - Requiring both to agree misses 2/82 (NPV 0.82) and inherits the guarantee (R1).
+   - Requiring both to agree misses 2/82 (NPV 0.82) and its miss rate is bounded by ANCHOR's (R1).
 4. **The deployment toolkit works:**
    - local recertification needs about 30 labelled patients (A1);
    - an anytime-valid monitor (A1);
@@ -74,12 +74,12 @@
    - registration-QC deferral (C1);
    - the staged 12-week rule, which held on 3 cohorts (B4, v2, G7).
 5. **It is robust to acquisition shifts:**
-   - synthetic noise, blur, resolution, enhancement and timing shifts never break the guarantee (X8);
-   - the abbreviated protocol (no late phase) keeps the guarantee (P4).
+   - synthetic noise, blur, resolution, enhancement and timing shifts never push the miss rate above target (X8);
+   - the abbreviated protocol (no late phase) keeps the miss rate within target (P4).
 
 **Weak or limited:**
 - **NPV is about 0.7**, so the rule is a triage to biopsy, not an omission rule. The misses are mostly RCB II–III (C5).
-- **Protection is uneven.** TN / HER2+ patients and Siemens / Philips scanners are protected less well (A3, C3, E3). Per-group guarantees cost most of the yield, and no subgroup has enough residual cases for a precise FNR (F1).
+- **Protection is uneven.** TN / HER2+ patients and Siemens / Philips scanners are protected less well (A3, C3, E3). Per-group thresholds cost most of the yield, and no subgroup has enough residual cases for a precise FNR (F1).
 - **Image models add AUROC, not certified yield.** This holds for the Siamese CNN, the four-visit CNN (B5), MedicalNet initialisation (X6) and decision-focused training (A2). It is consistent with LIMA.
 - **Trajectory features do not robustly raise yield** (E9: +0.6 points over 200 re-splits). v2's +10 points on the frozen test split was split luck.
 - **A single split is a weak signal.** Certified yield varies 23–52% across re-splits of 175 patients.
@@ -104,7 +104,7 @@
 | **E2** NACT-Pilot ([e2_summary.md](../reports/e2_summary.md)) | Pre-registered: 0/41 missed (CI 0–0.086) for ANCHOR; only 5 pCR, so no yield estimate |
 | **G7** v2 on NACT ([g7_summary.md](../reports/g7_summary.md)) | Pre-registered: v2 1/41 missed; TN guard same on NACT (costs 5 cal points); staged rule 1/41 |
 | **R1** radiologist ([r1_summary.md](../reports/r1_summary.md)) | Matched yield: 6/82 misses each; both agree: 2/82, NPV 0.82; automated volume change beats radiologist diameter change at T1 / T2 |
-| **F1** statistics ([f1_summary.md](../reports/f1_summary.md)) | v2 vs frozen p = 0.21; under-confident (slope 1.3–1.7); external guarantee only up to α = 0.10; subgroup FNRs descriptive (≥ 62 residual cases needed for a 0.20 bound) |
+| **F1** statistics ([f1_summary.md](../reports/f1_summary.md)) | v2 vs frozen p = 0.21; under-confident (slope 1.3–1.7); external miss rate within target only up to α = 0.10; subgroup FNRs descriptive (≥ 62 residual cases needed for a 0.20 bound) |
 | **H2 / H3** ([h2_h3_summary.md](../reports/h2_h3_summary.md)) | Pre-registered, 200 re-splits. Staged 12-week rule robust (FNR 0.096, 10% of pCR certified at T2, yield −0.1). Treatment class matters through subtype (HER2-targeted 0.16; immunotherapy 0/33 held out); **age ≥ 60 a new weak spot (0.16) not explained by subtype**; Asian 0.17 (37 residual, partly HER2-enriched); Black 0.07 |
 | **H8** women ≥ 60 ([h8_summary.md](../reports/h8_summary.md)) | Pre-registered. Smaller residual tumours (bed residue 0.25 vs 0.52 mL) and lower BPE, so lower scores. Age-mix-weighted CRC (label-free) keeps FNR ≤ 0.10 in older populations (pooled 0.104–0.108); within-group weakness remains |
 | **H1** automatic outline ([h1_summary.md](../reports/h1_summary.md)) | Pre-registered. nnU-Net T0 outline instead of expert (Dice 0.83–0.86): drop-in frozen ANCHOR cal FNR 0.097, 32% vs 33% cleared; I-SPY 1 8/82 missed (same as expert), NACT 2/41. All criteria met: no expert outline needed |
@@ -114,14 +114,14 @@
 | Numbers audit ([audit_2026-10-19.md](../reports/audit_2026-10-19.md)) | 35 scripts re-run: tables reproduce; 27/27 headline numbers verified |
 | **E9** re-splits ([e9_summary.md](../reports/e9_summary.md)) | Pre-registered, 200 re-splits: trajectory gain +0.6 points; yield range 23–52%; mean FNR = α |
 
-### Deployment and guarantees
+### Deployment and the miss-rate target
 | Item | Result |
 |---|---|
-| **A1** recertification + monitoring ([a1_summary.md](../reports/a1_summary.md)) | About 20–30 labelled local patients restore the broken guarantee (0.22 → 0.085); the monitor flags a broken guarantee within about 70 patients |
-| **A6** transportability ([a6_summary.md](../reports/a6_summary.md)) | A label-free screen keeps the guarantee but over-flags definition-shifted features |
+| **A1** recertification + monitoring ([a1_summary.md](../reports/a1_summary.md)) | About 20–30 labelled local patients restore a broken miss rate (0.22 → 0.085); the monitor flags a miss rate above target within about 70 patients |
+| **A6** transportability ([a6_summary.md](../reports/a6_summary.md)) | A label-free screen keeps the miss rate within target but over-flags definition-shifted features |
 | **A4** false-omission ([a4_summary.md](../reports/a4_summary.md)) | NPV ≥ 0.85–0.90 is reachable only for 4–9% of pCR patients; breaks under shift |
 | **A5** biopsy pathway ([a5_summary.md](../reports/a5_summary.md)) | ANCHOR + 50%-sensitive biopsy: 2–4% pathway miss, 13–21 biopsies / 100, sparing 10–15 surgeries / 100 |
-| **A8** three-way decision ([a8_summary.md](../reports/a8_summary.md)) | Joint LTT guarantee valid; the high-probability rule transfers (I-SPY 1 0.073) |
+| **A8** three-way decision ([a8_summary.md](../reports/a8_summary.md)) | Joint LTT control valid; the high-probability rule transfers (I-SPY 1 0.073) |
 | **A3** per-subtype ([a3_summary.md](../reports/a3_summary.md)) | Mondrian + OOF calibration works inside I-SPY 2 (14% cleared) but does not transfer |
 | **S2** subtype mix ([s2_summary.md](../reports/s2_summary.md)) | Pre-registered: mix shift pushes FNR to 0.11–0.12; label-free mix weighting restores ≤ 0.10 for ≤ 4 points; the I-SPY 1 shortfall is within-subtype |
 | **C1** registration QC ([c1_summary.md](../reports/c1_summary.md)) | Defer if warped-VOI Dice < 0.1: I-SPY 1 FNR 0.098 → 0.073 |
@@ -134,7 +134,7 @@
 |---|---|
 | **B1–B4** ([b_summary.md](../reports/b_summary.md)) | 865/865, 0 errors. Segmenter false tumour in pCR 100 → 96 → 93 → 90% across visits; 4 trajectory phenotypes (9–46% pCR); the joint staged rule certifies 18% of pCR at 12 weeks (cal halves; 10% on test). The yield gain from trajectory features was **not** confirmed by E9 |
 | **B5** four-visit CNN ([b5_summary.md](../reports/b5_summary.md)) | No gain over its T0 + T3 control; transfers worse (I-SPY 1 0.64) |
-| **ANCHOR v2** ([v2_summary.md](../reports/v2_summary.md), [post hoc](../reports/v2_posthoc.md)) | Pre-registered. Guarantee held on I-SPY 2 test (0.061), I-SPY 1 (0.134, CI includes 0.10) and NACT (1/41). Its +10-point test yield gain was split luck (E9); the extra I-SPY 1 misses are TN |
+| **ANCHOR v2** ([v2_summary.md](../reports/v2_summary.md), [post hoc](../reports/v2_posthoc.md)) | Pre-registered. Miss rate within target on I-SPY 2 test (0.061), I-SPY 1 (0.134, CI includes 0.10) and NACT (1/41). Its +10-point test yield gain was split luck (E9); the extra I-SPY 1 misses are TN |
 | **N10** new-enhancement flag ([n10_summary.md](../reports/n10_summary.md)) | Pre-registered negative: not a marker of residual disease |
 | **D3** diffusion ([c6_d3_summary.md](../reports/c6_d3_summary.md)) | ACRIN-6698 (231): no overall gain; TN 0.74 → 0.78 |
 
@@ -144,8 +144,8 @@
 | **A2** decision-focused training ([a2_summary.md](../reports/a2_summary.md)) | No yield gain |
 | **A7** subtype-aware models ([a7_summary.md](../reports/a7_summary.md)) | Trades misses between subtypes; worse transfer |
 | **C7** learning curve ([c7_summary.md](../reports/c7_summary.md)) | The tabular model saturates by about 200 patients; external FNR stabilises with more data |
-| **C2** bed margin ([c2_summary.md](../reports/c2_summary.md)) | 0–10 mm: 31–38% cleared; guarantee holds on I-SPY 1 at every margin |
-| **X6 / P4** ([x6_p4_summary.md](../reports/x6_p4_summary.md), [p4 tabular](../reports/p4_abbreviated.md)) | MedicalNet init: no gain. Abbreviated protocol (no late phase): same cal performance, guarantee held externally |
+| **C2** bed margin ([c2_summary.md](../reports/c2_summary.md)) | 0–10 mm: 31–38% cleared; miss rate within target on I-SPY 1 at every margin |
+| **X6 / P4** ([x6_p4_summary.md](../reports/x6_p4_summary.md), [p4 tabular](../reports/p4_abbreviated.md)) | MedicalNet init: no gain. Abbreviated protocol (no late phase): same cal performance, miss rate within target externally |
 | **X8** synthetic shifts ([x8_summary.md](../reports/x8_summary.md)) | FNR ≤ 0.096 under 13 perturbations; degradation makes ANCHOR more conservative |
 | **X5 / X5b** interpretability ([x5_summary.md](../reports/x5_summary.md), [x5b_summary.md](../reports/x5b_summary.md)) | Tabular yield comes from bed / persistence features. CNN: **occlusion** shows the score depends on the tumour bed (19–29% of sensitivity in 1–3% of volume; top region on the residual enhancement); **Grad-CAM (layer4, 16 mm cells) was unfaithful** and is withdrawn from figures and the demo; misses look like responders |
 | **E1** QIN-Breast ([e1_qin_feasibility.md](../reports/e1_qin_feasibility.md)) | Unusable: no receptor status, last scan not always pre-surgery, no DCE masks |
@@ -190,8 +190,8 @@
 ## Open issues / risks
 | Issue | Note |
 |---|---|
-| Uneven protection | TN / HER2+ and non-GE scanners (A3, C3, E3, S2); per-group guarantees cost most of the yield |
+| Uneven protection | TN / HER2+ and non-GE scanners (A3, C3, E3, S2); per-group thresholds cost most of the yield |
 | NPV about 0.7 | Triage to biopsy, not omission (A4, A5, C5, R1) |
 | External evidence | Both external cohorts are UCSF / I-SPY network; QIN unusable (E1) |
-| Split variance | Single-split yield comparisons are weak (E9); the report should lead with guarantees and re-split / external evidence |
+| Split variance | Single-split yield comparisons are weak (E9); the report should lead with the miss-rate target and re-split / external evidence |
 | Logistics | Course talk dates and report format still to confirm (report due end of November) |

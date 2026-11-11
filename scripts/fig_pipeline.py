@@ -53,11 +53,11 @@ def main():
             ax.imshow(norm(z["crop_t3"].astype(float)), cmap="gray")
             ax.imshow(np.ma.masked_less(v / (v.max() + 1e-9), 0.2), cmap="jet", alpha=0.45, vmin=0, vmax=1)
             ax.contour(z["crop_bed"], [0.5], colors="white", linewidths=0.8); ax.contour(z["crop_ftv3"], [0.5], colors="#00e5ff", linewidths=0.8)
-    # right side: features -> fusion -> certified decision
+    # right side: features -> fusion -> clearing decision
     s = m["scores"]; f = m["features"]
     txt = [(0.645, "6  Tumour-bed features\n" f"residue in bed: {f['bed_resid_ftv_ml']:.2f} mL\n" f"volume: {f['T0_ftv_ml']:.0f} → {f['T3_ftv_ml']:.1f} mL\n"
             f"tabular score: {s['tab']:.2f}"),
-           (0.81, "7  Fusion + certified rule\n" f"ANCHOR score: {s['fused']:.2f}\n" "threshold (α = 10%): 0.476\n" "→ SURGERY")]
+           (0.81, "7  Fusion + clearing rule\n" f"ANCHOR score: {s['fused']:.2f}\n" "threshold (α = 10%): 0.476\n" "→ SURGERY")]
     for x, t in txt:
         ax = fig.add_axes([x, top + 0.1, 0.15, 0.42]); ax.axis("off")
         ax.add_patch(FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0.02,rounding_size=0.06", fc="#eef6f5" if x > 0.75 else "#f4f5f7",
@@ -105,7 +105,7 @@ def main_paper():
         ax = fig.add_axes([x, y, W, H]); ax.axis("off"); ax.set_title(titles[i], fontsize=8.5, color=INK, linespacing=1.15)
         panel(ax, i, z, b0, b3)
     ax = fig.add_axes([0.68, 0.10, 0.30, H]); ax.axis("off")
-    ax.set_title("(f) Features, fusion and the\ncertified decision", fontsize=8.5, color=INK, linespacing=1.15)
+    ax.set_title("(f) Features, fusion and the\nclearing decision", fontsize=8.5, color=INK, linespacing=1.15)
     ax.add_patch(FancyBboxPatch((0.02, 0.02), 0.96, 0.96, boxstyle="round,pad=0.0,rounding_size=0.05", fc="#f4f6f7", ec="#cfd5db", lw=1.0,
                                 transform=ax.transAxes))
     rows = [("Residual FTV in bed", f"{f['bed_resid_ftv_ml']:.2f} mL"), ("FTV T0 → T3", f"{f['T0_ftv_ml']:.0f} → {f['T3_ftv_ml']:.1f} mL"),

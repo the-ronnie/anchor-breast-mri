@@ -1,7 +1,7 @@
 # ANCHOR project checklist
 
 Live status of [PROJECT_PLAN.md](PROJECT_PLAN.md). Recipes are in [PREFLIGHT_AND_BASELINES.md](history/PREFLIGHT_AND_BASELINES.md); cluster details in [ADA_SETUP.md](ADA_SETUP.md).
-Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Last updated: 17 Oct 2026, 19:45. Resume from [STATUS.md](STATUS.md).
+Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. Item states as of 29 Oct 2026; wording clean-up 11 Nov 2026 ("guarantee" → target wording in README / paper). Resume from [STATUS.md](STATUS.md).
 
 ## Tier 0: Pre-flight checks. **GO (12 Oct 2026)**
 
@@ -94,7 +94,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 ## Tier 4: External validation and audit (N4)
 
 - [x] T4.1 I-SPY 1 preprocessing with the frozen pipeline: 121 processed, **117** after the pre-registered ≥3-phase rule; radiomics done; nnU-Net pass running. [Pre-registration](../reports/tier4_preregistration.md) committed; `evaluate_external.py --check` passes
-- [x] T4.2 I-SPY 1 one-shot (n = 112): **ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared** — guarantee held. BPE-using models broke it (FNR 0.22–0.23); Mondrian worse than plain. [reports/tier4_external.md](../reports/tier4_external.md)
+- [x] T4.2 I-SPY 1 one-shot (n = 112): **ANCHOR AUROC 0.847, FNR 0.098 (0.043–0.183) at α = 10%, 60% of pCR cleared** — miss rate within target. BPE-using models broke it (FNR 0.22–0.23); Mondrian worse than plain. [reports/tier4_external.md](../reports/tier4_external.md)
 - [x] T4.3 Subgroup audit + forest plot ([reports/tier4_final.md](../reports/tier4_final.md))
 - [x] T4.4 Decision curves: at 2–10% no model beats operate-on-all (almost no predicted risk < 10%); differences only ≥ 30% → triage-to-biopsy framing
 - [x] T4.5 Failure gallery: 14 cleared residual cases (12 TN / HER2+; mostly no T3 enhancement; 3 registration failures). `reports/failures/`
@@ -142,7 +142,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 
 - [x] A1 local recertification (`reports/a1_summary.md`)
 - [~] A2 decision-focused training: tabular / fusion layer done, no robust gain (`reports/a2_summary.md`); GPU version low priority
-- [x] A3 subgroup-conditional guarantees (`reports/a3_summary.md`)
+- [x] A3 subgroup-conditional thresholds (`reports/a3_summary.md`)
 - [x] A4 false-omission rate via conformal selection (`reports/a4_summary.md`)
 - [x] A5 MRI + biopsy pathway (`reports/a5_summary.md`)
 - [x] A6 feature-transportability screen (`reports/a6_summary.md`)

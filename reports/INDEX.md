@@ -2,16 +2,18 @@
 
 Every experiment has a short **summary** (start there) and a **detail** file written by its script. Headline numbers and the verdict for each are in [STATUS.md](../docs/STATUS.md) → Results. Pre-registrations are listed at the end; every look at outcome labels is logged in [test_access_log.csv](test_access_log.csv).
 
+> **ID note.** The IDs in this index are the ones used in the paper and `docs/STATUS.md`. `docs/PROJECT_PLAN.md` and `docs/FUTURE_WORK_REVIEW.md` reuse some of them for the original plan: there X5 = guarantee robustness, X6 = second external test (done as E2), X8 = DWI / ADC add-on (done as D3), E3 = MNJ cohort (not obtained). Here X5 / X5b = interpretability, X6 = MedicalNet initialisation, X8 = synthetic acquisition shifts, E3 = held-out sites and vendors.
+
 ## 1. Building and freezing ANCHOR (tiers 1–4)
 | ID | Question | Summary / detail |
 |---|---|---|
 | Data | Cohort, splits, definitions | [DATA_CARD.md](DATA_CARD.md) |
 | Tier 1 | Baselines (FTV, multi-feature, radiomics, nnU-Net) | [tier1_gate.md](tier1_gate.md) · [tier1_baselines.md](tier1_baselines.md) |
-| Tier 2 | Certified rule-out on cal (CRC α = 0.10) | [tier2_gate.md](tier2_gate.md) · [tier2_rule_out.md](tier2_rule_out.md) |
+| Tier 2 | Rule-out on cal (CRC α = 0.10) | [tier2_gate.md](tier2_gate.md) · [tier2_rule_out.md](tier2_rule_out.md) |
 | Tier 3 | Ablations; model frozen | [tier3_gate.md](tier3_gate.md) · [tier3_ablation.md](tier3_ablation.md) |
 | Tier 4 | I-SPY 1 one-shot external test; final gate | [tier4_external.md](tier4_external.md) · [tier4_final.md](tier4_final.md) |
 
-## 2. Does the guarantee transfer?
+## 2. Does the miss-rate target transfer?
 | ID | Question | Summary / detail |
 |---|---|---|
 | E2 | Second external test (NACT-Pilot) | [e2_summary.md](e2_summary.md) · [e2_nact.md](e2_nact.md) |
@@ -29,7 +31,7 @@ Every experiment has a short **summary** (start there) and a **detail** file wri
 | S2 | Subtype mix: label-free mix-weighted threshold | [s2_summary.md](s2_summary.md) · [s2_subtype_mix.md](s2_subtype_mix.md) |
 | H8 | Women ≥ 60: mechanism and age-mix weighting | [h8_summary.md](h8_summary.md) · [h8_age.md](h8_age.md) |
 | H2 / H3 | Treatment arms and patient groups; staged rule robustness | [h2_h3_summary.md](h2_h3_summary.md) · [h2_subgroups.md](h2_subgroups.md) · [h3_staged.md](h3_staged.md) |
-| A3 | Per-subtype guarantees | [a3_summary.md](a3_summary.md) · [a3_subgroup.md](a3_subgroup.md) |
+| A3 | Per-subtype thresholds | [a3_summary.md](a3_summary.md) · [a3_subgroup.md](a3_subgroup.md) |
 | A4 | Certifying the false-omission rate | [a4_summary.md](a4_summary.md) · [a4_false_omission.md](a4_false_omission.md) |
 | A8 | Three-way decision (clear / defer / surgery) | [a8_summary.md](a8_summary.md) · [a8_three_way.md](a8_three_way.md) |
 | C1 | Defer when registration fails | [c1_summary.md](c1_summary.md) · [c1_reg_deferral.md](c1_reg_deferral.md) |

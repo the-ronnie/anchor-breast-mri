@@ -1,5 +1,5 @@
-"""Report figure: the certified miss rate across all evidence (single cohorts with Clopper-Pearson 95% CIs; re-splits
-with 2.5-97.5 percentiles), against alpha = 0.10, with the comparators that are not certified or broke.
+"""Report figure: the observed miss rate across all evidence (single cohorts with Clopper-Pearson 95% CIs; re-splits
+with 2.5-97.5 percentiles), against alpha = 0.10, with the comparators that do not control the miss rate or exceeded the target.
 Numbers are read from committed outputs where possible. Output: paper/figures/fig_evidence.png"""
 import sys
 from pathlib import Path
@@ -32,8 +32,8 @@ def main():
         ("200 re-splits of I-SPY 2 (tab-core)", e9.tab_fnr.mean(), *np.percentile(e9.tab_fnr, [2.5, 97.5]), "spread", TEAL, f"{100 * e9.tab_yield.mean():.0f}% cleared"),
         ("200 re-splits, staged 12-week rule", h3.staged_fnr.mean(), *np.percentile(h3.staged_fnr, [2.5, 97.5]), "spread", TEAL,
          f"{100 * h3.staged_yield.mean():.0f}% cleared, {100 * h3.staged_yield_t2.mean():.0f}% at 12 weeks"),
-        ("Standard Youden cut-off, I-SPY 2 cal", *cp(35, 114), "ci", ORANGE, "75% cleared (not certified)"),
-        ("I-SPY 1, model with site-specific BPE", *cp(18, 82), "ci", ORANGE, "guarantee broken"),
+        ("Standard Youden cut-off, I-SPY 2 cal", *cp(35, 114), "ci", ORANGE, "75% cleared (no miss-rate control)"),
+        ("I-SPY 1, model with site-specific BPE", *cp(18, 82), "ci", ORANGE, "above target"),
     ]
     draw(rows, ROOT / "paper/figures/fig_evidence.png", (11, 5.8), 10.5, 170)
     (ROOT / "paper/figures/print").mkdir(parents=True, exist_ok=True)
@@ -56,7 +56,7 @@ def draw(rows, path, figsize, fs, dpi):
     for sp in ("top", "right", "left"): ax.spines[sp].set_visible(False)
     ax.tick_params(axis="y", length=0); ax.grid(axis="x", color="#eef0f2"); ax.set_axisbelow(True)
     ax.plot([], [], "o", color=MUTED, label="single cohort: 95% CI"); ax.plot([], [], "D", color=MUTED, label="re-splits: 2.5–97.5 percentile")
-    ax.plot([], [], "s", color=TEAL, label="ANCHOR, certified (CRC)"); ax.plot([], [], "s", color=ORANGE, label="not certified / broken")
+    ax.plot([], [], "s", color=TEAL, label="ANCHOR, threshold by CRC"); ax.plot([], [], "s", color=ORANGE, label="no control / above target")
     ax.legend(loc="upper center", bbox_to_anchor=(0.4, -0.15), ncol=2, frameon=False, fontsize=fs * 0.9)
     fig.tight_layout(); fig.savefig(path, dpi=dpi, bbox_inches="tight"); plt.close(fig)
 

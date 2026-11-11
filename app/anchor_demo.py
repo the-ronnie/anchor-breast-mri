@@ -1,8 +1,8 @@
-"""ANCHOR demo: replay the pipeline on a case file, step by step, ending in the certified rule-out decision.
+"""ANCHOR demo: replay the pipeline on a case file, step by step, ending in the rule-out decision.
 
 Load a case file (app/demo_cases/*.anchor.npz, built by scripts/demo_build.py from the real pipeline run with
 --demo-stages) by upload or from the list, press Run. Each step's panel is filled in turn: input scans, contrast
-kinetics, baseline tumour, registration, tumour bed, segmenter check, features, models, certified decision.
+kinetics, baseline tumour, registration, tumour bed, segmenter check, features, models, rule-out decision.
 The stage images are the saved outputs of the ANCHOR pipeline for that patient; the decision, the threshold and the
 alpha slider are computed live from the I-SPY 2 calibration scores (conformal risk control).
 Run:  python app/anchor_demo.py   (then open the printed local URL)
@@ -30,7 +30,7 @@ REF = json.loads((CASES / "reference.json").read_text()) if (CASES / "reference.
 CAL_POS = np.array(REF.get("cal_pos_fused", []))
 QC_MIN = 0.1  # registration-QC deferral (C1)
 STEPS = ["Input scans", "Contrast kinetics", "Baseline tumour", "Registration", "Tumour bed", "Segmenter check",
-         "Features", "Models", "Certified decision"]
+         "Features", "Models", "Rule-out decision"]
 BG, FG, MUTED = "#0f1419", "#e6e6e6", "#8a94a3"
 plt.rcParams.update({"figure.facecolor": BG, "axes.facecolor": BG, "text.color": FG, "axes.labelcolor": FG,
                      "xtick.color": MUTED, "ytick.color": MUTED, "axes.edgecolor": "#2a3340", "font.size": 9})
@@ -146,7 +146,7 @@ def render(c):
 def gauge(score, lam, alpha):
     fig, a = plt.subplots(figsize=(9, 1.5))
     a.axvspan(0, lam, color="#1f6f4a", alpha=0.85); a.axvspan(lam, 1, color="#6b2430", alpha=0.85)
-    a.axvline(lam, color=FG, lw=1.2); a.text(lam, 1.12, f"certified threshold λ = {lam:.3f}  (α = {alpha:.0%})", ha="center", fontsize=8.5,
+    a.axvline(lam, color=FG, lw=1.2); a.text(lam, 1.12, f"clearing threshold λ = {lam:.3f}  (α = {alpha:.0%})", ha="center", fontsize=8.5,
                                                  color=FG, transform=a.get_xaxis_transform())
     a.plot([score], [0.5], marker="v", ms=15, color="#ffffff", transform=a.get_xaxis_transform())
     a.text(score, -0.35, f"ANCHOR score {score:.3f}", ha="center", fontsize=9, color=FG, transform=a.get_xaxis_transform())
@@ -189,12 +189,12 @@ def decision(m, alpha, reveal):
     if s["fused"] < lam and qc is not None and qc < QC_MIN:
         dec, cls, why = "DEFER", "defer", "Registration failed, so the tumour bed may be misplaced: standard work-up."
     elif s["fused"] < lam:
-        dec, cls, why = "CLEAR for biopsy work-up", "clear", "Residual cancer excluded at the certified miss rate; confirm with image-guided biopsy."
+        dec, cls, why = "CLEAR for biopsy work-up", "clear", "Residual cancer excluded at the target miss rate; confirm with image-guided biopsy."
     else:
         dec, cls, why = "SURGERY", "surgery", "Residual cancer cannot be excluded at this miss rate."
     html = (f"<div class='decision {cls}'><div class='d1'>{dec}</div><div class='d2'>{why}</div>"
-            f"<div class='d3'>Guarantee: among patients who still have cancer, at most {alpha:.0%} are cleared on average "
-            f"(conformal risk control, calibrated on I-SPY 2; held on I-SPY 2 test, I-SPY 1 and NACT-Pilot at α = 10%).</div></div>")
+            f"<div class='d3'>Target: among patients who still have cancer, the expected share cleared is set to {alpha:.0%} "
+            f"(conformal risk control on I-SPY 2; observed within target on I-SPY 2 test, I-SPY 1 and NACT-Pilot at α = 10%).</div></div>")
     if reveal and m.get("y") is not None:
         truth = "residual cancer at surgery" if m["y"] == 1 else "pathologic complete response (no cancer left)"
         rcb = f" (RCB class {int(m['rcb'])})" if m.get("rcb") is not None else ""
@@ -253,7 +253,7 @@ def run(upload, pick, speed, alpha, reveal):
             feat = features_html(m)
         if step == "Models":
             mods = models_html(m)
-        if step == "Certified decision":
+        if step == "Rule-out decision":
             g, dec = decision(m, alpha, reveal)
     yield [chips(len(STEPS)), header_md(m), *[shown.get(k) for k in order], feat, mods, g, dec]
 
@@ -294,7 +294,7 @@ CSS = """
 """
 
 with gr.Blocks(title="ANCHOR demo") as demo:
-    gr.Markdown("# ANCHOR · certified MRI rule-out of residual breast cancer after chemotherapy")
+    gr.Markdown("# ANCHOR · MRI rule-out of residual breast cancer after chemotherapy")
     with gr.Row():
         upload = gr.File(label="Upload case file (.anchor.npz)", file_types=[".npz"], type="filepath", scale=2)
         with gr.Column(scale=2):
@@ -333,7 +333,7 @@ with gr.Blocks(title="ANCHOR demo") as demo:
         with gr.Column():
             gr.Markdown("**8 · Model scores**", elem_classes="ptitle")
             mods = gr.HTML()
-    gr.Markdown("**9 · Certified decision**", elem_classes="ptitle")
+    gr.Markdown("**9 · Rule-out decision**", elem_classes="ptitle")
     g = gr.Image(show_label=False, interactive=False, buttons=[], height=150)
     dec = gr.HTML()
     outs = [prog, head, i1, i2, i3, i4, i5, i6, i8, feat, mods, g, dec]

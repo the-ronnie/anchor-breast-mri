@@ -1,13 +1,13 @@
 # ANCHOR
-**A certified MRI rule-out of residual breast cancer after chemotherapy**
+**An MRI rule-out of residual breast cancer after chemotherapy, with a controlled miss rate**
 
-After chemotherapy, many breast-cancer patients have no cancer left (a third in the I-SPY 2 trial), yet all of them have surgery. ANCHOR reads the before- and after-treatment MRI and picks out patients who could go to a biopsy instead, with a **mathematical guarantee that at most 10% of residual cancers are missed**.
+After chemotherapy, many breast-cancer patients have no cancer left (a third in the I-SPY 2 trial), yet all of them have surgery. ANCHOR reads the before- and after-treatment MRI and picks out patients who could go to a biopsy instead, with the threshold set so that the **expected share of missed residual cancers stays at a pre-set 10% target**, checked on separate cohorts.
 
 *Course project, Topics in AI for Healthcare, IIIT Hyderabad.* **Full report: [paper/ANCHOR_report.pdf](paper/ANCHOR_report.pdf).**
 
 ## Key results
-- **5% of residual cancers missed** on the held-out test set (guarantee: ≤ 10%), while clearing 32% of cancer-free patients. A standard (Youden) cut-off misses **31%**.
-- **The guarantee held on two external cohorts**, each tested once under a pre-registered plan: I-SPY 1 missed 9.8%, NACT-Pilot missed 0 of 41.
+- **5% of residual cancers missed** on the held-out test set (target: 10%), while clearing 32% of cancer-free patients. A standard (Youden) cut-off misses **31%**.
+- **The miss rate stayed within target on two external cohorts**, each tested once under a pre-registered plan: I-SPY 1 missed 9.8%, NACT-Pilot missed 0 of 41.
 - **Tumour segmenters fail after chemotherapy:** they mark "tumour" in 91% of cancer-free patients, and still in 95% when trained on post-treatment scans. ANCHOR instead follows the original tumour's *bed*.
 - **ANCHOR and the radiologist agreeing** missed only 2 of 82 residual cancers.
 - **Fully automatic:** an automatic tumour outline works as well as an expert one.
@@ -20,7 +20,7 @@ After chemotherapy, many breast-cancer patients have no cancer left (a third in 
 
 1. Align the before-treatment MRI to the before-surgery MRI and carry the tumour outline forward as a *tumour bed*.
 2. Measure what is left inside the bed and compare the two scans with a Siamese 3D CNN.
-3. Combine both into one score, and set the threshold with **conformal risk control**, which guarantees the miss rate on new patients.
+3. Combine both into one score, and set the threshold with **conformal risk control**, which sets it so that the expected miss rate on new patients stays at the 10% target.
 
 ## What we did
 Built on 865 I-SPY 2 patients, tested on 158 external patients, across more than 30 experiments.
@@ -29,7 +29,7 @@ Built on 865 I-SPY 2 patients, tested on 158 external patients, across more than
 |---|---|
 | **Build and freeze** | Baselines, ablations, a frozen model before any test look |
 | **Does it transfer?** | Two external cohorts, 200 re-splits, held-out sites and scanners, simulated scanner and protocol changes |
-| **Deploying at a new hospital** | Re-certifying with ~30 local patients, live monitoring of the guarantee, correcting for a different patient mix (subtype, age) without outcomes, a fully automatic pipeline, an earlier 12-week decision |
+| **Deploying at a new hospital** | Re-setting the threshold with ~30 local patients, live monitoring of the miss rate, correcting for a different patient mix (subtype, age) without outcomes, a fully automatic pipeline, an earlier 12-week decision |
 | **Clinical meaning** | Biopsy pathway per 100 patients, how serious the misses are, comparison with the radiologist |
 | **Better models?** | Four-visit models, pretrained CNNs, an abbreviated MRI protocol, what the CNN looks at |
 

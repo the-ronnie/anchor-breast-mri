@@ -1,8 +1,10 @@
-# Project plan: ANCHOR, certified rule-out of residual breast cancer after NAC
+# Project plan: ANCHOR, MRI rule-out of residual breast cancer after NAC (controlled miss rate)
 
 Companion to the [final proposal](Final_Proposal_When_Can_Surgery_Be_Safely_Avoided.pdf). The detailed check and baseline recipes are in [PREFLIGHT_AND_BASELINES.md](history/PREFLIGHT_AND_BASELINES.md).
 
 > **Status (16 Oct 2026).** Tiers 0–4 are complete (12–14 Oct). From 16 Oct all remaining work (Tier 5 extensions, the work packages in [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md), writing track) is owned by Ekansh; owner letters in the tables below refer to the original split. Live status: [STATUS.md](STATUS.md). **MNJ data is not expected and nothing in the plan depends on it**: X14 / E3 are optional bonuses only; external evidence comes from public cohorts (I-SPY 1, then QIN-Breast / NACT-Pilot).
+
+> **Note (11 Nov 2026).** This plan is the original (16 Oct) design. Several IDs were later reused for different experiments; `reports/INDEX.md` and `docs/STATUS.md` hold the final IDs and results (see the ID note in the index). Wording such as "guarantee" below is the original wording.
 
 **How this plan is organised.** Work is split into **tiers**, not weeks.
 
