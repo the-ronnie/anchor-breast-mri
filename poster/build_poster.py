@@ -118,7 +118,7 @@ for sid in (18, 25, 33, 60, 11, 87, 52):
 # ------------------------------------------------------------------ THE PROBLEM & CONTEXT
 tb(0.75, 5.35, 8.8, 0.9, ["Patients have chemotherapy before breast cancer surgery. For some, that surgery may not be needed."], size=22)
 for x, big, img, cap in ((0.75, "1 in 3", "dots_third.png", "have no cancer left afterwards"),
-                         (3.80, "All", "dots_all.png", "still have surgery, even when no cancer is left"),
+                         (3.80, "All", "dots_all.png", "still have surgery"),
                          (6.85, "3 in 10", "dots_tenth3.png", "remaining cancers missed by a typical MRI cut-off")):
     rect(x, 6.3, 2.8, 3.3, WHITE, name="Stat tile")
     tb(x + 0.2, 6.38, 2.5, 0.7, [big], size=34, color=MAROON, bold=True)
@@ -212,7 +212,7 @@ for lead, rest in learned:
 tb(17.98, 14.5, 6.95, 7.4, paras, size=21, space_after=0)
 
 # ------------------------------------------------------------------ IMPACT AND WHAT'S NEXT
-tb(25.51, 7.75, 6.9, 0.8, ["Who benefits: patients with no cancer left, and the teams caring for them."], size=20)
+tb(25.51, 7.75, 6.9, 0.8, ["Who benefits: patients, and the teams caring for them."], size=20)
 rect(25.6, 8.65, 6.7, 2.4, WHITE, line=MAROON, lw=2.5, name="Impact callout")
 pic("dots_cleared60.png", 25.8, 8.8, w=1.95)
 tb(27.9, 8.75, 4.3, 0.6, ["19 of 60"], size=32, color=MAROON, bold=True)
