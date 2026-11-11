@@ -97,7 +97,7 @@ def dots(name, k, color, k2=0, color2=None, base="#c9ced4", n=100):
 def results():
     """What We Learned chart: cancers missed (lower is better, 10% target line) and cancer-free patients cleared (higher is better)."""
     titles = []
-    fig, (a, b) = plt.subplots(2, 1, figsize=(6.9, 3.4), facecolor="none", gridspec_kw={"height_ratios": [3, 2], "hspace": 0.55})
+    fig, (a, b) = plt.subplots(2, 1, figsize=(6.9, 3.55), facecolor="none", gridspec_kw={"height_ratios": [3, 2], "hspace": 0.55})
     A = [("Usual cut-off", 30.7, RED), ("ANCHOR, held-out", 5.2, TEAL), ("ANCHOR, new trial", 9.8, TEAL)]
     B = [("Retrained finder", 12, "#9aa3ad"), ("ANCHOR", 33, TEAL)]
     for ax, data, title, arrow in ((a, A, "Cancers missed, %", "\u2193"), (b, B, "Cancer-free patients cleared, %", "\u2191")):
@@ -125,37 +125,8 @@ def results():
     fig.savefig(OUT / "results.png", dpi=200, transparent=True); plt.close(fig)
 
 
-def mini():
-    """Two small bar pairs for the secondary findings (BPE feature, Siamese network). Numbers: paper Tables ext / cal."""
-    titles = []
-    fig, (a, b) = plt.subplots(2, 1, figsize=(6.9, 2.45), facecolor="none", gridspec_kw={"hspace": 0.75})
-    A = [("With BPE", 22.0, RED), ("Without BPE", 12.2, TEAL)]
-    B = [("Measurements only", 34, TEAL), ("With Siamese", 33, TEAL)]
-    for ax, data, title, arrow in ((a, A, "Tissue enhancement (BPE): cancers missed, %", "\u2193"), (b, B, "Siamese network: cancer-free cleared, %", "\u2191")):
-        n = len(data)
-        for i, (lab, v, col) in enumerate(data):
-            y = n - 1 - i
-            ax.barh(y, v, color=col, height=0.62, zorder=3)
-            ax.text(44.5, y, f"{v:g}%", ha="right", va="center", fontsize=19, fontweight="bold", color=col)
-        ax.set_yticks(range(n)); ax.set_yticklabels([d[0] for d in data][::-1], fontsize=16.5, color=INK)
-        ax.set_xlim(0, 45); ax.set_ylim(-0.55, n - 0.45); ax.set_xticks([]); ax.tick_params(axis="y", length=0)
-        for sp in ("top", "right", "bottom"):
-            ax.spines[sp].set_visible(False)
-        ax.spines["left"].set_color("#8a94a3")
-        t = ax.set_title(title, fontsize=17, fontweight="bold", color=MAROON, loc="left", pad=5, x=-0.52)
-        titles.append((ax, t, arrow))
-    fig.subplots_adjust(left=0.34, right=0.995, top=0.9, bottom=0.02)
-    fig.canvas.draw()
-    for ax, t, arrow in titles:
-        bb = t.get_window_extent(fig.canvas.get_renderer())
-        x1 = ax.transAxes.inverted().transform((bb.x1 + 12, bb.y0))[0]
-        ax.text(x1, 1.0, arrow, transform=ax.transAxes, ha="left", va="bottom", fontsize=24, fontweight="bold", color=TEAL)
-    fig.savefig(OUT / "mini.png", dpi=200, transparent=True); plt.close(fig)
-
-
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     flow()
     results()
-    mini()
     dots("third", 32, TEAL); dots("all", 100, MAROON); dots("tenth3", 31, RED); dots("cleared60", 19, TEAL, n=60)
