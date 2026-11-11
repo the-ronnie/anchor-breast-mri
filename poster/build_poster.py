@@ -202,7 +202,7 @@ for i, (lab, col) in enumerate((("Clear", TEAL), ("Defer", C("B7791F")), ("Surge
 pic("results.png", 17.98, 14.4, w=6.9)
 learned = [("Site-specific features break.", "Background enhancement of normal tissue (BPE) broke on a new trial; we dropped it."),
            ("The Siamese network adds little.", "More accuracy, but no more patients cleared."),
-           ("Limits.", "1 in 4 to 1 in 3 cleared patients still had cancer. Weaker for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.")]
+           ("Limits.", "Cleared patients still need a biopsy. Weaker for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.")]
 paras = []
 for lead, rest in learned:
     paras.append([(lead, {"bold": True, "color": MAROON, "size": 22})])
