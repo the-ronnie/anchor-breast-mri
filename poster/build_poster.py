@@ -181,13 +181,39 @@ step(14.5, 0.85, "A clinician loads two MRI scans", "lined up by image registrat
 down_arrow(X + Wd / 2, 15.37, h=0.2)
 step(15.6, 0.85, "Tumour bed", "old outline carried over, plus 5 mm")
 hg = 0.13
-heads = [("Clinical", "tumour type (HR and HER2 status)", 1.75, C("E8E1F0")),
-         ("Scan measurements", "volume and change, diameter, shape, enhancement left in the bed", 2.75, C("DDEBDD")),
-         ("Siamese 3D network", "reads both scans and the bed", 1.9, C("F6E3C8"))]
+from pptx.enum.shapes import MSO_CONNECTOR
+
+
+def icon(kind, cx, y, col):
+    def shp(kindshape, x, yy, w, h, fill=col):
+        r = slide.shapes.add_shape(kindshape, Inches(x), Inches(yy), Inches(w), Inches(h))
+        r.fill.solid(); r.fill.fore_color.rgb = fill; r.line.fill.background(); r.shadow.inherit = False
+        return r
+    if kind == "person":
+        shp(MSO_SHAPE.OVAL, cx - 0.11, y, 0.22, 0.22)
+        shp(MSO_SHAPE.ROUND_2_SAME_RECTANGLE, cx - 0.24, y + 0.26, 0.48, 0.28)
+    elif kind == "ruler":
+        shp(MSO_SHAPE.RECTANGLE, cx - 0.34, y + 0.12, 0.68, 0.3)
+        for k in range(7):
+            shp(MSO_SHAPE.RECTANGLE, cx - 0.30 + k * 0.1, y + 0.12, 0.03, 0.14 if k % 2 else 0.2, fill=WHITE)
+    else:  # two scans feeding one shared network (Siamese)
+        pts = [(cx - 0.34, y + 0.0), (cx - 0.34, y + 0.38), (cx + 0.18, y + 0.19)]
+        for (x1, y1) in pts[:2]:
+            ln = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1 + 0.08), Inches(y1 + 0.08), Inches(pts[2][0] + 0.08), Inches(pts[2][1] + 0.08))
+            ln.line.color.rgb = col; ln.line.width = Pt(3)
+        for (x1, y1) in pts:
+            shp(MSO_SHAPE.OVAL, x1, y1, 0.17, 0.17)
+
+
+heads = [("Clinical", "tumour type (HR and HER2 status)", 1.75, C("E8E1F0"), "person", C("6B4E8C")),
+         ("Measurements", "volume and change, diameter, shape, bed enhancement", 2.75, C("DDEBDD"), "ruler", C("3E7A3E")),
+         ("Siamese 3D network", "reads both scans and the bed", 1.9, C("F6E3C8"), "net", C("B7791F"))]
 hx = X
-for t, sub_, w_, fillc in heads:
+for t, sub_, w_, fillc, ik, icol in heads:
     down_arrow(hx + w_ / 2, 16.45, w=0.3, h=0.2)
-    step(16.68, 2.4, t, sub_, x=hx, w=w_, fill=fillc, tsz=19, ssz=18)
+    rect(hx, 16.68, w_, 2.4, fillc, name="Step")
+    icon(ik, hx + w_ / 2, 16.8, icol)
+    tb(hx + 0.08, 17.45, w_ - 0.16, 1.6, [[(t, {"bold": True, "size": 19})], [(sub_, {"size": 18})]], size=19, align=PP_ALIGN.CENTER)
     down_arrow(hx + w_ / 2, 19.1, w=0.3, h=0.2)
     hx += w_ + hg
 step(19.32, 0.75, "One combined score", "about a minute per patient on a GPU")
@@ -199,16 +225,10 @@ for i, (lab, col) in enumerate((("Clear", TEAL), ("Defer", C("B7791F")), ("Surge
     tb(hx + 0.05, 21.38, ow - 0.1, 0.58, [lab], size=18, color=WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 # ------------------------------------------------------------------ WHAT WE LEARNED (text)
-pic("results.png", 17.98, 14.4, w=6.9)
-learned = [("Site-specific features break.", "Background enhancement of normal tissue (BPE) broke on a new trial; we dropped it."),
-           ("The Siamese network adds little.", "More accuracy, but no more patients cleared."),
-           ("Limits.", "Cleared patients still need a biopsy. Weaker for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.")]
-paras = []
-for lead, rest in learned:
-    paras.append([(lead, {"bold": True, "color": MAROON, "size": 22})])
-    paras.append(rest if isinstance(rest, list) else [(rest, {})])
-    paras.append([(" ", {"size": 8})])
-tb(17.98, 18.05, 6.95, 3.9, paras, size=20, space_after=0)
+pic("results.png", 18.0, 14.4, w=6.5)
+pic("mini.png", 18.0, 17.85, w=6.5)
+tb(17.98, 20.55, 6.95, 1.4, [[("Limits.", {"bold": True, "color": MAROON, "size": 22})],
+                             [("Cleared patients still need a biopsy. Weaker for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.", {})]], size=20)
 
 # ------------------------------------------------------------------ IMPACT AND WHAT'S NEXT
 tb(25.51, 7.75, 6.9, 0.8, ["Who benefits: patients, and the teams caring for them."], size=20)
