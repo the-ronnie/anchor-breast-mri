@@ -96,10 +96,11 @@ def dots(name, k, color, k2=0, color2=None, base="#c9ced4", n=100):
 
 def results():
     """What We Learned chart: cancers missed (lower is better, 10% target line) and cancer-free patients cleared (higher is better)."""
+    titles = []
     fig, (a, b) = plt.subplots(2, 1, figsize=(6.9, 3.55), facecolor="none", gridspec_kw={"height_ratios": [3, 2], "hspace": 0.55})
     A = [("Usual cut-off", 30.7, RED), ("ANCHOR, held-out", 5.2, TEAL), ("ANCHOR, new trial", 9.8, TEAL)]
     B = [("Retrained finder", 12, "#9aa3ad"), ("ANCHOR", 33, TEAL)]
-    for ax, data, title in ((a, A, "Cancers missed, % (lower is better)"), (b, B, "Cancer-free patients cleared, % (higher is better)")):
+    for ax, data, title, arrow in ((a, A, "Cancers missed, %", "\u2193"), (b, B, "Cancer-free patients cleared, %", "\u2191")):
         n = len(data)
         for i, (lab, v, col) in enumerate(data):
             y = n - 1 - i
@@ -110,11 +111,17 @@ def results():
         for sp in ("top", "right", "bottom"):
             ax.spines[sp].set_visible(False)
         ax.spines["left"].set_color("#8a94a3")
-        ax.set_title(title, fontsize=17, fontweight="bold", color=MAROON, loc="left", pad=5, x=-0.52)
+        t = ax.set_title(title, fontsize=17, fontweight="bold", color=MAROON, loc="left", pad=5, x=-0.52)
+        titles.append((ax, t, arrow))
     a.axvline(10, ymin=0, ymax=1.0, color=INK, ls="--", lw=2.2, zorder=4)
     a.text(10.6, 2.55, "10% target", ha="left", va="center", fontsize=15, color=INK, fontweight="bold")
     a.set_ylim(-0.55, 2.95)
     fig.subplots_adjust(left=0.34, right=0.995, top=0.92, bottom=0.02)
+    fig.canvas.draw()
+    for ax, t, arrow in titles:  # arrow right after its title
+        bb = t.get_window_extent(fig.canvas.get_renderer())
+        x1 = ax.transAxes.inverted().transform((bb.x1 + 12, bb.y0))[0]
+        ax.text(x1, 1.0, arrow, transform=ax.transAxes, ha="left", va="bottom", fontsize=24, fontweight="bold", color=TEAL)
     fig.savefig(OUT / "results.png", dpi=200, transparent=True); plt.close(fig)
 
 
