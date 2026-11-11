@@ -94,7 +94,29 @@ def dots(name, k, color, k2=0, color2=None, base="#c9ced4", n=100):
     fig.savefig(OUT / f"dots_{name}.png", dpi=300, transparent=True); plt.close(fig)
 
 
+def results():
+    """What We Learned chart: cancers missed (lower is better) and cancer-free patients cleared (higher is better)."""
+    fig, (a, b) = plt.subplots(1, 2, figsize=(6.9, 3.4), facecolor="none", gridspec_kw={"width_ratios": [3, 2], "wspace": 0.14})
+    A = [("Usual\ncut-off", 30.7, RED), ("ANCHOR\nheld-out", 5.2, TEAL), ("ANCHOR\nnew trial", 9.8, TEAL)]
+    B = [("Retrained\nfinder", 12, "#9aa3ad"), ("ANCHOR", 33, TEAL)]
+    for ax, data, title in ((a, A, "Cancers\nmissed, %"), (b, B, "Cancer-free\ncleared, %")):
+        for i, (lab, v, col) in enumerate(data):
+            ax.bar(i, v, color=col, width=0.62, zorder=3)
+            ax.text(i, v + 1.2, f"{v:g}", ha="center", va="bottom", fontsize=19, fontweight="bold", color=col if col != "#9aa3ad" else INK, zorder=4)
+        ax.set_xticks(range(len(data))); ax.set_xticklabels([d[0] for d in data], fontsize=16, color=INK, linespacing=1.0)
+        ax.set_ylim(0, 44); ax.set_yticks([]); ax.tick_params(axis="x", length=0)
+        for sp in ("top", "right", "left"):
+            ax.spines[sp].set_visible(False)
+        ax.set_title(title, fontsize=17, fontweight="bold", color=MAROON, loc="left", pad=6, linespacing=1.05)
+    a.set_xlim(-0.5, 3.05)
+    a.axhspan(0, 10, color="#cfe8e3", zorder=1)
+    a.text(2.72, 5, "10%\ntarget", ha="center", va="center", fontsize=15, color=INK, fontweight="bold", linespacing=1.0, zorder=4)
+    fig.subplots_adjust(left=0.01, right=0.995, top=0.78, bottom=0.2)
+    fig.savefig(OUT / "results.png", dpi=200, transparent=True); plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     flow()
+    results()
     dots("third", 32, TEAL); dots("all", 100, MAROON); dots("tenth3", 31, RED); dots("cleared60", 19, TEAL, n=60)

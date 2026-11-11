@@ -199,17 +199,16 @@ for i, (lab, col) in enumerate((("Clear", TEAL), ("Defer", C("B7791F")), ("Surge
     tb(hx + 0.05, 21.38, ow - 0.1, 0.58, [lab], size=18, color=WHITE, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 # ------------------------------------------------------------------ WHAT WE LEARNED (text)
-learned = [("A safe cut-off matters.", "Usual cut-off: 31% of cancers missed. ANCHOR: 5.2% on held-out patients, 9.8% on a new trial."),
-           ("Tumour finders fail after chemo.", "Using the tumour bed, ANCHOR clears 33% of cancer-free patients; a retrained tumour finder, 12%."),
-           ("Site-specific features break.", "Background enhancement of normal breast tissue (BPE) raised misses to 22% on a new trial; we dropped it."),
-           ("The Siamese network adds little.", "It improved accuracy but cleared no more patients than the scan measurements alone."),
-           ("Limits.", "Cleared patients still need a biopsy: 6 of 25 (test) and 8 of 26 (I-SPY 1) had cancer. Weaker for triple-negative and HER2+ tumours, some scanners and women 60+. US data only.")]
+pic("results.png", 17.98, 14.4, w=6.9)
+learned = [("Site-specific features break.", "Background enhancement of normal tissue (BPE) broke on a new trial; we dropped it."),
+           ("The Siamese network adds little.", "More accuracy, but no more patients cleared."),
+           ("Limits.", "1 in 4 to 1 in 3 cleared patients still had cancer. Weaker for triple-negative and HER2+ tumours, some scanners, women 60+. US data only.")]
 paras = []
 for lead, rest in learned:
     paras.append([(lead, {"bold": True, "color": MAROON, "size": 22})])
     paras.append([(rest, {})])
-    paras.append([(" ", {"size": 9})])
-tb(17.98, 14.5, 6.95, 7.4, paras, size=21, space_after=0)
+    paras.append([(" ", {"size": 8})])
+tb(17.98, 17.95, 6.95, 4.0, paras, size=20, space_after=0)
 
 # ------------------------------------------------------------------ IMPACT AND WHAT'S NEXT
 tb(25.51, 7.75, 6.9, 0.8, ["Who benefits: patients, and the teams caring for them."], size=20)
