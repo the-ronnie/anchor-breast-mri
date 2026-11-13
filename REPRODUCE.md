@@ -15,9 +15,9 @@ Without access, Level C rebuilds everything from the public scans.
 ## Level A: analyses (CPU)
 ```bash
 pip install -r requirements.txt          # Python 3.12+ (tested 3.12, 3.14)
-python -m pytest tests/                  # conformal / metrics unit tests
+python -m pytest tests/                  # conformal / metrics, QC, logging, monitor and explanation unit tests (17)
 tar xf data_small.tar && tar xf data_extra.tar   # at the repo root: creates data/
-bash scripts/reproduce_analyses.sh       # re-runs 36 analysis scripts, then lists changed reports
+bash scripts/reproduce_analyses.sh       # re-runs 46 analysis scripts (incl. the FUTURE-AI analyses y1 to y6), then lists changed reports
 ```
 Expected: all scripts run and no report table changes except `reports/test_access_log.csv` (new lines) and benign differences. Tested 20 Oct 2026 on a fresh clone with the backup data: every report table matched except
 - floating-point noise in reproduction checks (`a6_transportability.md`, ~1e-16);
@@ -37,6 +37,10 @@ python scripts/score_external_deep.py --crops data/derived_ispy1/crops --tag isp
 python scripts/x5b_occlusion.py models data/derived/crops 157270   # occlusion map for one patient (X5b)
 python scripts/x5_deep_attention.py && python scripts/x5_deep_eval.py   # X5 attention analysis
 python app/anchor_demo.py                      # demo app (local)
+# FUTURE-AI faithfulness test of the CNN occlusion maps (Y4b; 60 calibration patients, about 1.5 h on 4 GPUs):
+#   list in data/faith_ids.txt (30 residual + 30 pCR calibration patients, seed 2026); one job per GPU:
+#   sbatch scripts/y4b_faithfulness_array.sbatch      # writes reports_y4b/y4b_s*.csv
+python scripts/y4b_summarise.py reports/y4b_data/y4b    # on a laptop, after copying the CSVs: reports/y4b_occlusion_faithfulness.md
 ```
 On a Slurm cluster the same steps are wrapped in `scripts/cluster/*.sbatch`.
 

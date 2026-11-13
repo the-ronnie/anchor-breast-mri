@@ -8,14 +8,23 @@
 - [CHECKLIST.md](CHECKLIST.md), [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md), [ADA_SETUP.md](ADA_SETUP.md) (cluster, storage, backups), [reports/DATA_CARD.md](../reports/DATA_CARD.md), [reports/reporting_checklists.md](../reports/reporting_checklists.md).
 - Proposal PDF in `docs/`.
 
-## ▶ Update 13 Nov: showcase poster and FUTURE-AI work
+## ▶ Resume here (13 Nov 2026)
 
-- **Poster** (A1, for the 20 Nov showcase): `poster/ANCHOR_poster.pdf` (editable `.pptx`, `build_poster.py`, figures from `scripts/fig_poster.py`); talk notes `poster/talk.pdf`.
-- **FUTURE-AI** (BMJ 2025, 30 recommendations): mapping and roadmap in [reports/future_ai_checklist.md](../reports/future_ai_checklist.md) (11 done, 17 partial, 2 not done); documents in [docs/future_ai/](future_ai/README.md); analyses Y1 to Y6 in [reports/INDEX.md](../reports/INDEX.md) §6b. Gaps were fixed where possible and each negative was re-checked before being reported: calibration transfer (local intercept), kinetic-shift remedy (no-late-phase model, local recertification), quality control with real-data validation, group explanations, logging / audit / monitor code. No change to the frozen model.
-- **Still open** (needs people or a hospital): DICOM de-identification tool; clinician interviews and usability test; ethics approval and data-sharing agreement; local validation; regulatory classification. (The CNN occlusion deletion / insertion test was run on Ada on 13 Nov: [y4b](../reports/y4b_occlusion_faithfulness.md).)
-- **MNJ:** the partner asked for on-site software with de-identification at their site (reply received); nothing patient-level before ethics approval.
+**State.** All experiments are done, the poster is **done and submitted** (`poster/ANCHOR_poster.pdf`; editable `.pptx`, `build_poster.py`, figures from `scripts/fig_poster.py`), and the FUTURE-AI trustworthiness work is finished as far as it can go without people or a hospital. Everything is committed and pushed; no Ada jobs are running. **The project is now waiting for MNJ** and for the final-report instructions.
 
-## ▶ Resume here (26 Oct)
+- **FUTURE-AI** (BMJ 2025, 30 recommendations): mapping and roadmap in [reports/future_ai_checklist.md](../reports/future_ai_checklist.md) (11 done, 17 partial, 2 not done); documents in [docs/future_ai/](future_ai/README.md); analyses Y1 to Y6 and Y4b in [reports/INDEX.md](../reports/INDEX.md) §6b. Gaps were fixed where possible and each negative was re-checked before being reported. The frozen model and threshold were not changed. New code: `src/anchor/qc.py`, `audit_log.py`, `monitor.py`, `explain.py`; 17 new tests.
+- **CNN explanation test on Ada** (Y4b, `reports/y4b_occlusion_faithfulness.md`): 4 parallel 1-GPU jobs, 60 calibration patients. Re-running needs the crops unpacked from `/share1` (only the patients you need; `/home2` is small) and `sbatch scripts/y4b_faithfulness_array.sbatch` from `~/anchor`.
+- **MNJ:** the contact replied (13 Nov or just before): the goal is avoiding surgery in complete responders, patient data need ethics clearance with de-identification, and she asked for software that runs at MNJ with de-identification done there; she offered a CD of images. **Ekansh replied asking what exactly she needs (de-identification tool only, assumed) and for 3-5 sample studies exported as usual with identifiers replaced by fictitious values, plus the scanner make/model.** Waiting for her answer. **Plan:** build the de-identification tool only after the samples arrive; no patient-level data before ethics approval; the course coordinator and all professors stay copied on every email.
+
+**Pending, in order**
+1. **Final report** (due end of November): the paper is current (`paper/ANCHOR_report.pdf`, 22 pages incl. FUTURE-AI appendix). Waiting for the course's format, page limit and author list (the user will say when it arrives); then fit `paper/latex/anchor_report.tex`.
+2. **MNJ follow-up** when she replies; then the de-identification tool when the sample data arrive (design notes in `docs/future_ai/regulatory_ethics_societal.md`).
+3. **Weekly updates:** 1-3 are in the repo or the online deck; 4 and 5 were presented outside the repo (contents not recorded here). **Updates 6 and 7 are probably not needed** (the user, 13 Nov: the final report may be all that is required); the plan in the presentation map below is kept in case they are asked for.
+4. **Public release (user, later):** make the GitHub repo and both HF repos public (HF data repo preferably gated), then update the "private ... on request" wording in the README and REPRODUCE.md.
+5. **Open FUTURE-AI items** (people or hospital needed): DICOM de-identification tool, clinician interviews and usability test, ethics approval and data-sharing agreement, local validation, regulatory classification, scan-rescan repeatability.
+6. Optional: delete the local branch `backup/pre-msg-rewrite` (old commit messages; the user decides).
+
+## Earlier state (26 Oct 2026, kept for the record)
 
 **State.**
 - **All experiments are done** (rounds 1–5, incl. H1 automatic outline and H4 post-treatment segmenter). No Ada jobs running.
@@ -60,8 +69,8 @@
 | 3 (26 Oct, done: `slides/update3/`, Beamer) | Does it hold outside? | From the original 19 Oct map: Tier 4 one-shot I-SPY 1 test, subgroup audit (`scripts/fig_slides.py` → `slides/update3/fig/subgroup.png`), failure analysis of cleared cancers incl. C5 (RCB / relapse); plus a recap of weeks 1–2. Decision curves and re-split variance moved to update 4 (user, 26 Oct) |
 | 4 | Deploying at a new hospital | E2 NACT-Pilot external test, decision curves and re-split variance, A1 recertification + online monitoring, A6 label-free transportability screen (4 items, as on the update-3 plan slide). No MNJ content |
 | 5 | Four visits and segmentation (+ deployment items moved from 4) | C1 registration-QC deferral, A4 false-omission rate, A5 biopsy pathway; B3 segmentation-shift curve, B1 / B2 phenotypes, B4 staged 12-week rule + H3 robustness, v2 (pre-registered) with E9 "split luck" and G7, B5 four-visit CNN, **H4 post-treatment segmenter** |
-| 6 | Robustness and honesty | A3 / C3 / E3 / H2 subgroups, X8 synthetic shifts, P4 abbreviated protocol, **R1 ANCHOR vs radiologist**, X5 / X5b interpretability, H6 prognosis, negatives (A2, A7, B5, X6, N10, C3b, D3), F1 statistics + numbers audit |
-| 7 (final) | The whole story | Problem → the miss-rate target in one picture (evidence plot) → pipeline on a real patient (`fig_pipeline.png`) → **live demo** → three headline findings (segmenters fail after chemo; ANCHOR + radiologist 2/82; fully automatic) → how a new hospital adopts it (H7) → honest limits (NPV ≈ 0.7, uneven subgroups) → future work |
+| 6 (probably not needed, 13 Nov) | Robustness and honesty | A3 / C3 / E3 / H2 subgroups, X8 synthetic shifts, P4 abbreviated protocol, **R1 ANCHOR vs radiologist**, X5 / X5b interpretability, H6 prognosis, negatives (A2, A7, B5, X6, N10, C3b, D3), F1 statistics + numbers audit |
+| 7 (final; probably not needed, 13 Nov: final report only) | The whole story | Problem → the miss-rate target in one picture (evidence plot) → pipeline on a real patient (`fig_pipeline.png`) → **live demo** → three headline findings (segmenters fail after chemo; ANCHOR + radiologist 2/82; fully automatic) → how a new hospital adopts it (H7) → honest limits (NPV ≈ 0.7, uneven subgroups) → future work |
 
 ## What the project shows (19 Oct)
 

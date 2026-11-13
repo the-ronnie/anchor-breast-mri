@@ -33,6 +33,8 @@ Built on 865 I-SPY 2 patients, tested on 158 external patients, across more than
 | **Clinical meaning** | Biopsy pathway per 100 patients, how serious the misses are, comparison with the radiologist |
 | **Better models?** | Four-visit models, pretrained CNNs, an abbreviated MRI protocol, what the CNN looks at |
 
+**Trustworthiness (FUTURE-AI).** The work is mapped to the 30 recommendations of the FUTURE-AI guideline in [reports/future_ai_checklist.md](reports/future_ai_checklist.md) (11 done, 17 partial, 2 not done), with analyses of fairness, uncertainty, robustness, explanations and sensitivity / specificity ([reports/INDEX.md](reports/INDEX.md) §6b) and quality-control, logging and monitoring code (`src/anchor/qc.py`, `audit_log.py`, `monitor.py`).
+
 Every claim is traceable: the analysis plans were written before seeing results (7 pre-registrations), every look at held-out data is logged, and all headline numbers were re-checked in an audit. All experiments are listed in [reports/INDEX.md](reports/INDEX.md).
 
 ## Repository
@@ -44,7 +46,8 @@ Every claim is traceable: the analysis plans were written before seeing results 
 | `paper/` | Final report (PDF + LaTeX source), working draft and figures |
 | `preds/`, `splits/` | Frozen predictions and data split |
 | `app/` | Demo app with 9 real cases |
-| `docs/` | Proposal, plan and project notes |
+| `docs/` | Proposal, plan and project notes; `docs/future_ai/` (trustworthiness documents: intended use, leaflet, model card, risk register, governance, evaluation plan, regulatory note) |
+| `poster/` | Showcase poster (A1) with its build script and figures |
 
 ## Quick start
 ```bash
