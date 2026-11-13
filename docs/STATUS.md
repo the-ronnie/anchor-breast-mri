@@ -1,4 +1,4 @@
-# STATUS (last updated Wed 11 Nov 2026)
+# STATUS (last updated Fri 13 Nov 2026)
 
 **Owner from 16 Oct: Ekansh** (Rohan did Tiers 0–4 on 12–14 Oct, see [HANDOFF_NOTES.md](history/HANDOFF_NOTES.md)); a teammate continues from GitHub from late October. The formal report is due **end of November 2026**. An MNJ point of contact was assigned on 26 Oct (see "MNJ" below); patient-level MNJ data is not expected within the course and nothing depends on it.
 
@@ -7,6 +7,13 @@
 - [reports/INDEX.md](../reports/INDEX.md): every experiment, by theme.
 - [CHECKLIST.md](CHECKLIST.md), [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md), [ADA_SETUP.md](ADA_SETUP.md) (cluster, storage, backups), [reports/DATA_CARD.md](../reports/DATA_CARD.md), [reports/reporting_checklists.md](../reports/reporting_checklists.md).
 - Proposal PDF in `docs/`.
+
+## ▶ Update 13 Nov: showcase poster and FUTURE-AI work
+
+- **Poster** (A1, for the 20 Nov showcase): `poster/ANCHOR_poster.pdf` (editable `.pptx`, `build_poster.py`, figures from `scripts/fig_poster.py`); talk notes `poster/talk.pdf`.
+- **FUTURE-AI** (BMJ 2025, 30 recommendations): mapping and roadmap in [reports/future_ai_checklist.md](../reports/future_ai_checklist.md) (11 done, 17 partial, 2 not done); documents in [docs/future_ai/](future_ai/README.md); analyses Y1 to Y6 in [reports/INDEX.md](../reports/INDEX.md) §6b. Gaps were fixed where possible and each negative was re-checked before being reported: calibration transfer (local intercept), kinetic-shift remedy (no-late-phase model, local recertification), quality control with real-data validation, group explanations, logging / audit / monitor code. No change to the frozen model.
+- **Still open** (needs people or a hospital): DICOM de-identification tool; clinician interviews and usability test; ethics approval and data-sharing agreement; local validation; CNN occlusion deletion test on Ada; regulatory classification.
+- **MNJ:** the partner asked for on-site software with de-identification at their site (reply received); nothing patient-level before ethics approval.
 
 ## ▶ Resume here (26 Oct)
 
@@ -137,6 +144,16 @@
 | **ANCHOR v2** ([v2_summary.md](../reports/v2_summary.md), [post hoc](../reports/v2_posthoc.md)) | Pre-registered. Miss rate within target on I-SPY 2 test (0.061), I-SPY 1 (0.134, CI includes 0.10) and NACT (1/41). Its +10-point test yield gain was split luck (E9); the extra I-SPY 1 misses are TN |
 | **N10** new-enhancement flag ([n10_summary.md](../reports/n10_summary.md)) | Pre-registered negative: not a marker of residual disease |
 | **D3** diffusion ([c6_d3_summary.md](../reports/c6_d3_summary.md)) | ACRIN-6698 (231): no overall gain; TN 0.74 → 0.78 |
+
+### Trustworthiness (FUTURE-AI, 13 Nov; post hoc, descriptive)
+| Item | Result |
+|---|---|
+| **Y5** sensitivity / specificity ([y5_sens_spec.md](../reports/y5_sens_spec.md)) | Test: sensitivity 94.8% (89.0-98.1), specificity 31.7% (20.3-45.0), NPV 0.76. I-SPY 1: 90.2% (81.7-95.7), 60.0% (40.6-77.3), 0.69. Youden cut-off on test: sensitivity 71.3% |
+| **Y1 / Y1b** fairness ([y1](../reports/y1_fairness.md), [y1b](../reports/y1b_fairness_guards.md)) | With one pooled threshold TPR is lowest in triple-negative (83%), age 60+ (81%), Philips / Siemens (85%); specificity is lowest in HR+/HER2- (16%). Guards beat a matched pooled threshold by 2-3 points at best; a pooled alpha of 0.06 brings every analysed group to about 89% TPR at 26% specificity (from 45%) |
+| **Y2 / Y2b / Y2c** uncertainty and confidence ([y2](../reports/y2_uncertainty_confidence.md), [y2b](../reports/y2b_uncertainty_signals.md), [y2c](../reports/y2c_calibration_transfer.md)) | Under-confidence is significant only on the I-SPY 2 hold-out (slope 1.40, CI 1.10-1.84); seed averaging is not the cause. No label-free signal shown to detect wrong clearances (pooled AUROC 0.45-0.54). A local intercept update fixes calibration-in-the-large (+0.46 to +0.04 with 40 patients) |
+| **Y3 / Y3b** robustness ([y3](../reports/y3_robustness.md), [y3b](../reports/y3b_robustness_fixes.md)) | FTV errors up to 30% tolerated (+1.2 points). SER / washout +0.2 raises the I-SPY 1 miss rate to 25.6%; the no-late-phase variant stays at 12.2% at the same AUROC; local recertification restores it (7-9% with 30-70 patients). Missing bed: fine for single failures (defer), unsafe if absent for everyone |
+| **Y4** explainability ([y4](../reports/y4_explainability.md)) | Tabular explanation exact, covers R² 0.96 of the fused logit; feature-level top-3 stability 0.69, group-level 0.79 |
+| **Y6** quality control ([y6](../reports/y6_qc_validation.md)) | DEFER rules fire for 1.4% of in-distribution patients; on I-SPY 1 they remove 2 of 8 misses for 1 pCR patient (reproduces C1). One rule (sphericity above 1) was wrong and fixed |
 
 ### Models, robustness, interpretability
 | Item | Result |

@@ -171,3 +171,16 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Demo occlusion maps: all 9 cases (job 28957), app shows occlusion instead of Grad-CAM
 - [ ] D2, D4, G1–G4 (E3 MNJ: optional, not expected)
 
+
+## FUTURE-AI trustworthiness work (13 Nov 2026)
+
+- [x] Read the guideline's 30 recommendations; mapping with honest status: `reports/future_ai_checklist.md` (11 done, 17 partial, 2 not done)
+- [x] Y5 sensitivity / specificity table (also `paper/latex/tab_sens_spec.tex`)
+- [x] Y1 / Y1b fairness metrics and mitigation tested; Y2 / Y2b / Y2c uncertainty and calibration fixes; Y3 / Y3b robustness and fixes; Y4 explanation evaluation; Y6 QC validation
+- [x] Code: `src/anchor/qc.py`, `audit_log.py`, `monitor.py`, `explain.py`; `scripts/audit_report.py`; 17 new tests
+- [x] Documents in `docs/future_ai/` (intended use, leaflet, technical document, risk register, governance plan, evaluation plan, regulatory / ethics, user guide, stakeholder log)
+- [ ] DICOM de-identification tool and validation
+- [ ] CNN occlusion deletion / insertion test (Ada)
+- [ ] Clinician interviews, usability study, hospital interface
+- [ ] Ethics approval, data-sharing agreement, data protection impact assessment, regulatory classification
+- [ ] Local validation and silent phase at the partner hospital

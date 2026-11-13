@@ -68,6 +68,17 @@ Every experiment has a short **summary** (start there) and a **detail** file wri
 | X6 / P4 | Pretrained CNN; abbreviated protocol | [x6_p4_summary.md](x6_p4_summary.md) · [x6_deep_variants.md](x6_deep_variants.md) · [p4_abbreviated.md](p4_abbreviated.md) |
 | H4 | Post-treatment segmenter (does training on treated scans fix segmentation?) | [h4_summary.md](h4_summary.md) · [h4_t3_segmenter.md](h4_t3_segmenter.md) |
 
+## 6b. Trustworthiness (FUTURE-AI) analyses, 13 Nov 2026 (post hoc, descriptive; all logged)
+Mapping to the 30 recommendations and what is still open: [future_ai_checklist.md](future_ai_checklist.md). Documents: [docs/future_ai/](../docs/future_ai/).
+| ID | Question and what was fixed | Report |
+|---|---|---|
+| Y1 / Y1b | Fairness metrics (TPR, FPR, parity) over 6 attributes; mitigation: group-wise thresholds, guards, stricter alpha, matched-specificity benchmark | [y1_fairness.md](y1_fairness.md) · [y1b_fairness_guards.md](y1b_fairness_guards.md) |
+| Y2 / Y2b / Y2c | Calibration (with CIs) and uncertainty; five label-free uncertainty signals tested (none shown to help); calibration transfer fix (local intercept) | [y2_uncertainty_confidence.md](y2_uncertainty_confidence.md) · [y2b_uncertainty_signals.md](y2b_uncertainty_signals.md) · [y2c_calibration_transfer.md](y2c_calibration_transfer.md) |
+| Y3 / Y3b | Robustness stress tests; fixes: no-late-phase variant, kinetic augmentation, local recertification, defer-on-missing | [y3_robustness.md](y3_robustness.md) · [y3b_robustness_fixes.md](y3b_robustness_fixes.md) |
+| Y4 | Quantitative evaluation of explanations (tabular exact, group level more stable) | [y4_explainability.md](y4_explainability.md) |
+| Y5 | Sensitivity, specificity, NPV, PPV with exact CIs | [y5_sens_spec.md](y5_sens_spec.md) |
+| Y6 | Validation of the quality-control rules on real data | [y6_qc_validation.md](y6_qc_validation.md) |
+
 ## 7. Methods and process
 - Statistics pack: [f1_summary.md](f1_summary.md) · [f1_stats_pack.md](f1_stats_pack.md)
 - Reporting checklists (TRIPOD+AI, CLAIM): [reporting_checklists.md](reporting_checklists.md)

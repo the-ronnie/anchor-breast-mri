@@ -12,7 +12,9 @@ S="a1_monitoring a1_recertify a2_decision_training a3_subgroup a4_false_omission
 a7_subtype_models a8_three_way c1_reg_deferral c2_margin_eval c3_vendor_audit c3b_harmonisation c5_rcb_rfs
 c6_deferral_signals c7_learning_curve d3_dwi_eval e3_internal_external e9_resplits f1_stats_pack g7_nact_v2 h1_evaluate
 h23_resplits h6_prognosis h8_age n10_new_enhancement p4_abbreviated r1_radiologist s2_subtype_mix tier2_rule_out
-v2_posthoc x5_tabular x6_deep_variants x8_eval fig_consort fig_evidence"
+v2_posthoc x5_tabular x6_deep_variants x8_eval fig_consort fig_evidence
+y1_fairness y1b_fairness_guards y2_uncertainty_confidence y2b_uncertainty_signals y2c_calibration_transfer y3_robustness y3b_robustness_fixes
+y4_explainability y5_sens_spec y6_qc_validation"
 mkdir -p logs
 ok=0; bad=""
 for s in $S; do

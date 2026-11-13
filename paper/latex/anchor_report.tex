@@ -244,6 +244,16 @@ The pre-registered one-shot test on I-SPY~1 missed 8 of 82 residual cancers (FNR
 
 Two further properties qualify the result. First, errors concentrate where pCR is common: on I-SPY~1 the FNR was 0.14--0.50 in TN and HR$-$/HER2+ disease (wide intervals) and close to zero in HR+/HER2$-$ disease. Second, the external miss rate stayed within the target at the pre-specified $\alpha=0.10$ but not above it (FNR 0.159 at $\alpha=0.12$). Both models were under-confident (calibration slope 1.3--1.7), so the score should be read as a ranking for the rule-out, not as an absolute risk. Decision curves showed no net benefit over operating on all patients at 2--10\% risk thresholds.
 
+Expressed as a diagnostic test with residual disease as the positive class, the same rule has the sensitivity and specificity of Table~\ref{tab:sens}: sensitivity is $1-\mathrm{FNR}$, and specificity is the share of pCR patients cleared (the yield). A conventional Youden cut-off chosen on the training scores reaches a specificity of 81.7\% on the test split but a sensitivity of only 71.3\% (95\% CI 62.1--79.4), far from the 90\% the rule is built for.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Sensitivity, specificity and predictive values of the frozen rule (threshold $\hat\lambda=0.476$), with exact 95\% CIs. Positive = residual disease; ``cleared'' = test-negative. NACT-Pilot has 5 pCR patients, so its specificity and NPV are not interpretable.}
+\label{tab:sens}
+\setlength{\tabcolsep}{4pt}
+\input{tab_sens_spec.tex}
+\end{table}
+
 \begin{table}[htbp]
 \centering\footnotesize
 \caption{External tests with thresholds set on the I-SPY~2 calibration set ($\alpha=0.10$).}
@@ -287,7 +297,7 @@ Scanner vendor & GE 0.05--0.06; Siemens and Philips 0.14--0.17, also when a vend
 Subtype mix & More TN / HER2+ disease raises the pooled FNR to 0.11--0.12; mix-weighted CRC restores $\leq$0.10 for at most 4 points of yield, including for an illustrative Indian subtype mix~\citep{jonnada2021india}. \\ \rowrule
 Age & Women aged $\geq$60: 0.16, not explained by subtype; their residual tumours are smaller (bed residue 0.25 vs 0.52\,mL) and background enhancement lower. Age-mix weighting keeps older populations at 0.093--0.095 (pooled 0.104--0.108). \\ \rowrule
 Treatment arm & HER2-targeted arms 0.16 (through HER2 status); immunotherapy arm 0 of 33. \\ \rowrule
-Acquisition & 13 synthetic shifts (noise, blur, resolution, enhancement, late-phase timing, bias field): fused FNR $\leq$0.096. Without the late phase: AUROC 0.781, 34\% yield, I-SPY~1 8/82, NACT 0/41. \\ \rowrule
+Acquisition & 13 synthetic shifts (noise, blur, resolution, enhancement, late-phase timing, bias field): fused FNR $\leq$0.096. Without the late phase: AUROC 0.781, 34\% yield, I-SPY~1 8/82, NACT 0/41. For the tabular head alone, adding 0.2 to the late-phase kinetics (SER, washout) raised the I-SPY~1 miss rate from 12.2\% to 25.6\%, whereas a variant without the late-phase features, with the same AUROC, stayed at 12.2\% and local recertification with 30 patients restored 8\%. \\ \rowrule
 Bed margin & 0--10\,mm all keep the I-SPY~1 miss rate within target (yield 31--38\%). \\
 \bottomrule
 \end{tabularx}
@@ -297,7 +307,7 @@ Bed margin & 0--10\,mm all keep the I-SPY~1 miss rate within target (yield 31--3
 \label{sec:deploy}
 \paragraph{A fully automatic pipeline.} The tumour bed needs a pre-treatment outline, which a new hospital may not have. In a pre-registered test we replaced the expert outline with the automatic MAMA-MIA nnU-Net segmentation (median Dice against the expert 0.86 on I-SPY~2, 0.83 on I-SPY~1 and 0.86 on NACT-Pilot). With the frozen models unchanged and the threshold recalibrated on automatic scores, the calibration AUROC was 0.792 (expert 0.786), the mean FNR 0.097 (0.097) and the yield 32\% (33\%). Externally, I-SPY~1 again missed 8 of 82 and NACT-Pilot 2 of 41 (expert: 0 of 41), within the target. All three pre-registered criteria were met. The segmenter was trained on the same collections (out-of-fold for each patient), so its outlines should be spot-checked at a new site.
 
-\paragraph{Recertification, monitoring and the pathway.} Table~\ref{tab:deploy} summarises the remaining tools. About 30 labelled local patients suffice to repair a broken threshold (Figure~\ref{fig:recert}), and an anytime-valid monitor detects a miss rate above target after a median of 66--75 patients while rarely raising a false alarm. Combined with a core biopsy of 50\% sensitivity, ANCHOR triage gives a pathway miss rate of 2--4\% with 13--21 biopsies per 100 patients, sparing 10--15 surgeries.
+\paragraph{Recertification, monitoring and the pathway.} Table~\ref{tab:deploy} summarises the remaining tools. About 30 labelled local patients suffice to repair a broken threshold (Figure~\ref{fig:recert}), and an anytime-valid monitor detects a miss rate above target after a median of 66--75 patients while rarely raising a false alarm. Combined with a core biopsy of 50\% sensitivity, ANCHOR triage gives a pathway miss rate of 2--4\% with 13--21 biopsies per 100 patients, sparing 10--15 surgeries. The raw score is mildly under-confident on I-SPY~2 hold-out data (calibration slope 1.40, 95\% CI 1.10--1.84) and its offset follows each site's residual-disease rate; a local intercept update with about 40 patients removes most of the offset, so the interface shows the clear / defer / surgery band and not a probability. A quality-control module (missing or impossible inputs, registration, protocol, range checks) defers 1.4\% of in-distribution patients and, on I-SPY~1, removes 2 of 8 misses for one pCR patient; label-free uncertainty signals (seed and bootstrap spread, distance from the training distribution, margin) were not shown to detect wrongly cleared patients.
 
 \begin{table}[htbp]
 \centering\small
@@ -339,7 +349,7 @@ Over 200 re-splits of I-SPY~2, the yield of one fixed model ranged from about 23
 
 \subsection{What the models use}
 \label{sec:interp}
-In the tabular model the yield came from the tumour-bed and persistence features; size, shape and kinetics were redundant once these were present. For the CNN we compared occlusion~\citep{zeiler2014visualizing} with Grad-CAM~\citep{selvaraju2017gradcam}. Occlusion showed that the score depends on the tumour bed: the bed holds 1--3\% of the volume but 19--29\% of the score's sensitivity, and for a flagged residual cancer the most important region lay on the residual enhancement (Figures~\ref{fig:pipeline}e and~\ref{fig:occl}). Blanking the bed raised the predicted risk only in patients ANCHOR clears, while a control region of the same size had no effect. Grad-CAM at the last layer, whose 16\,mm cells are the size of the residual tumours, disagreed with occlusion ($\rho$ between $-0.12$ and 0.28), in line with known failures of gradient saliency~\citep{adebayo2018sanity}; we therefore report occlusion. Missed cancers looked like responders to both branches: 6 of 14 misses had no enhancing tissue at T3.
+In the tabular model the yield came from the tumour-bed and persistence features; size, shape and kinetics were redundant once these were present. For the CNN we compared occlusion~\citep{zeiler2014visualizing} with Grad-CAM~\citep{selvaraju2017gradcam}. Occlusion showed that the score depends on the tumour bed: the bed holds 1--3\% of the volume but 19--29\% of the score's sensitivity, and for a flagged residual cancer the most important region lay on the residual enhancement (Figures~\ref{fig:pipeline}e and~\ref{fig:occl}). Blanking the bed raised the predicted risk only in patients ANCHOR clears, while a control region of the same size had no effect. Grad-CAM at the last layer, whose 16\,mm cells are the size of the residual tumours, disagreed with occlusion ($\rho$ between $-0.12$ and 0.28), in line with known failures of gradient saliency~\citep{adebayo2018sanity}; we therefore report occlusion. Missed cancers looked like responders to both branches: 6 of 14 misses had no enhancing tissue at T3. For the tabular head the explanation is exact, covers most of the fused score ($R^2=0.96$ of the fused logit) and is more stable when summed over seven clinician-facing feature groups than over single features (top-2 groups versus top-3 features: Jaccard 0.79 versus 0.69 across bootstrap refits), so it is presented per group and as indicative only.
 
 \begin{figure}[htbp]
   \centering\includegraphics[width=\linewidth]{print/occlusion.png}
@@ -390,7 +400,7 @@ Three lessons apply beyond this problem. First, a fixed miss-rate target changes
 The deployment results translate into a protocol for a site such as MNJ: weight the calibration by the local subtype and age mix before any outcome is known; spot-check automatic tumour outlines on the first cases; defer patients whose registration fails; recertify once about 30 local residual cancers have pathology; and monitor the miss rate continuously with the e-process. A precise local FNR estimate needs about 62 residual cases for an upper confidence bound of 0.20.
 
 \subsection{Limitations}
-The study uses retrospective trial data, and both external cohorts come from the same trial network, so they test transfer across era and protocol more than across health systems. I-SPY~1 was reused descriptively after its one-shot test, and the I-SPY~2 test split was scored at several logged gates. Subgroups are small, so subgroup FNRs are imprecise. pCR includes nodal status, which a breast region cannot see. The automatic outline was validated only on sites its segmenter had seen. There are no Indian (MNJ) data, no inter-reader study and no patient and public involvement.
+The study uses retrospective trial data, and both external cohorts come from the same trial network, so they test transfer across era and protocol more than across health systems. I-SPY~1 was reused descriptively after its one-shot test, and the I-SPY~2 test split was scored at several logged gates. Subgroups are small, so subgroup FNRs are imprecise. pCR includes nodal status, which a breast region cannot see. The automatic outline was validated only on sites its segmenter had seen. There are no Indian (MNJ) data, no inter-reader or usability study, no scan--rescan repeatability study and no patient and public involvement, and no label-free uncertainty signal we tested detects the wrongly cleared cancers, which look like complete responders.
 
 \section{Conclusion}
 An MRI rule-out of residual breast cancer after neoadjuvant chemotherapy, with a controlled miss rate, can be built from public data. Carrying the pre-treatment tumour forward as a bed and thresholding by conformal risk control gave a miss rate that stayed at the 10\% target on two external cohorts and under realistic shifts, without an expert outline. The rule is a triage to biopsy, not a replacement for surgery, and its protection is uneven across subgroups and scanners. Patient-mix correction, local recertification, continuous monitoring and deferral are what make it deployable, and a prospective validation at a new hospital, following the protocol above, is the next step.
@@ -408,6 +418,31 @@ A local demo replays the saved outputs of the real pipeline for nine patients (c
   \caption{Demo panels for the registration-failure case, rendered with the application's own functions.}
   \label{fig:demo}
 \end{figure}
+
+\section{Trustworthiness: FUTURE-AI}
+\label{app:futureai}
+We mapped the work to the 30 recommendations of the FUTURE-AI guideline~\citep{lekadir2025futureai} (principles: fairness, universality, traceability, usability, robustness, explainability, plus general recommendations). Table~\ref{tab:futureai} gives the status by principle; the full mapping with evidence and the roadmap is \texttt{reports/future\_ai\_checklist.md}, and the documents it requires (intended use, information leaflet, technical document, risk register, governance plan, evaluation plan, regulatory and ethics note) are in \texttt{docs/future\_ai/}. The analyses behind it are post hoc, descriptive and logged.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Status against FUTURE-AI by principle (done / partial / not done, out of the recommendations in each).}
+\label{tab:futureai}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.17\linewidth}c>{\raggedright\arraybackslash}Y}
+\toprule
+Principle & D / P / N & Main evidence and main gap \\
+\midrule
+General (7) & 2 / 5 / 0 & Risk management and evaluation plan done. Stakeholders, data protection, regulation, ethics and society only partly: one clinical partner, no ethicist, no DICOM de-identification tool, no regulatory classification. \\ \rowrule
+Fairness (3) & 2 / 1 / 0 & Six attributes analysed with equalised-odds metrics and mitigations tested; protection stays uneven (sensitivity 81\% at age 60+, 83\% triple-negative, 85\% Philips / Siemens) unless a stricter threshold is accepted (about 18 points of specificity). Sex, socioeconomic status and comorbidity not recorded. \\ \rowrule
+Universality (4) & 2 / 2 / 0 & Settings defined; two external cohorts (same US network). Local validity is simulated, not run at a site. \\ \rowrule
+Traceability (6) & 3 / 3 / 0 & Risk file, documentation and quality control (validated on real data) done. Auditing, logging and governance are implemented as tools and a plan but never run in a hospital. \\ \rowrule
+Usability (5) & 0 / 3 / 2 & Requirements, oversight design and a user guide are drafts. No usability study and no clinical utility evaluation. \\ \rowrule
+Robustness (3) & 2 / 1 / 0 & Sources of variation inventoried; 13 image-level and several feature-level shifts tested; the late-phase kinetic shift is the main weakness, with a no-late-phase variant and local recertification as tested remedies. No scan--rescan study. \\ \rowrule
+Explainability (2) & 0 / 2 / 0 & Tabular explanation evaluated quantitatively; CNN occlusion with sanity checks (Grad-CAM withdrawn). No evaluation with clinicians; CNN deletion test pending. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Several negative findings were re-tested before being reported: noise augmentation helped against kinetic shifts although not against volume errors; recalibration on I-SPY~2 did not transfer to I-SPY~1 but a local intercept update did; five label-free uncertainty signals showed no detectable benefit at 24 wrongly cleared patients, which does not exclude a modest one.
 
 \section{Experiment register}
 Every experiment has one script, one summary and, where it touched held-out outcomes, a pre-registration and an access-log entry; the index is \texttt{reports/INDEX.md} in the repository. The TRIPOD+AI and CLAIM checklist map is in \texttt{reports/\allowbreak reporting\_checklists.md}.
