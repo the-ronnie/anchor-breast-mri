@@ -22,7 +22,7 @@
 3. **Weekly updates:** 1-3 are in the repo or the online deck; 4 and 5 were presented outside the repo (contents not recorded here). **Updates 6 and 7 are probably not needed** (the user, 13 Nov: the final report may be all that is required); the plan in the presentation map below is kept in case they are asked for.
 4. **Public release (user, later):** make the GitHub repo and both HF repos public (HF data repo preferably gated), then update the "private ... on request" wording in the README and REPRODUCE.md.
 5. **Open FUTURE-AI items** (people or hospital needed): DICOM de-identification tool, clinician interviews and usability test, ethics approval and data-sharing agreement, local validation, regulatory classification, scan-rescan repeatability.
-6. Optional: delete the local branch `backup/pre-msg-rewrite` (old commit messages; the user decides).
+6. Housekeeping done 13 Nov: the local branch `backup/pre-msg-rewrite` (old commit messages, never pushed) was deleted at the user's request.
 
 ## Earlier state (26 Oct 2026, kept for the record)
 
