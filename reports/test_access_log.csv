@@ -60,3 +60,7 @@ utc_time,user,gate,pred_file,reason
 2026-11-13T15:51:44+00:00,ekansh-the-great,y6,preds/ANCHOR_fused.csv (+ seeds) and feature tables for I-SPY 2 cal/test and I-SPY 1,"Y6 QC rules validation, post hoc descriptive (FUTURE-AI)"
 2026-11-13T15:51:56+00:00,ekansh-the-great,y6,preds/ANCHOR_fused.csv (+ seeds) and feature tables for I-SPY 2 cal/test and I-SPY 1,"Y6 QC rules validation, post hoc descriptive (FUTURE-AI)"
 2026-11-13T15:53:15+00:00,ekansh-the-great,y6,preds/ANCHOR_fused.csv (+ seeds) and feature tables for I-SPY 2 cal/test and I-SPY 1,"Y6 QC rules validation, post hoc descriptive (FUTURE-AI)"
+2026-11-13T17:32:18+00:00,ekansh-the-great,y4b,frozen CNN weights + 60 I-SPY 2 calibration crops (Ada),"Y4b occlusion-map faithfulness (deletion / insertion), calibration patients only, post hoc descriptive (FUTURE-AI)"
+2026-11-13T17:32:41+00:00,ekansh-the-great,y4b,frozen CNN weights + 60 I-SPY 2 calibration crops (Ada),"Y4b occlusion-map faithfulness (deletion / insertion), calibration patients only, post hoc descriptive (FUTURE-AI)"
+2026-11-13T17:33:02+00:00,ekansh-the-great,y4b,frozen CNN weights + 60 I-SPY 2 calibration crops (Ada),"Y4b occlusion-map faithfulness (deletion / insertion), calibration patients only, post hoc descriptive (FUTURE-AI)"
+2026-11-13T17:33:03+00:00,ekansh-the-great,y4,"I-SPY 2 features (cal, test) + preds/ANCHOR_fused.csv + ANCHOR_tab_core.csv","Y4 explainability evaluation of the tabular head, post hoc descriptive (FUTURE-AI)"

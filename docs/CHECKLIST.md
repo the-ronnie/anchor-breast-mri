@@ -180,7 +180,7 @@ Owners: **E** = Ekansh, **R** = Rohan; from 16 Oct everything open is Ekansh's. 
 - [x] Code: `src/anchor/qc.py`, `audit_log.py`, `monitor.py`, `explain.py`; `scripts/audit_report.py`; 17 new tests
 - [x] Documents in `docs/future_ai/` (intended use, leaflet, technical document, risk register, governance plan, evaluation plan, regulatory / ethics, user guide, stakeholder log)
 - [ ] DICOM de-identification tool and validation
-- [ ] CNN occlusion deletion / insertion test (Ada)
+- [x] CNN occlusion deletion / insertion test on Ada (`reports/y4b_occlusion_faithfulness.md`, 60 calibration patients, 4 GPUs)
 - [ ] Clinician interviews, usability study, hospital interface
 - [ ] Ethics approval, data-sharing agreement, data protection impact assessment, regulatory classification
 - [ ] Local validation and silent phase at the partner hospital

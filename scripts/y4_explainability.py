@@ -6,8 +6,7 @@ Tabular head (ANCHOR-tab-core, refit as in E3; reproduces preds/ANCHOR_tab_core.
   3. Faithfulness (deletion): replacing the top-k contributing features of a patient by the training median changes the score more than replacing k random features.
   4. Stability: (a) across 100 bootstrap refits: share of patients whose top-3 features are the same; coefficient sign agreement; (b) under 20% FTV-volume noise: top-3 overlap (Jaccard).
   5. Clinical coherence: direction of each coefficient against an expectation written down before looking (see EXPECT), tested with the bootstrap CI.
-CNN: see reports/x5b_summary.md (occlusion, 9 cases, flip and randomisation sanity checks). A quantitative deletion / insertion test of those maps needs the frozen weights (not on this laptop) and is listed in
-reports/future_ai_checklist.md. Qualitative evaluation with clinicians is not possible here (no end-users in the loop yet).
+CNN: see reports/x5b_summary.md (occlusion, 9 cases, flip and randomisation sanity checks) and reports/y4b_occlusion_faithfulness.md (deletion / insertion test on 60 calibration patients, run on Ada). Qualitative evaluation with clinicians is not possible here (no end-users in the loop yet).
 Post hoc, descriptive; no labels are used except the fitted model. Output: reports/y4_explainability.md"""
 import sys
 from pathlib import Path
@@ -142,8 +141,7 @@ def main():
           "## Reading and what remains", "",
           "- The tabular explanation is exact and covers most of the final score. **At feature level it is only moderately stable across refits** (correlated inputs trade weight), which is why the clinician-facing explanation "
           "is given **per group of features** (`anchor.explain.group_contributions`), whose stability is reported in section 4. All features whose bootstrap CI excludes 0 have the pre-stated direction; the three with the opposite sign have CIs that include 0.",
-          "- **Not done and why.** (1) A quantitative deletion / insertion test of the CNN occlusion maps needs the frozen weights, which are not on this laptop (they are in the private Hugging Face model repository and on Ada); "
-          "the script is a small extension of `scripts/x5b_occlusion.py` and should be run on Ada. (2) The qualitative part of Explainability 2 (does the explanation help a clinician, does it raise over-confidence) needs clinicians; "
+          "- **Not done and why.** (1) The CNN occlusion maps were tested quantitatively on Ada (deletion / insertion on 60 calibration patients): see `reports/y4b_occlusion_faithfulness.md`. (2) The qualitative part of Explainability 2 (does the explanation help a clinician, does it raise over-confidence) needs clinicians; "
           "it belongs in the usability study with a partner hospital. (3) Explainability 1 (which explanations end-users want) is drafted in `docs/future_ai/` and has to be confirmed with them."]
     (ROOT / "reports/y4_explainability.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))

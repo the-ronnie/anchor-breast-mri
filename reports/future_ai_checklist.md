@@ -37,7 +37,7 @@ Count: **11 ✅, 17 ◐, 2 ✗.** The analyses (Y1 to Y6) are post hoc and logge
 | **Robustness 2** | Train with representative data | ◐ | Trained on 865 patients from multiple sites and 3 vendors; flips and intensity augmentation; kinetic augmentation tested (`y3b`) | No non-US data; augmentation not adopted into the frozen model |
 | **Robustness 3** | Evaluate robustness; test mitigation | ✅ | X8, `y3_robustness.md`, `y3b_robustness_fixes.md` (no-late-phase variant, kinetic augmentation, local recertification, defer-on-missing, no-bed fallback shown unsafe); repeatability across seeds (92.4% agreement) | Scan-rescan repeatability needs repeat scans; image-level (not feature-level) tests of the fixes |
 | **Explainability 1** | Define explainability needs | ◐ | Drafted in `intended_use.md` (goals: local and global; approach: exact tabular contributions at group level, CNN occlusion; limits stated) | Needs confirmation with clinicians |
-| **Explainability 2** | Evaluate explainability (quantitatively, then with users) | ◐ | Tabular: exactness, coverage (R² 0.96), deletion test, stability, clinical coherence (`y4_explainability.md`); CNN: occlusion with flip and randomisation checks, Grad-CAM shown unfaithful and withdrawn (`x5b_summary.md`) | CNN deletion / insertion test needs the weights (Ada); qualitative evaluation with clinicians not done |
+| **Explainability 2** | Evaluate explainability (quantitatively, then with users) | ◐ | Tabular: exactness, coverage (R² 0.96), deletion test, stability, clinical coherence (`y4_explainability.md`); CNN: occlusion with flip and randomisation checks, Grad-CAM shown unfaithful and withdrawn (`x5b_summary.md`); **deletion / insertion test on 60 calibration patients (`y4b_occlusion_faithfulness.md`): top-ranked cubes lower the score 0.109 more than random cubes, in 60 of 60 patients** | Qualitative evaluation with clinicians not done; the test shows faithfulness to the network, not clinical correctness |
 
 ## What changed in the model or code because of this work
 
@@ -63,7 +63,6 @@ No change was made to the frozen model, its weights or its threshold.
 | Item | Needs | Closes |
 |---|---|---|
 | DICOM de-identification tool (headers, burned-in text, dates), with validation on public DICOM | us | General 2 |
-| CNN occlusion deletion / insertion test on Ada | Ada access (LAN) | Explainability 2 |
 | Hospital-facing interface (decision band, bed overlay, override, logging) | us, then clinicians' feedback | Usability 2 |
 | Clinician interviews and requirement confirmation; usability test | partner clinicians | Usability 1, 4; Explainability 1 |
 | Ethics approval, data-sharing agreement, data protection impact assessment | partner hospital, legal | General 2, 5, 6 |

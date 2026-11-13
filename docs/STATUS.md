@@ -12,7 +12,7 @@
 
 - **Poster** (A1, for the 20 Nov showcase): `poster/ANCHOR_poster.pdf` (editable `.pptx`, `build_poster.py`, figures from `scripts/fig_poster.py`); talk notes `poster/talk.pdf`.
 - **FUTURE-AI** (BMJ 2025, 30 recommendations): mapping and roadmap in [reports/future_ai_checklist.md](../reports/future_ai_checklist.md) (11 done, 17 partial, 2 not done); documents in [docs/future_ai/](future_ai/README.md); analyses Y1 to Y6 in [reports/INDEX.md](../reports/INDEX.md) §6b. Gaps were fixed where possible and each negative was re-checked before being reported: calibration transfer (local intercept), kinetic-shift remedy (no-late-phase model, local recertification), quality control with real-data validation, group explanations, logging / audit / monitor code. No change to the frozen model.
-- **Still open** (needs people or a hospital): DICOM de-identification tool; clinician interviews and usability test; ethics approval and data-sharing agreement; local validation; CNN occlusion deletion test on Ada; regulatory classification.
+- **Still open** (needs people or a hospital): DICOM de-identification tool; clinician interviews and usability test; ethics approval and data-sharing agreement; local validation; regulatory classification. (The CNN occlusion deletion / insertion test was run on Ada on 13 Nov: [y4b](../reports/y4b_occlusion_faithfulness.md).)
 - **MNJ:** the partner asked for on-site software with de-identification at their site (reply received); nothing patient-level before ethics approval.
 
 ## ▶ Resume here (26 Oct)
@@ -153,6 +153,7 @@
 | **Y2 / Y2b / Y2c** uncertainty and confidence ([y2](../reports/y2_uncertainty_confidence.md), [y2b](../reports/y2b_uncertainty_signals.md), [y2c](../reports/y2c_calibration_transfer.md)) | Under-confidence is significant only on the I-SPY 2 hold-out (slope 1.40, CI 1.10-1.84); seed averaging is not the cause. No label-free signal shown to detect wrong clearances (pooled AUROC 0.45-0.54). A local intercept update fixes calibration-in-the-large (+0.46 to +0.04 with 40 patients) |
 | **Y3 / Y3b** robustness ([y3](../reports/y3_robustness.md), [y3b](../reports/y3b_robustness_fixes.md)) | FTV errors up to 30% tolerated (+1.2 points). SER / washout +0.2 raises the I-SPY 1 miss rate to 25.6%; the no-late-phase variant stays at 12.2% at the same AUROC; local recertification restores it (7-9% with 30-70 patients). Missing bed: fine for single failures (defer), unsafe if absent for everyone |
 | **Y4** explainability ([y4](../reports/y4_explainability.md)) | Tabular explanation exact, covers R² 0.96 of the fused logit; feature-level top-3 stability 0.69, group-level 0.79 |
+| **Y4b** CNN occlusion faithfulness ([y4b](../reports/y4b_occlusion_faithfulness.md)) | 60 calibration patients: deleting the top-ranked cubes lowers P(residual) 0.109 more than random cubes (95% CI 0.087-0.131), better than random in 60 of 60 patients; the tumour bed is 2.8% of the slab and carries 34% of the importance (about 12x). Shows faithfulness to the network, not clinical correctness |
 | **Y6** quality control ([y6](../reports/y6_qc_validation.md)) | DEFER rules fire for 1.4% of in-distribution patients; on I-SPY 1 they remove 2 of 8 misses for 1 pCR patient (reproduces C1). One rule (sphericity above 1) was wrong and fixed |
 
 ### Models, robustness, interpretability

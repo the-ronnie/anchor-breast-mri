@@ -75,7 +75,7 @@ Mapping to the 30 recommendations and what is still open: [future_ai_checklist.m
 | Y1 / Y1b | Fairness metrics (TPR, FPR, parity) over 6 attributes; mitigation: group-wise thresholds, guards, stricter alpha, matched-specificity benchmark | [y1_fairness.md](y1_fairness.md) · [y1b_fairness_guards.md](y1b_fairness_guards.md) |
 | Y2 / Y2b / Y2c | Calibration (with CIs) and uncertainty; five label-free uncertainty signals tested (none shown to help); calibration transfer fix (local intercept) | [y2_uncertainty_confidence.md](y2_uncertainty_confidence.md) · [y2b_uncertainty_signals.md](y2b_uncertainty_signals.md) · [y2c_calibration_transfer.md](y2c_calibration_transfer.md) |
 | Y3 / Y3b | Robustness stress tests; fixes: no-late-phase variant, kinetic augmentation, local recertification, defer-on-missing | [y3_robustness.md](y3_robustness.md) · [y3b_robustness_fixes.md](y3b_robustness_fixes.md) |
-| Y4 | Quantitative evaluation of explanations (tabular exact, group level more stable) | [y4_explainability.md](y4_explainability.md) |
+| Y4 / Y4b | Quantitative evaluation of explanations (tabular exact, group level more stable); CNN occlusion deletion / insertion test on Ada | [y4_explainability.md](y4_explainability.md) · [y4b_occlusion_faithfulness.md](y4b_occlusion_faithfulness.md) |
 | Y5 | Sensitivity, specificity, NPV, PPV with exact CIs | [y5_sens_spec.md](y5_sens_spec.md) |
 | Y6 | Validation of the quality-control rules on real data | [y6_qc_validation.md](y6_qc_validation.md) |
 

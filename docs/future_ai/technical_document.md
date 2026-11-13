@@ -43,7 +43,7 @@ Source: `reports/y5_sens_spec.md`. A conventional Youden cut-off on the same sco
 - **Fairness:** `reports/y1_fairness.md` (200 re-splits; TPR lowest in triple-negative 83%, women 60+ 81%, Philips and Siemens 85%) and the fixes tested in `reports/y1b_fairness_guards.md`.
 - **Robustness:** X8 (13 image-level shifts), `reports/y3_robustness.md` and `reports/y3b_robustness_fixes.md` (late-phase kinetic shift is the main weakness; no-late-phase variant, local recertification and defer-on-missing tested).
 - **Uncertainty and confidence:** `reports/y2_uncertainty_confidence.md`, `y2b_uncertainty_signals.md`, `y2c_calibration_transfer.md`. The score is mildly under-confident on I-SPY 2 hold-out data (slope 1.4) and not calibrated across sites: show decisions, not probabilities.
-- **Explanations:** tabular head exact and stable at group level; CNN occlusion maps (`reports/x5b_summary.md`); `reports/y4_explainability.md`.
+- **Explanations:** tabular head exact and stable at group level; CNN occlusion maps (`reports/x5b_summary.md`) tested by deletion / insertion on 60 calibration patients (`reports/y4b_occlusion_faithfulness.md`); `reports/y4_explainability.md`.
 - **Quality control:** `reports/y6_qc_validation.md`.
 
 ## Limitations (summary)
