@@ -1,0 +1,155 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.7cm,top=1.5cm,bottom=1.6cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Inter}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage[table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.misc}
+\usepackage{enumitem}
+\usepackage{booktabs,array,tabularx}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{amssymb}
+
+\definecolor{anchorblue}{HTML}{1F4E79}
+\definecolor{anchorteal}{HTML}{2A9D8F}
+\definecolor{anchorred}{HTML}{C0392B}
+\definecolor{paper}{HTML}{F4F7FA}
+\definecolor{ink}{HTML}{1B2733}
+\hypersetup{colorlinks=true,urlcolor=anchorblue,linkcolor=anchorblue}
+\color{ink}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.3em}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{gray}ANCHOR de-identification helper}
+\fancyfoot[R]{\footnotesize\color{gray}Page \thepage\ of 2}
+
+\titleformat{\section}{\Large\bfseries\color{anchorblue}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+
+\newcommand{\step}[2]{%
+  \begin{tikzpicture}[baseline=(n.base)]
+    \node[circle,fill=anchorblue,text=white,inner sep=0pt,minimum size=1.35em,font=\bfseries\small] (n) {#1};
+  \end{tikzpicture}\hspace{0.5em}{\large\bfseries #2}\par\nopagebreak}
+
+\newtcolorbox{cmd}{enhanced,colback=paper,colframe=anchorblue!30,boxrule=0.6pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\ttfamily\small,before skip=4pt,after skip=6pt}
+\newtcolorbox{note}[1][anchorteal]{enhanced,colback=#1!8,colframe=#1,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+\newtcolorbox{stopbox}{enhanced,colback=anchorred!7,colframe=anchorred,boxrule=0pt,leftrule=3pt,arc=0pt,
+  left=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
+
+\begin{document}
+
+{\color{anchorblue}\Huge\bfseries ANCHOR de-identification helper}\par
+\vspace{2pt}
+{\large\color{gray}A short guide for MNJ Institute of Oncology}\par
+\vspace{4pt}
+{\color{anchorblue}\rule{\linewidth}{1.2pt}}
+
+\vspace{4pt}
+This tool turns a folder of exported MRI studies into a zip that is safe to share. It runs only on a computer at MNJ and \textbf{nothing is uploaded anywhere}. It uses the free, open-source RSNA DICOM Anonymizer rules and adds extra checks around them.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,node distance=9mm,
+  box/.style={rounded corners=3pt,draw=anchorblue,fill=paper,minimum height=1.05cm,align=center,inner sep=5pt},
+  outbox/.style={rounded corners=3pt,minimum height=1.05cm,align=center,inner sep=5pt,text=white},
+  arr/.style={-{Stealth[length=2.2mm]},thick,anchorblue}]
+  \node[box] (in) {Exported MRI folder\\[-1pt]{\footnotesize (and optional registry)}};
+  \node[box,right=11mm of in] (tool) {\textbf{anchor\_deid.py}\\[-1pt]{\footnotesize runs at MNJ}};
+  \node[outbox,fill=anchorteal,right=14mm of tool,yshift=0.72cm] (send) {\textbf{SEND\_THIS}\\[-1pt]{\footnotesize zip, report, previews}};
+  \node[outbox,fill=anchorred,right=14mm of tool,yshift=-0.72cm] (keep) {\textbf{KEEP\_PRIVATE}\\[-1pt]{\footnotesize key to real patients}};
+  \draw[arr] (in) -- (tool);
+  \draw[arr] (tool.east) -- ++(4mm,0) |- (send.west);
+  \draw[arr] (tool.east) -- ++(4mm,0) |- (keep.west);
+\end{tikzpicture}
+\end{center}
+
+\section*{What you need}
+\begin{itemize}
+  \item A Windows, Mac or Linux computer with internet \emph{once}, for the setup (about 3 GB of space).
+  \item The exported MRI folder (from the scanner or the CD; subfolders are fine).
+  \item Optional: your registry or spreadsheet with the pathology result, receptor status, age, chemotherapy and surgery type.
+\end{itemize}
+
+\section*{Set up once \hfill{\normalfont\small\color{gray}about 20 minutes}}
+\step{1}{Install uv}
+Download it from \href{https://docs.astral.sh/uv/}{docs.astral.sh/uv}. It also installs the right Python.
+
+\step{2}{Create the environment}
+Open a terminal in the folder that contains \texttt{anchor\_deid.py} and run:
+\begin{cmd}
+uv venv deid-env --python 3.12
+\end{cmd}
+Activate it. On Windows type \texttt{deid-env\textbackslash Scripts\textbackslash activate}; on Linux or Mac type \texttt{source deid-env/bin/activate}. Then install:
+\begin{cmd}
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu\\
+uv pip install rsna-anonymizer==19.0.10
+\end{cmd}
+
+\section*{Run it \hfill{\normalfont\small\color{gray}about 1 minute per 3000 images}}
+\step{3}{De-identify the images}
+With the environment activated, run (replace the path with your folder):
+\begin{cmd}
+python anchor\_deid.py  C:\textbackslash mri\_export
+\end{cmd}
+\step{4}{Add the outcomes from your registry (optional)}
+Add the registry and the name of its patient-ID column to the same command. This replaces retyping each patient:
+\begin{cmd}
+python anchor\_deid.py  C:\textbackslash mri\_export  --clinical registry.xlsx  --id-column "Hospital No"
+\end{cmd}
+The tool keeps only outcome columns (pCR, residual cancer burden, receptors, age, chemotherapy, surgery type and similar) next to the new anonymous ID. Names, phone numbers, addresses, dates, doctor names and free-text remarks are dropped, and patients without scans are not copied. If a column you need is missing, add \texttt{--keep "col1,col2"}.
+\textit{No registry?} Fill in \texttt{patient\_sheet\_TEMPLATE.csv} by hand instead.
+
+\section*{Check before you send \hfill{\normalfont\small\color{gray}2 minutes}}
+\begin{stopbox}
+\textbf{Look at every item. If any answer is no, do not send. Tell us instead.}
+\begin{itemize}[label=$\square$,itemsep=3pt]
+  \item \texttt{report.txt} says ``held back: 0'' and ``Errors: none''.
+  \item The \texttt{preview\_*.png} pictures show no readable text and no recognisable face. Each picture is one image per series.
+  \item \texttt{clinical\_deidentified.csv} (or your filled sheet) holds only new IDs and outcome columns, with no names or hospital numbers.
+  \item You are sending files from \textbf{SEND\_THIS} only. Never send \textbf{KEEP\_PRIVATE}.
+\end{itemize}
+\end{stopbox}
+
+\section*{What comes out}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textcolor{anchorteal}{\textbf{SEND\_THIS}} \quad safe to share after the checks above} \\
+\midrule
+ANCHOR\_deidentified.zip & the de-identified images \\
+report.txt & what was found, left out and checked \\
+preview\_*.png & one picture per series, for your visual check \\
+clinical\_deidentified.csv & outcomes with the new IDs (if you used a registry) \\
+patient\_sheet\_TEMPLATE.csv & blank sheet with the new IDs (if you did not) \\
+\midrule
+\multicolumn{2}{@{}l}{\textcolor{anchorred}{\textbf{KEEP\_PRIVATE}} \quad stays at MNJ, never shared} \\
+\midrule
+KEY\_new\_id\_to\_real\_id.csv & which new ID belongs to which real patient \\
+\bottomrule
+\end{tabularx}
+
+\section*{What the tool does}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}X@{}}
+\textcolor{anchorteal}{\textbf{Removes}} & names, IDs, birth dates, addresses, phone numbers, doctor and hospital names, accession numbers and private fields (DICOM PS3.15 basic profile). \\[3pt]
+\textcolor{anchorteal}{\textbf{Links}} & gives each patient one new ID, so the scans before chemotherapy and before surgery stay together. Dates are shifted but the gaps between scans are kept. \\[3pt]
+\textcolor{anchorteal}{\textbf{Keeps}} & image values, slice positions, pixel size, scan timing, scanner make and model, series names. \\[3pt]
+\textcolor{anchorteal}{\textbf{Leaves out}} & scouts, localisers and screenshots; the study description is cleared. \\[3pt]
+\textcolor{anchorteal}{\textbf{Double-checks}} & scans every output file for the original identifiers and holds back any file that still contains one. \\
+\end{tabularx}
+
+\begin{note}[anchorred]
+\textbf{Limits.} The tool cannot read text drawn into the pixels of an image, which is why the picture check is part of the routine. It does not read MRI or histopathology reports. The registry match needs the patient ID in the scans to be the same number as in your registry. De-identified is not the same as anonymous: ethics approval and a data-sharing agreement come first.
+\end{note}
+
+\textbf{Problems?} Reply to our email with the text of the error message, or the \texttt{report.txt}, and we will fix it quickly. Please do not send the \texttt{KEEP\_PRIVATE} folder.
+
+\end{document}
