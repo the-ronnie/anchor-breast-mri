@@ -1,4 +1,4 @@
-# ANCHOR de-identification helper (one page)
+# ANCHOR de-identification helper
 
 Turns a folder of exported MRI studies into a zip that is safe to share. It runs on your own computer. Nothing is uploaded.
 
@@ -11,16 +11,21 @@ It uses the free, open-source RSNA DICOM Anonymizer rules and adds checks around
 
 ```
 uv venv deid-env --python 3.12
-uv pip install --python deid-env/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cpu
-uv pip install --python deid-env/bin/python rsna-anonymizer==19.0.10
 ```
 
-On Windows replace `deid-env/bin/python` with `deid-env\Scripts\python`.
+Then activate it (Windows: `deid-env\Scripts\activate`; Linux and Mac: `source deid-env/bin/activate`) and install:
+
+```
+uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install rsna-anonymizer==19.0.10
+```
 
 ## Every time
 
+Open a terminal, activate the environment (as above), then run:
+
 ```
-deid-env/bin/python anchor_deid.py  C:\path\to\exported_studies
+python anchor_deid.py  C:\path\to\exported_studies
 ```
 
 Give it the folder with the studies as exported from the scanner or CD (subfolders are fine). It takes about 1 minute per 3000 images and writes two folders:
@@ -35,7 +40,7 @@ Give it the folder with the studies as exported from the scanner or CD (subfolde
 If you keep pathology result, receptor status and age in a registry or spreadsheet, add it to the same command:
 
 ```
-deid-env/bin/python anchor_deid.py  C:\path\to\exported_studies  --clinical registry.xlsx  --id-column "Hospital No"
+python anchor_deid.py  C:\path\to\exported_studies  --clinical registry.xlsx  --id-column "Hospital No"
 ```
 
 `--id-column` is the registry column that holds the same patient ID as the scans. The tool writes `SEND_THIS/clinical_deidentified.csv`: the new anonymous ID plus only outcome columns (pCR, residual cancer burden, receptors, age, chemotherapy, surgery type and similar). Names, phone numbers, addresses, dates, doctor names and free-text remarks are dropped, and patients without scans are not copied. The report lists the kept and dropped columns. If a column you need is missing, add `--keep "col1,col2"`. To convert a registry later without re-running the images, use `--key KEEP_PRIVATE/KEY_new_id_to_real_id.csv` and leave out the folder.
