@@ -8,3 +8,5 @@ Checks the de-identification helper on public, already de-identified DICOM with 
 4. `pipeline_check.py RAW UNZIPPED` (needs `src/` on the path): ANCHOR's own DCE loader must read identical volumes before and after.
 
 Public test data: two I-SPY 1 patients from the IDC (`idc-index` package).
+
+Registry conversion: build a small spreadsheet with names, phone numbers and outcome columns for the planted patients plus others, run with `--clinical ... --id-column ...` and check that `clinical_deidentified.csv` holds only the scanned patients, only outcome columns, and no planted string (a name typed into an outcome cell must be blanked).

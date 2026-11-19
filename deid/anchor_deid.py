@@ -2,7 +2,11 @@
 
 Runs on the hospital computer. Nothing is uploaded anywhere.
 
-    python anchor_deid.py  [INPUT_FOLDER]  [--out OUTPUT_FOLDER]
+    python anchor_deid.py  [INPUT_FOLDER]  [--out OUTPUT_FOLDER]  [--clinical REGISTRY.xlsx|csv --id-column ID_COLUMN]
+
+With --clinical, a registry or spreadsheet (pathology result, receptor status, age, ...) is converted to the
+new anonymous IDs: names, phone numbers, addresses and all other columns are dropped, and rows of patients
+without scans are not copied.
 
 It uses the RSNA DICOM Anonymizer rules (DICOM PS3.15 basic profile) and adds the guards that
 the plain tool lacks: it leaves out scouts, localisers and screenshots, clears the study description,
@@ -64,12 +68,102 @@ def tag_walk(ds):
             yield e
 
 
+OUTCOME_COLS = re.compile(r"pcr|rcb|residual|response|\ber\b|\bpr\b|her2|\bhr\b|receptor|subtype|\bage\b|grade|stage|ypt|ypn|"
+                          r"chemo|regimen|neoadj|surgery|histolog|ki.?67|tumou?r|lymph|node", re.I)
+IDENTIFYING_COLS = re.compile(r"name|phone|mobile|contact|address|email|e-mail|dob|birth|mrn|\bid\b|uhid|aadhaar|date|"
+                              r"doctor|\bdr\b|surgeon|consultant|remark|note|comment|ref", re.I)
+
+
+def read_table(path):
+    path = Path(path)
+    if path.suffix.lower() in (".xlsx", ".xlsm"):
+        import openpyxl
+        ws = openpyxl.load_workbook(path, read_only=True, data_only=True).active
+        rows = [["" if c is None else str(c) for c in r] for r in ws.iter_rows(values_only=True)]
+    else:
+        with open(path, newline="", encoding="utf-8-sig") as fh:
+            rows = list(csv.reader(fh))
+    rows = [r for r in rows if any(c.strip() for c in r)]
+    head, body = rows[0], rows[1:]
+    return [h.strip() for h in head], [dict(zip([h.strip() for h in head], r)) for r in body]
+
+
+def norm_id(x):
+    return re.sub(r"\s+", "", str(x)).upper()
+
+
+def convert_clinical(registry, id_col, key_map, send, keep, keep_cols=None):
+    """Registry -> coded sheet with new IDs and only outcome columns. Returns report lines."""
+    head, rows = read_table(registry)
+    if id_col not in head:
+        sys.exit(f"Column '{id_col}' not found in the registry. Columns are: {', '.join(head)}")
+    key = {norm_id(k): v for k, v in key_map.items() if v}
+    if keep_cols:
+        kept = [c for c in head if c in keep_cols]
+    else:
+        kept = [c for c in head if c != id_col and OUTCOME_COLS.search(c) and not IDENTIFYING_COLS.search(c)]
+    dropped = [c for c in head if c not in kept]
+    id_like = [c for c in head if IDENTIFYING_COLS.search(c) and c not in kept]
+    matched, unmatched_ids, blanked = [], [], 0
+    seen = set()
+    for r in rows:
+        n = norm_id(r.get(id_col, ""))
+        if n not in key:
+            unmatched_ids.append(r.get(id_col, ""))
+            continue
+        toks = set()
+        for c in id_like:
+            toks |= tokens_of(r.get(c, ""))
+        new = {"new_patient_id": key[n]}
+        for c in kept:
+            v = r.get(c, "")
+            if any(t in v.upper() for t in toks):
+                v, blanked = "", blanked + 1
+            new[c] = v
+        matched.append(new)
+        seen.add(n)
+    matched.sort(key=lambda r: r["new_patient_id"])
+    with open(send / "clinical_deidentified.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["new_patient_id"] + kept)
+        w.writeheader()
+        w.writerows(matched)
+    no_row = sorted(v for k, v in key.items() if k not in seen)
+    if unmatched_ids:
+        (keep / "registry_rows_without_scans.txt").write_text("\n".join(unmatched_ids))
+    return [
+        f"Registry: {len(rows)} rows; matched to scanned patients: {len(matched)}; not copied (no scans): {len(unmatched_ids)}",
+        f"Scanned patients with no registry row: {len(no_row)}" + (f" ({', '.join(no_row[:10])})" if no_row else ""),
+        f"Columns kept: {', '.join(kept) or 'none'}",
+        f"Columns dropped: {len(dropped)} of {len(head)}. Check that every column you need is in the kept list; "
+        f"if one is missing, run again with --keep \"col1,col2\"",
+        f"Cells blanked because they contained an identifier: {blanked}",
+    ]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input", nargs="?", help="folder with the exported DICOM studies (subfolders are fine)")
     ap.add_argument("--out", help="output folder (default: anchor_deid_output_<date> next to the input)")
     ap.add_argument("--site-id", default="9001", help="digits only; becomes part of the new patient IDs")
+    ap.add_argument("--clinical", help="registry or spreadsheet (.xlsx or .csv) with outcomes, to convert to the new IDs")
+    ap.add_argument("--id-column", help="column in the registry holding the same patient ID as in the scans")
+    ap.add_argument("--keep", help="comma-separated registry columns to keep (default: columns that look like outcomes)")
+    ap.add_argument("--key", help="KEY_new_id_to_real_id.csv from an earlier run (to convert a registry without re-running the images)")
     a = ap.parse_args()
+    keep_cols = [c.strip() for c in a.keep.split(",")] if a.keep else None
+    if a.clinical and not a.id_column:
+        sys.exit("--clinical needs --id-column (the registry column that holds the patient ID)")
+
+    if a.key and a.clinical and not a.input:
+        out = Path(a.out).expanduser().resolve() if a.out else Path.cwd() / f"anchor_deid_registry_{dt.datetime.now():%Y%m%d_%H%M}"
+        send, keep = out / "SEND_THIS", out / "KEEP_PRIVATE"
+        send.mkdir(parents=True, exist_ok=True)
+        keep.mkdir(parents=True, exist_ok=True)
+        with open(a.key, newline="") as fh:
+            key_map = {r["real_patient_id"]: r["new_patient_id"] for r in csv.DictReader(fh)}
+        say("\n".join(convert_clinical(a.clinical, a.id_column, key_map, send, keep, keep_cols)))
+        say(f"\nSend this file:  {send / 'clinical_deidentified.csv'}")
+        return
 
     src = Path(a.input or input("Folder with the exported studies: ").strip().strip("'\"")).expanduser().resolve()
     if not src.is_dir():
@@ -208,6 +302,11 @@ def main():
         for real, new in sorted(pid_map.items()):
             w.writerow([real, new])
 
+    clinical_lines = []
+    if a.clinical:
+        say("     Converting the registry to the new IDs ...")
+        clinical_lines = convert_clinical(a.clinical, a.id_column, pid_map, send, keep, keep_cols)
+
     # ---- 5. zip of safe images only, report -----------------------------------------------
     say("5/5  Writing the zip ...")
     safe = [f for f in out_files if f not in leak_files]
@@ -222,6 +321,7 @@ def main():
         "Left out on purpose: " + ("; ".join(f"{k[1]} ({k[0]}) x{v}" for k, v in sorted(skipped.items())) or "none"),
         "Errors: " + ("; ".join(f"{k} x{v}" for k, v in errors.items()) or "none"),
         "Leftover identifiers found in tags: " + ("; ".join(f"{k} x{v}" for k, v in leak_tags.items()) or "none"),
+    ] + (["", "Registry conversion (clinical_deidentified.csv):"] + clinical_lines if clinical_lines else []) + [
         "",
         "Before sending: open the preview_*.png pictures and look for any text or a face. Nothing should be readable.",
     ]

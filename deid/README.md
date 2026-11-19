@@ -30,11 +30,23 @@ Give it the folder with the studies as exported from the scanner or CD (subfolde
 | `SEND_THIS` | `ANCHOR_deidentified.zip`, `report.txt`, `preview_*.png`, `patient_sheet_TEMPLATE.csv` | Yes, after the checks below |
 | `KEEP_PRIVATE` | the key from new IDs back to real patients | **Never** |
 
+## Outcomes from your registry (no retyping)
+
+If you keep pathology result, receptor status and age in a registry or spreadsheet, add it to the same command:
+
+```
+deid-env/bin/python anchor_deid.py  C:\path\to\exported_studies  --clinical registry.xlsx  --id-column "Hospital No"
+```
+
+`--id-column` is the registry column that holds the same patient ID as the scans. The tool writes `SEND_THIS/clinical_deidentified.csv`: the new anonymous ID plus only outcome columns (pCR, residual cancer burden, receptors, age, chemotherapy, surgery type and similar). Names, phone numbers, addresses, dates, doctor names and free-text remarks are dropped, and patients without scans are not copied. The report lists the kept and dropped columns. If a column you need is missing, add `--keep "col1,col2"`. To convert a registry later without re-running the images, use `--key KEEP_PRIVATE/KEY_new_id_to_real_id.csv` and leave out the folder.
+
+No registry? Fill in `patient_sheet_TEMPLATE.csv` by hand.
+
 ## Before you send (2 minutes)
 
 1. Open `report.txt`. It should say "held back: 0" and "Errors: none". If not, tell us; do not send.
 2. Open the `preview_*.png` pictures. Each picture is one image per series. Look for any readable text or a recognisable face. If you see any, tell us; do not send.
-3. Fill in `patient_sheet_TEMPLATE.csv` from your own records (the new ID is already in the first column), without names or hospital numbers.
+3. Open `clinical_deidentified.csv` (or your filled sheet). It should hold only new IDs and outcome columns, with no names or hospital numbers.
 4. Send the files in `SEND_THIS` only.
 
 ## What it does
@@ -49,5 +61,6 @@ Give it the folder with the studies as exported from the scanner or CD (subfolde
 ## What it cannot do
 
 - It cannot read text drawn into the pixels of an image. That is why the picture check is part of the routine.
-- It does not handle MRI reports or histopathology reports. Use the coded patient sheet instead.
+- It does not read MRI reports or histopathology reports. Use the registry conversion or the coded patient sheet instead.
+- The registry match needs the patient ID in the scans to be the same number as in your registry.
 - De-identified is not the same as anonymous. Ethics approval and a data-sharing agreement come first.
