@@ -1,4 +1,4 @@
-# STATUS (last updated Fri 13 Nov 2026)
+# STATUS (last updated Thu 19 Nov 2026)
 
 **Owner from 16 Oct: Ekansh** (Rohan did Tiers 0–4 on 12–14 Oct, see [HANDOFF_NOTES.md](history/HANDOFF_NOTES.md)); a teammate continues from GitHub from late October. The formal report is due **end of November 2026**. An MNJ point of contact was assigned on 26 Oct (see "MNJ" below); patient-level MNJ data is not expected within the course and nothing depends on it.
 
@@ -8,7 +8,9 @@
 - [CHECKLIST.md](CHECKLIST.md), [FUTURE_WORK_REVIEW.md](FUTURE_WORK_REVIEW.md), [ADA_SETUP.md](ADA_SETUP.md) (cluster, storage, backups), [reports/DATA_CARD.md](../reports/DATA_CARD.md), [reports/reporting_checklists.md](../reports/reporting_checklists.md).
 - Proposal PDF in `docs/`.
 
-## ▶ Resume here (13 Nov 2026)
+## ▶ Resume here (19 Nov 2026)
+
+**19 Nov update, de-identification:** after meeting the course professor (18 Nov), the plan changed: instead of waiting for MNJ sample data, give MNJ a ready tool and adapt it to their errors. Built and tested `deid/anchor_deid.py` (RSNA DICOM Anonymizer v19 rules plus guards: leaves out scouts and screenshots, clears the study description, scans every output file for the original identifiers, zips only safe images, writes a report, preview pictures and a blank coded patient sheet; the key to real patients stays in a separate private folder). Tested on two public I-SPY 1 patients (3,643 files) with fake identifiers planted: no planted identifier left, gaps between studies kept, ANCHOR's DCE loader reads identical volumes on 8/8 series; a name hidden in a series description is caught and held back. Known limits: not tested on Windows; text burned into diagnostic images cannot be detected automatically (the picture check is a manual step); the RSNA OCR tool caught only 6/15 realistic planted stamps, so it is not used. Ground truth: ask MNJ for a coded sheet (pCR, residual cancer burden, ER/PR/HER2, age, chemotherapy, surgery type), not for reports. **The email to MNJ is sent by the user after the tool is handed over; nothing was sent yet.** Self-test in `deid/selftest/`.
 
 **State.** All experiments are done, the poster is **done and submitted** (`poster/ANCHOR_poster.pdf`; editable `.pptx`, `build_poster.py`, figures from `scripts/fig_poster.py`), and the FUTURE-AI trustworthiness work is finished as far as it can go without people or a hospital. Everything is committed and pushed; no Ada jobs are running. **The project is now waiting for MNJ** and for the final-report instructions.
 

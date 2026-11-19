@@ -1,0 +1,53 @@
+# ANCHOR de-identification helper (one page)
+
+Turns a folder of exported MRI studies into a zip that is safe to share. It runs on your own computer. Nothing is uploaded.
+
+It uses the free, open-source RSNA DICOM Anonymizer rules and adds checks around them.
+
+## One-time setup (about 20 minutes, needs internet once)
+
+1. Install [uv](https://docs.astral.sh/uv/) (it also fetches Python 3.12).
+2. In a terminal, in the folder holding `anchor_deid.py`:
+
+```
+uv venv deid-env --python 3.12
+uv pip install --python deid-env/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python deid-env/bin/python rsna-anonymizer==19.0.10
+```
+
+On Windows replace `deid-env/bin/python` with `deid-env\Scripts\python`.
+
+## Every time
+
+```
+deid-env/bin/python anchor_deid.py  C:\path\to\exported_studies
+```
+
+Give it the folder with the studies as exported from the scanner or CD (subfolders are fine). It takes about 1 minute per 3000 images and writes two folders:
+
+| Folder | What it holds | Share? |
+|---|---|---|
+| `SEND_THIS` | `ANCHOR_deidentified.zip`, `report.txt`, `preview_*.png`, `patient_sheet_TEMPLATE.csv` | Yes, after the checks below |
+| `KEEP_PRIVATE` | the key from new IDs back to real patients | **Never** |
+
+## Before you send (2 minutes)
+
+1. Open `report.txt`. It should say "held back: 0" and "Errors: none". If not, tell us; do not send.
+2. Open the `preview_*.png` pictures. Each picture is one image per series. Look for any readable text or a recognisable face. If you see any, tell us; do not send.
+3. Fill in `patient_sheet_TEMPLATE.csv` from your own records (the new ID is already in the first column), without names or hospital numbers.
+4. Send the files in `SEND_THIS` only.
+
+## What it does
+
+- Removes names, IDs, birth dates, addresses, phone numbers, doctor and hospital names, accession numbers and private fields (DICOM PS3.15 basic profile).
+- Gives each patient one new ID, so the before-chemotherapy and before-surgery scans stay linked.
+- Shifts dates but keeps the gaps between scans.
+- Keeps what the model needs: image values, slice positions, pixel size, scan timing, scanner make and model, series names.
+- Leaves out scouts, localisers and screenshots, and clears the study description.
+- Scans every output file for the original identifiers and holds back any file that still contains one.
+
+## What it cannot do
+
+- It cannot read text drawn into the pixels of an image. That is why the picture check is part of the routine.
+- It does not handle MRI reports or histopathology reports. Use the coded patient sheet instead.
+- De-identified is not the same as anonymous. Ethics approval and a data-sharing agreement come first.
