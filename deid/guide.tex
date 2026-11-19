@@ -15,6 +15,7 @@
 \usepackage{fancyhdr}
 \usepackage{microtype}
 \usepackage{amssymb}
+\usepackage{lastpage}
 
 \definecolor{anchorblue}{HTML}{1F4E79}
 \definecolor{anchorteal}{HTML}{2A9D8F}
@@ -30,7 +31,7 @@
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
 \fancyfoot[L]{\footnotesize\color{gray}ANCHOR de-identification helper}
-\fancyfoot[R]{\footnotesize\color{gray}Page \thepage\ of 2}
+\fancyfoot[R]{\footnotesize\color{gray}Page \thepage\ of \pageref{LastPage}}
 
 \titleformat{\section}{\Large\bfseries\color{anchorblue}}{\thesection}{0.6em}{}
 \titlespacing*{\section}{0pt}{12pt}{4pt}
@@ -47,16 +48,17 @@
 \newtcolorbox{stopbox}{enhanced,colback=anchorred!7,colframe=anchorred,boxrule=0pt,leftrule=3pt,arc=0pt,
   left=8pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt}
 
+\newcommand{\lbl}[1]{{\small\bfseries\color{anchorblue}#1}\par\nopagebreak\vspace{-2pt}}
 \begin{document}
 
 {\color{anchorblue}\Huge\bfseries ANCHOR de-identification helper}\par
 \vspace{2pt}
-{\large\color{gray}A short guide for MNJ Institute of Oncology}\par
+{\large\color{gray}User guide for MNJ Institute of Oncology}\par
 \vspace{4pt}
 {\color{anchorblue}\rule{\linewidth}{1.2pt}}
 
 \vspace{4pt}
-This tool turns a folder of exported MRI studies into a zip that is safe to share. It runs only on a computer at MNJ and \textbf{nothing is uploaded anywhere}. It uses the free, open-source RSNA DICOM Anonymizer rules and adds extra checks around them.
+This tool converts a folder of exported MRI studies into a de-identified package suitable for sharing. It runs only on an MNJ computer and \textbf{no data is uploaded}. It applies the open-source RSNA DICOM Anonymizer rules (DICOM PS3.15 basic profile) and adds further checks.
 
 \begin{center}
 \begin{tikzpicture}[font=\small,node distance=9mm,
@@ -73,83 +75,100 @@ This tool turns a folder of exported MRI studies into a zip that is safe to shar
 \end{tikzpicture}
 \end{center}
 
-\section*{What you need}
+\section*{Requirements}
 \begin{itemize}
-  \item A Windows, Mac or Linux computer with internet \emph{once}, for the setup (about 3 GB of space).
-  \item The exported MRI folder (from the scanner or the CD; subfolders are fine).
-  \item Optional: your registry or spreadsheet with the pathology result, receptor status, age, chemotherapy and surgery type.
+  \item A Windows, macOS or Linux computer with internet access during setup only (about 3 GB of free disk space).
+  \item The exported MRI folder (from the scanner or disc; subfolders are permitted).
+  \item Optional: a registry or spreadsheet with pathology result, receptor status, age, chemotherapy and surgery type.
 \end{itemize}
 
-\section*{Set up once \hfill{\normalfont\small\color{gray}about 20 minutes}}
+\section*{Setup \hfill{\normalfont\small\color{gray}once, about 20 minutes}}
 \step{1}{Install uv}
-Download it from \href{https://docs.astral.sh/uv/}{docs.astral.sh/uv}. It also installs the right Python.
+uv is a free tool that installs the required Python version. In a terminal, run:
 
-\step{2}{Create the environment}
-Open a terminal in the folder that contains \texttt{anchor\_deid.py} and run:
+\lbl{Windows (PowerShell)}
+\begin{cmd}
+irm https://astral.sh/uv/install.ps1 | iex
+\end{cmd}
+\lbl{Linux or macOS}
+\begin{cmd}
+curl -LsSf https://astral.sh/uv/install.sh | sh
+\end{cmd}
+Alternatively, download the installer from \href{https://docs.astral.sh/uv/}{docs.astral.sh/uv}. Open a new terminal afterwards.
+
+\step{2}{Create and activate the environment}
+In the folder containing \texttt{anchor\_deid.py}, run:
 \begin{cmd}
 uv venv deid-env --python 3.12
 \end{cmd}
-Activate it. On Windows type \texttt{deid-env\textbackslash Scripts\textbackslash activate}; on Linux or Mac type \texttt{source deid-env/bin/activate}. Then install:
+\lbl{Activate it on Windows}
+\begin{cmd}
+deid-env\textbackslash Scripts\textbackslash activate
+\end{cmd}
+\lbl{Activate it on Linux or macOS}
+\begin{cmd}
+source deid-env/bin/activate
+\end{cmd}
+Then install the required packages:
 \begin{cmd}
 uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu\\
 uv pip install rsna-anonymizer==19.0.10
 \end{cmd}
 
-\section*{Run it \hfill{\normalfont\small\color{gray}about 1 minute per 3000 images}}
+\section*{Use \hfill{\normalfont\small\color{gray}about 1 minute per 3000 images}}
 \step{3}{De-identify the images}
-With the environment activated, run (replace the path with your folder):
+With the environment activated, run the tool on the export folder (replace the path):
 \begin{cmd}
 python anchor\_deid.py  C:\textbackslash mri\_export
 \end{cmd}
-\step{4}{Add the outcomes from your registry (optional)}
-Add the registry and the name of its patient-ID column to the same command. This replaces retyping each patient:
+\step{4}{Convert the outcome registry (optional)}
+To avoid manual transcription, supply the registry and the name of its patient-ID column in the same command:
 \begin{cmd}
 python anchor\_deid.py  C:\textbackslash mri\_export  --clinical registry.xlsx  --id-column "Hospital No"
 \end{cmd}
-The tool keeps only outcome columns (pCR, residual cancer burden, receptors, age, chemotherapy, surgery type and similar) next to the new anonymous ID. Names, phone numbers, addresses, dates, doctor names and free-text remarks are dropped, and patients without scans are not copied. If a column you need is missing, add \texttt{--keep "col1,col2"}.
-\textit{No registry?} Fill in \texttt{patient\_sheet\_TEMPLATE.csv} by hand instead.
+Only outcome columns (pCR, residual cancer burden, receptor status, age, chemotherapy, surgery type and similar) are retained next to the new anonymous ID. Names, telephone numbers, addresses, dates, clinician names and free-text remarks are removed, and patients without scans are excluded. If a required column is not retained, add \texttt{--keep "col1,col2"}. If no registry is available, complete \texttt{patient\_sheet\_TEMPLATE.csv} manually.
 
-\section*{Check before you send \hfill{\normalfont\small\color{gray}2 minutes}}
+\section*{Checks before sharing \hfill{\normalfont\small\color{gray}about 2 minutes}}
 \begin{stopbox}
-\textbf{Look at every item. If any answer is no, do not send. Tell us instead.}
+\textbf{Confirm each item. If any item cannot be confirmed, do not share the package and contact us.}
 \begin{itemize}[label=$\square$,itemsep=3pt]
-  \item \texttt{report.txt} says ``held back: 0'' and ``Errors: none''.
-  \item The \texttt{preview\_*.png} pictures show no readable text and no recognisable face. Each picture is one image per series.
-  \item \texttt{clinical\_deidentified.csv} (or your filled sheet) holds only new IDs and outcome columns, with no names or hospital numbers.
-  \item You are sending files from \textbf{SEND\_THIS} only. Never send \textbf{KEEP\_PRIVATE}.
+  \item \texttt{report.txt} states ``held back: 0'' and ``Errors: none''.
+  \item The \texttt{preview\_*.png} images (one slice per series) show no readable text and no identifiable facial features.
+  \item \texttt{clinical\_deidentified.csv} (or the completed sheet) contains only new IDs and outcome columns, with no names or hospital numbers.
+  \item Only files from \textbf{SEND\_THIS} are shared. \textbf{KEEP\_PRIVATE} must never be shared.
 \end{itemize}
 \end{stopbox}
 
-\section*{What comes out}
+\section*{Output}
 \begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
 \toprule
-\multicolumn{2}{@{}l}{\textcolor{anchorteal}{\textbf{SEND\_THIS}} \quad safe to share after the checks above} \\
+\multicolumn{2}{@{}l}{\textcolor{anchorteal}{\textbf{SEND\_THIS}} \quad may be shared after the checks above} \\
 \midrule
-ANCHOR\_deidentified.zip & the de-identified images \\
-report.txt & what was found, left out and checked \\
-preview\_*.png & one picture per series, for your visual check \\
-clinical\_deidentified.csv & outcomes with the new IDs (if you used a registry) \\
-patient\_sheet\_TEMPLATE.csv & blank sheet with the new IDs (if you did not) \\
+ANCHOR\_deidentified.zip & de-identified images \\
+report.txt & summary of files processed, excluded and checked \\
+preview\_*.png & one image per series, for visual review \\
+clinical\_deidentified.csv & outcomes with the new IDs (when a registry is used) \\
+patient\_sheet\_TEMPLATE.csv & blank sheet with the new IDs (when no registry is used) \\
 \midrule
-\multicolumn{2}{@{}l}{\textcolor{anchorred}{\textbf{KEEP\_PRIVATE}} \quad stays at MNJ, never shared} \\
+\multicolumn{2}{@{}l}{\textcolor{anchorred}{\textbf{KEEP\_PRIVATE}} \quad retained at MNJ, not to be shared} \\
 \midrule
-KEY\_new\_id\_to\_real\_id.csv & which new ID belongs to which real patient \\
+KEY\_new\_id\_to\_real\_id.csv & mapping of each new ID to the real patient \\
 \bottomrule
 \end{tabularx}
 
-\section*{What the tool does}
+\section*{Processing applied}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}X@{}}
-\textcolor{anchorteal}{\textbf{Removes}} & names, IDs, birth dates, addresses, phone numbers, doctor and hospital names, accession numbers and private fields (DICOM PS3.15 basic profile). \\[3pt]
-\textcolor{anchorteal}{\textbf{Links}} & gives each patient one new ID, so the scans before chemotherapy and before surgery stay together. Dates are shifted but the gaps between scans are kept. \\[3pt]
-\textcolor{anchorteal}{\textbf{Keeps}} & image values, slice positions, pixel size, scan timing, scanner make and model, series names. \\[3pt]
-\textcolor{anchorteal}{\textbf{Leaves out}} & scouts, localisers and screenshots; the study description is cleared. \\[3pt]
-\textcolor{anchorteal}{\textbf{Double-checks}} & scans every output file for the original identifiers and holds back any file that still contains one. \\
+\textcolor{anchorteal}{\textbf{Removes}} & names, IDs, birth dates, addresses, telephone numbers, clinician and hospital names, accession numbers and private fields. \\[3pt]
+\textcolor{anchorteal}{\textbf{Preserves linkage}} & one new ID per patient, so pre-chemotherapy and pre-surgery studies remain linked. Dates are shifted by a fixed offset per patient and the intervals between studies are preserved. \\[3pt]
+\textcolor{anchorteal}{\textbf{Retains}} & image values, slice positions, pixel size, acquisition timing, scanner make and model, series names. \\[3pt]
+\textcolor{anchorteal}{\textbf{Excludes}} & scouts, localisers and screenshots; the study description is cleared. \\[3pt]
+\textcolor{anchorteal}{\textbf{Verifies}} & every output file is scanned for the original identifiers; any file still containing one is held back. \\
 \end{tabularx}
 
 \begin{note}[anchorred]
-\textbf{Limits.} The tool cannot read text drawn into the pixels of an image, which is why the picture check is part of the routine. It does not read MRI or histopathology reports. The registry match needs the patient ID in the scans to be the same number as in your registry. De-identified is not the same as anonymous: ethics approval and a data-sharing agreement come first.
+\textbf{Limitations.} The tool cannot read text embedded in the pixels of an image, which is why the visual review of the preview images is part of the procedure. It does not process MRI or histopathology reports. The registry conversion requires the patient ID in the scans to match the ID in the registry. De-identified data are not anonymous data: ethics approval and a data-sharing agreement are required before any transfer.
 \end{note}
 
-\textbf{Problems?} Reply to our email with the text of the error message, or the \texttt{report.txt}, and we will fix it quickly. Please do not send the \texttt{KEEP\_PRIVATE} folder.
+\textbf{Support.} Reply to our email with the text of any error message, or with \texttt{report.txt}. Do not send the \texttt{KEEP\_PRIVATE} folder.
 
 \end{document}
