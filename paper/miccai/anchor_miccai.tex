@@ -1,0 +1,253 @@
+% ANCHOR, MICCAI-format paper (Springer LNCS, 8 pages + references).
+% Build: latexmk -pdf anchor_miccai.tex   (figures: python3 scripts/fig_miccai.py)
+% With llncs.cls and splncs04.bst in this folder the official class is used; otherwise lncs-lite.sty approximates it.
+\IfFileExists{llncs.cls}{\documentclass[runningheads]{llncs}}{\documentclass[10pt]{article}\usepackage{lncs-lite}}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\fnr}{\mathrm{FNR}}
+\newcommand{\E}{\mathbb{E}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{teal}{HTML}{157A6E}
+\definecolor{crimson}{HTML}{B03A2E}
+\definecolor{tint}{HTML}{EEF4F3}
+\providecommand{\keywords}[1]{\par\noindent\textbf{Keywords:} #1}
+
+\begin{document}
+\title{ANCHOR: Ruling Out Residual Breast Cancer on Post-Chemotherapy MRI with a Controlled Miss Rate}
+\titlerunning{ANCHOR: MRI Rule-Out with a Controlled Miss Rate}
+\author{Ekansh Goyal \and Rohan Agarwal}
+\authorrunning{E. Goyal and R. Agarwal}
+\institute{International Institute of Information Technology, Hyderabad, India\\
+\url{https://github.com/the-ronnie/anchor-breast-mri}}
+\maketitle
+
+\begin{abstract}
+About a third of patients with breast cancer have no residual disease after neoadjuvant chemotherapy (NAC), yet all of them undergo surgery. Trials now test whether imaging and biopsy can select patients for omission of surgery, but MRI response models are reported by AUROC, which says neither how many residual cancers a chosen threshold will miss nor whether that miss rate holds at another hospital. We present ANCHOR, an MRI rule-out whose threshold is set by conformal risk control so that the expected false-negative rate (FNR) stays below a target fixed in advance. ANCHOR registers the pre-treatment scan to the pre-surgery scan, carries the tumour forward as a \emph{tumour bed}, and fuses enhancement features measured in the bed with a Siamese 3D CNN. Developed on 865 patients from I-SPY~2, it missed 5.2\% of residual cancers on held-out patients at a 10\% target while clearing 32\% of complete responders; a Youden cut-off on the same score missed 29\%. In pre-registered external tests the miss rate was 9.8\% on I-SPY~1, with 60\% of complete responders cleared, and 0 of 41 on NACT-Pilot, also with automatic tumour outlines. Tumour segmenters, including one retrained on post-treatment scans, reported tumour in at least 90\% of complete responders. We further show how to keep the miss rate near target at a new hospital, and where the guarantee is weak: triple-negative and HER2-positive disease and non-GE scanners.
+
+\keywords{Breast MRI \and Neoadjuvant chemotherapy \and Conformal risk control \and Rule-out \and Distribution shift}
+\end{abstract}
+
+\section{Introduction}
+Pathological complete response (pCR) after neoadjuvant chemotherapy is associated with markedly better survival, most strongly in triple-negative (TN) and HER2-positive disease~\cite{cortazar2014ctneobc,symmans2007rcb}. In the I-SPY~2 imaging cohort 34\% of patients reached pCR, and all of them still had surgery, because pCR is only established on the surgical specimen. Several trials now ask whether surgery can be omitted for exceptional responders who are selected by imaging and confirmed by image-guided biopsy~\cite{kuerer2022,heil2018responder,vanloevezijn2020micra,basik2025nrg,pfob2022}.
+
+Dynamic contrast-enhanced (DCE) MRI is the natural first filter in such a pathway. It is the most accurate imaging modality for residual disease, but not specific enough to exclude it on its own~\cite{marinovich2013mri}. Learned response models, from functional tumour volume~\cite{hylton2012} and multi-feature models~\cite{li2020multifeature} to radiomics~\cite{braman2017radiomics} and CNNs~\cite{ha2019cnn,jing2024,janse2025lima}, are judged by AUROC. A patient, however, meets one threshold, and a rule that sends patients away from surgery must state how many residual cancers it misses at that threshold. That number must also hold at a hospital with other scanners, protocols and patients. Most pipelines further start by segmenting the tumour with models trained on untreated tumours~\cite{garrucho2025mamamia,isensee2021nnunet}, and their behaviour after treatment has not been measured.
+
+We therefore treat post-NAC MRI as a \emph{rule-out with a controlled miss rate}. A patient is cleared for a biopsy work-up only if the score falls below a threshold chosen by conformal risk control (CRC)~\cite{angelopoulos2024crc}, which bounds the expected FNR by a target $\alpha$ in finite samples, assuming only that calibration and new patients are exchangeable. Discrimination then matters only through the \emph{yield}, the share of pCR patients cleared at the target. Our contributions are:
+\begin{enumerate}
+  \item \textbf{ANCHOR}, a rule-out of residual disease after NAC that combines a tumour-bed representation, a Siamese 3D CNN and CRC. Its miss rate stayed within a 10\% target on held-out data and in pre-registered tests on two external cohorts, with expert or automatic tumour outlines.
+  \item \textbf{Evidence that tumour segmentation is the wrong starting point after NAC}: segmenters report tumour in at least 90\% of pCR patients, and retraining on post-treatment scans does not help, because the post-treatment label itself is positive in most of them.
+  \item \textbf{A tested deployment protocol} for a new hospital (label-free patient-mix weighting, local recertification and anytime-valid monitoring), together with a map of the subgroups and scanners where the guarantee is weak.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,
+  box/.style={draw=black!40,rounded corners=2pt,fill=black!3,align=center,inner sep=2.5pt},
+  arr/.style={-{Stealth[length=3.5pt]},draw=black!65,line width=0.55pt},
+  lab/.style={align=center,font=\scriptsize,inner sep=1pt}]
+% (a)-(c) imaging
+\node[inner sep=0] (i0) at (0.95,0) {\includegraphics[width=1.9cm]{fig/mri_0.png}};
+\node[inner sep=0] (i1) at (3.6,0) {\includegraphics[width=1.9cm]{fig/mri_1.png}};
+\node[inner sep=0] (i2) at (6.25,0) {\includegraphics[width=1.9cm]{fig/mri_2.png}};
+\node[lab,below=2pt of i0] {(a) pre-NAC MRI $X_0$,\\tumour outline};
+\node[lab,below=2pt of i1] {(b) pre-surgery\\MRI $X_3$};
+\node[lab,below=2pt of i2] {(c) tumour bed (yellow),\\enhancement (cyan)};
+\draw[arr] (i0.east) -- node[above,font=\tiny,align=center]{ANTs\\SyN} (i1.west);
+\draw[arr] (i1.east) -- node[above,font=\tiny,align=center]{warp,\\+5\,mm} (i2.west);
+% scoring
+\node[box,text width=3.55cm] (tab) at (9.9,0.6) {\textbf{Bed features + subtype}\\residual FTV, kinetics, persistence\\$\to$ L2 logistic regression};
+\node[box,text width=3.55cm] (cnn) at (9.9,-0.6) {\textbf{Siamese 3D ResNet-18}\\$96^3$ crops of warped $X_0$ and $X_3$\\linear head on $[f_3,\ f_3-f_0]$};
+\node[box,text width=3.55cm,fill=tint,draw=teal] (stk) at (9.9,-1.82) {\textbf{Logistic stacker}\\$s=\sigma(0.87\,\ell_{\mathrm{tab}}+0.27\,\ell_{\mathrm{cnn}}+b)$};
+\draw[arr] (i2.east) -- (tab.west);
+\draw[arr] (i2.east) -- (cnn.west);
+\draw[arr] (cnn.south) -- (stk.north);
+\draw[arr] (tab.east) -- ++(0.17,0) |- (stk.east);
+% (d) calibration schematic
+\begin{scope}[shift={(0,-3.3)}]
+  \node[lab,anchor=west] at (0,0.85) {\textbf{(d) Threshold by conformal risk control} (schematic)};
+  \draw[black!35] (1.15,-0.62) -- (5.95,-0.62);
+  \foreach \t in {0,0.5,1} {\draw[black!35] ({1.15+4.8*\t},-0.62) -- ++(0,-0.05) node[below,font=\tiny,inner sep=1pt] {\t};}
+  \node[lab,anchor=east] at (1.1,0.22) {residual};
+  \node[lab,anchor=east] at (1.1,-0.28) {pCR};
+  \foreach \v in {0.18,0.38,0.52,0.56,0.6,0.63,0.66,0.69,0.72,0.74,0.77,0.8,0.82,0.85,0.87,0.9,0.93,0.96}
+    {\pgfmathsetmacro{\c}{\v<0.476 ? 1 : 0}
+     \ifdim\c pt>0.5pt \fill[crimson] ({1.15+4.8*\v},0.22) circle (1.6pt);\else\fill[black!30] ({1.15+4.8*\v},0.22) circle (1.6pt);\fi}
+  \foreach \v in {0.08,0.2,0.31,0.42,0.5,0.55,0.61,0.67,0.72,0.79,0.86,0.92}
+    {\pgfmathsetmacro{\c}{\v<0.476 ? 1 : 0}
+     \ifdim\c pt>0.5pt \fill[teal] ({1.15+4.8*\v},-0.28) circle (1.6pt);\else\fill[black!30] ({1.15+4.8*\v},-0.28) circle (1.6pt);\fi}
+  \draw[black!80,dashed,line width=0.6pt] ({1.15+4.8*0.476},0.55) -- ({1.15+4.8*0.476},-0.62);
+  \node[lab,anchor=west] at ({1.2+4.8*0.476},0.48) {$\hat\lambda$};
+  \node[lab,text width=6cm,anchor=north west] at (0,-0.95) {$\hat\lambda$ is the $k$-th lowest of the $n_1$ calibration scores with residual disease, $k=\lfloor\alpha(n_1+1)\rfloor$, so that $\E[\fnr]\le\alpha$.};
+\end{scope}
+% decision
+\node[diamond,draw=black!50,fill=white,aspect=1.6,inner sep=0.5pt,font=\scriptsize] (dec) at (7.35,-3.3) {$s<\hat\lambda$?};
+\node[box,text width=3.15cm,fill=teal,draw=teal,text=white] (clr) at (10.2,-2.95) {\textbf{Clear}: image-guided biopsy work-up};
+\node[box,text width=3.15cm,fill=crimson,draw=crimson,text=white] (sur) at (10.2,-3.75) {\textbf{Not cleared}: surgery as planned};
+\draw[arr] (stk.west) -| node[pos=0.25,above,font=\tiny]{score $s$} (dec.north);
+\draw[arr] (6.05,-3.3) -- node[above,font=\tiny]{$\hat\lambda$} (dec.west);
+\draw[arr] (dec.east) -- node[above,font=\tiny,pos=0.4]{yes} (clr.west);
+\draw[arr] (dec.east) -- node[below,font=\tiny,pos=0.4]{no} (sur.west);
+% deployment strip
+\node[box,text width=11.7cm,fill=tint,draw=teal!60,anchor=north west,align=left] at (0,-4.95) {\textbf{At a new hospital (Sec.~\ref{sec:shift}):} weight the calibration by the local subtype and age mix (no outcomes needed) $\cdot$ automatic pre-NAC outline $\cdot$ defer failed registrations $\cdot$ recertify on $m\approx30$ local patients $\cdot$ anytime-valid monitoring of the miss rate};
+\end{tikzpicture}
+\caption{ANCHOR. (a--c) The pre-treatment tumour outline is registered to the pre-surgery scan and widened into a tumour bed, where residual enhancement is measured. Bed features and a Siamese 3D CNN are fused into a score $s$. (d) The clearing threshold is set by the lowest-scoring calibration patients with residual disease. The patient shown (I-SPY~2) scored 0.81, above $\hat\lambda=0.476$, and had residual cancer at surgery.}
+\label{fig:overview}
+\end{figure}
+
+\section{Method}
+\subsection{Rule-out formulation}
+For a patient with pre-treatment and pre-surgery scans $(X_0,X_3)$ and outcome $Y\in\{0,1\}$ ($Y=1$: residual disease, non-pCR), a model outputs a score $s\in[0,1]$. For a threshold $\lambda$ the patient is \emph{cleared}, i.e.\ referred for a biopsy work-up instead of direct surgery, if $s<\lambda$. We define
+\begin{equation}
+  \fnr(\lambda)=\Pr(s<\lambda\mid Y=1),\qquad \mathrm{Yield}(\lambda)=\Pr(s<\lambda\mid Y=0),
+\end{equation}
+and seek the largest yield subject to $\E[\fnr]\le\alpha$, with $\alpha=0.10$ fixed before any evaluation.
+
+\subsection{Tumour-bed representation}
+\label{sec:bed}
+After NAC the tumour shrinks, fragments or disappears, while benign enhancement remains, so the pre-surgery scan alone does not say where to look. ANCHOR instead carries the pre-treatment tumour forward (Fig.~\ref{fig:overview}a--c). The pre-treatment scan is registered to the pre-surgery scan with ANTs SyN~\cite{avants2008syn} (rigid, affine and diffeomorphic stages) on the early post-contrast phase. The \emph{tumour bed} is the pre-treatment tumour mask warped to $X_3$ and dilated by 5\,mm. It stays well defined when the tumour has disappeared. Registration quality is recorded as the Dice overlap between the warped pre-treatment and the pre-surgery volumes of interest. In the bed we measure the residual functional tumour volume (FTV, voxels above the enhancement threshold), its fraction of the pre-treatment FTV, peak enhancement, signal-enhancement ratio and washout, and the share of the pre-surgery FTV that lies inside the bed. Per-visit FTV, longest diameter, sphericity and kinetic summaries complete the feature set.
+
+\subsection{Scoring models}
+\paragraph{Tabular branch} \emph{ANCHOR-tab-core} is an L2-regularised logistic regression on 15 standardised features and receptor-subtype indicators, with the penalty chosen by cross-validated log loss. Three features whose definition depends on site-specific breast-tissue masks (a background parenchymal enhancement (BPE) proxy at both visits and the bed enhancement fraction) were excluded before any external label was opened.
+
+\paragraph{Siamese CNN} A shared 3D ResNet-18~\cite{he2016resnet} (MONAI~\cite{cardoso2022monai}) embeds $96^3$ crops at 1\,mm around the bed from both visits, each with the pre-contrast, early and late post-contrast phases and the bed mask. A linear head on $[f_3,\ f_3-f_0]$ sees the pre-surgery state and its change. We train with AdamW (learning rate $3\cdot10^{-4}$, cosine schedule, 40 epochs), class-weighted cross-entropy and flip and intensity augmentation, and average five seeds and a left--right flip.
+
+\paragraph{Fusion} A logistic stacker on the logits of both branches, fitted on out-of-fold training scores, gives the ANCHOR score (weights 0.87 and 0.27). Its form was fixed before CNN results existed, and the full model was frozen at a git tag before the external tests.
+
+\subsection{Threshold with a controlled miss rate}
+\label{sec:crc}
+Let $s_1,\dots,s_{n_1}$ be the scores of the $n_1$ calibration patients with residual disease and $\widehat{\fnr}(\lambda)=n_1^{-1}\sum_i\mathbf{1}\{s_i<\lambda\}$. CRC~\cite{angelopoulos2024crc} chooses
+\begin{equation}
+  \hat\lambda=\max\Big\{\lambda:\ \frac{n_1\,\widehat{\fnr}(\lambda)+1}{n_1+1}\le\alpha\Big\},
+  \label{eq:crc}
+\end{equation}
+which is the $k$-th smallest calibration score with $k=\lfloor\alpha(n_1+1)\rfloor$. If calibration patients and a new patient with residual disease are exchangeable, then $\E[\mathbf{1}\{s_{\text{new}}<\hat\lambda\}]\le\alpha$. Only residual-disease patients enter Eq.~\eqref{eq:crc}, so the bound does not depend on the pCR rate. It is marginal: it holds on average over patients, not within every subgroup. On I-SPY~2, $n_1=114$, $k=11$ and $\hat\lambda=0.476$.
+
+\subsection{Transfer to a new hospital}
+\label{sec:shift}
+Exchangeability fails when a hospital's patients differ. We use three tools that need few or no local outcomes.
+\emph{Mix-weighted CRC.} A hospital knows its receptor-subtype (or age) distribution $p_t(g)$ before any outcome. Its expected residual-disease mix is $\pi_g\propto p_t(g)\Pr(Y{=}1\mid g)$, with $\Pr(Y{=}1\mid g)$ from I-SPY~2. Weighting calibration positives by $w_g=\pi_g/\hat p_g$ gives the weighted CRC rule~\cite{tibshirani2019weighted}: the largest $\lambda$ with $(N\sum_g\pi_gF_g(\lambda)+w_{\max})/(N+w_{\max})\le\alpha$, where $F_g$ is the share of group-$g$ positives below $\lambda$ and $N$ the number of positives.
+\emph{Local recertification} recomputes Eq.~\eqref{eq:crc} on $m$ labelled local patients.
+\emph{Anytime-valid monitoring.} Each local residual-disease patient contributes $X_j=\mathbf{1}\{\text{cleared}\}$; with $k_n=\sum_{j\le n}X_j$ the mixture likelihood ratio $E_n=(1-\alpha)^{-1}\int_\alpha^1p^{k_n}(1-p)^{n-k_n}dp\,/\,\alpha^{k_n}(1-\alpha)^{n-k_n}$ is a test supermartingale when $\fnr\le\alpha$, so an alarm at $E_n\ge1/\delta$ has false-alarm probability at most $\delta$ however often it is checked~\cite{shafer2021betting,ramdas2023savi}. Patients whose registration failed (Dice $<0.1$) are deferred to standard work-up.
+
+\section{Experiments and Results}
+\subsection{Data and protocol}
+All data are public (TCIA). \emph{Development:} I-SPY~2/ACRIN-6698~\cite{barker2009ispy2}, 865 eligible patients (571 residual, 294 pCR) with expert pre-treatment masks from MAMA-MIA~\cite{garrucho2025mamamia}, split once (seed 2026, stratified by subtype and pCR) into 517 training, 173 calibration and 175 test patients; 555/212/98 scans from GE/Siemens/Philips. \emph{External:} I-SPY~1/ACRIN~6657 (112 patients, 82 residual; enrolled 2002--2006, 3--6 DCE phases) and Breast-MRI-NACT-Pilot (46 patients, 41 residual). pCR is ypT0/is ypN0. Thresholds were set on the calibration split only. Each external test was pre-registered and run once, and every access to held-out outcomes was logged (65 entries). Because single-split comparisons proved unstable, key comparisons were repeated over 200 random re-splits of I-SPY~2 with all models refitted. We report AUROC with bootstrap CIs and DeLong tests~\cite{delong1988}, the FNR with Clopper--Pearson intervals~\cite{clopper1934}, the yield and the negative predictive value (NPV) of the cleared group, following TRIPOD+AI~\cite{collins2024tripodai} and CLAIM~\cite{mongan2020claim}.
+
+\subsection{Tumour segmentation fails after chemotherapy}
+The MAMA-MIA nnU-Net segments untreated tumours well (Dice 0.86 against expert masks), but on later visits it kept reporting tumour where pathology found none: in 100\%, 96\%, 93\% and 90\% of pCR patients at baseline, 3 weeks, 12 weeks and pre-surgery (Fig.~\ref{fig:seg}). In a pre-registered experiment we retrained nnU-Net on the 517 pre-surgery training scans with the trial's FTV as label. It still called tumour in 95\% of calibration pCR patients and cleared 12\% of them at $\alpha=0.10$, against 17\% for the residual FTV inside the bed and 33\% for ANCHOR. The label is the cause: the trial's own pre-surgery FTV exceeds 0.1\,mL in 66\% of pCR patients, because enhancing tissue persists whether or not cancer does. ANCHOR therefore measures what remains where the tumour was instead of segmenting what is left.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{fig/segshift.png}
+\caption{Share of I-SPY~2 patients in whom the pre-treatment nnU-Net segments more than 0.1\,mL of ``tumour'' at each MRI visit. Among pCR patients it stays at or above 90\%, so a segmented volume cannot rule out residual disease.}
+\label{fig:seg}
+\end{figure}
+
+\subsection{Rule-out performance}
+Table~\ref{tab:main} and Fig.~\ref{fig:evidence} summarise the main results. On the calibration set, CRC brought the mean miss rate to the target for every model, whereas a Youden cut-off on the ANCHOR score missed 31\%. On the held-out test split ANCHOR missed 6 of 115 residual cancers (FNR 0.052) and cleared 32\% of pCR patients, with AUROC 0.846 and NPV 0.76; the Youden cut-off missed 33 of 115. In the pre-registered external tests ANCHOR missed 8 of 82 on I-SPY~1 (0.098, CI 0.043--0.183) while clearing 60\% of pCR patients, and 0 of 41 on NACT-Pilot. Replacing the expert pre-treatment outline by the automatic MAMA-MIA segmentation left the calibration yield at 32\% and gave 8 of 82 and 2 of 41 misses externally, meeting all three pre-registered criteria. Two models that used the site-dependent BPE proxy broke on I-SPY~1 (FNR 0.22--0.23), which supports excluding such features before transfer.
+
+Better discrimination did not mean higher yield. Fusion raised the calibration AUROC over the published-style model B2 (0.786 vs 0.734, DeLong $p=0.040$) but cleared no more patients than the tabular core, and the CNN alone had the lowest yield. Over 200 re-splits the yield of one fixed model ranged from 23\% to 52\%, while the mean FNR equalled $\alpha$. A single 175-patient test set cannot rank models by yield.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Rule-out at $\alpha=0.10$ with the threshold set on I-SPY~2 calibration data. Calibration rows average 200 half-splits. Yield = share of pCR patients cleared; NPV of the cleared group.}
+\label{tab:main}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llcccc}
+\toprule
+Cohort & Model & AUROC & Missed (FNR, 95\% CI) & Yield & NPV \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{I-SPY 2 cal.\\114 res./59 pCR}}
+ & B2 multi-feature~\cite{li2020multifeature} & 0.734 & 0.092 & 29\% & -- \\
+ & ANCHOR-tab-core & 0.774 & 0.098 & 34\% & -- \\
+ & Siamese CNN only & 0.708 & 0.094 & 19\% & -- \\
+ & \textbf{ANCHOR} & \textbf{0.786} & 0.097 & 33\% & -- \\
+ & ANCHOR, Youden cut-off & 0.786 & \textcolor{crimson}{0.307} & 75\% & -- \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{I-SPY 2 test\\115/60}}
+ & \textbf{ANCHOR} & 0.846 & 6/115 (0.052, 0.019--0.110) & 32\% & 0.76 \\
+ & ANCHOR, Youden cut-off & 0.846 & \textcolor{crimson}{33/115 (0.287, 0.206--0.379)} & 82\% & -- \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{I-SPY 1 (ext.)\\82/30}}
+ & \textbf{ANCHOR}, pre-registered & 0.847 & 8/82 (0.098, 0.043--0.183) & 60\% & 0.69 \\
+ & ANCHOR-tab with BPE proxy & 0.819 & \textcolor{crimson}{18/82 (0.220, 0.136--0.325)} & 70\% & -- \\
+\midrule
+NACT (ext.) 41/5 & \textbf{ANCHOR}, pre-registered & -- & 0/41 (0.000, 0.000--0.086) & 1/5 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/evidence.png}
+\caption{Observed miss rate against the target across all evaluations: single cohorts with 95\% CIs (circles) and 200 re-splits with 2.5--97.5 percentiles (diamonds). Teal: threshold by CRC. Orange: no miss-rate control, or a model with a site-dependent feature.}
+\label{fig:evidence}
+\end{figure}
+
+\subsection{Comparison with the radiologist}
+I-SPY~1 records the radiologist's longest diameter at every visit (descriptive analysis after the one-shot test). A radiologic complete response at the pre-surgery scan missed 6 of 82 residual cancers and cleared 45\% of pCR patients (NPV 0.68). ANCHOR with its threshold matched to that yield gave identical numbers, automatically and with a threshold transferred from another cohort. The two erred on different patients: requiring both to clear missed 2 of 82 (NPV 0.82) while clearing 31\% of pCR patients. During treatment, automated volume change predicted residual disease better than the radiologist's diameter change (AUROC 0.76 vs 0.64 at 12 weeks).
+
+\subsection{Robustness and deployment}
+Table~\ref{tab:robust} lists how the miss rate behaves under shift and what each deployment tool achieved. The guarantee is marginal, and misses concentrate where pCR is common: HR$-$/HER2+ and TN disease, non-GE scanners and women aged 60 or older. Per-subgroup thresholds restore control but clear only 14\% of pCR patients at the available sample sizes. Image-level acquisition shifts left the fused FNR at or below 0.096. The deployment tools repaired the failures we could induce: recertification on about 30 local patients brought the broken BPE models from 0.22--0.23 to 0.08--0.09, and the e-process raised an alarm on them after a median of 66--75 patients.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Robustness of the miss rate and the deployment tools (I-SPY~2 re-splits unless stated; FNR at $\alpha=0.10$).}
+\label{tab:robust}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.24\textwidth}Y}
+\toprule
+Shift or tool & Result \\
+\midrule
+Receptor subtype & FNR 0.35 in HR$-$/HER2+, 0.17 in TN, 0.02 in HR+/HER2$-$ with one pooled threshold. \\
+Scanner vendor & GE 0.05--0.06; Siemens and Philips 0.14--0.17, also with a vendor held out. \\
+Age & $\geq$60 years: 0.20 (fused); residual tumours are smaller and BPE lower. \\
+Acquisition (13 synthetic shifts) & Fused FNR $\leq$0.096; without the late phase AUROC 0.781, I-SPY~1 8/82. \\
+\midrule
+Subtype or age mix & More TN/HER2+ raises the pooled FNR to 0.11--0.12; mix-weighted CRC restores $\leq$0.10 for $\leq$4 points of yield. \\
+Recertification & $m=30$ local patients: broken models 0.22--0.23 $\to$ 0.08--0.09, 32--40\% of pCR cleared. \\
+Monitoring (e-process) & Alarm after a median 66--75 patients on broken models, 2\% false alarms on ANCHOR (naive repeated testing: 22\%). \\
+Registration deferral & Dice $<0.1$ deferred: I-SPY~1 misses 8 $\to$ 6, at the cost of one pCR patient. \\
+Biopsy pathway & ANCHOR then a 50\%-sensitive core biopsy: pathway FNR 2--4\%, 13--21 biopsies and 10--15 surgeries spared per 100 patients. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What the CNN uses}
+We compared occlusion~\cite{zeiler2014visualizing} with Grad-CAM~\cite{selvaraju2017gradcam} (Fig.~\ref{fig:occ}). The tumour bed holds 2.8\% of the occluded volume but 34\% of the positive importance. In a deletion test on 60 calibration patients, removing the highest-ranked regions lowered the predicted risk by 0.109 more than removing random regions (95\% CI 0.087--0.131), with a larger drop in all 60 patients, so the maps are faithful to the network. Grad-CAM at the last layer, whose 16\,mm cells are as large as the residual tumours, agreed poorly with occlusion ($\rho$ from $-0.13$ to 0.58 over nine cases) and pointed away from the bed, consistent with known failures of gradient saliency~\cite{adebayo2018sanity}. We therefore report occlusion only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/occlusion.png}
+\caption{What the Siamese CNN uses for the patient of Fig.~\ref{fig:overview}: tumour bed (yellow) and enhancing tissue (cyan). (b) Occlusion: the drop in predicted risk when a region is blanked is largest on the residual enhancement inside the bed. (c) Grad-CAM is coarse and points away from the bed.}
+\label{fig:occ}
+\end{figure}
+
+\section{Discussion and Conclusion}
+A miss-rate target can be set for post-NAC MRI at little cost, and for a model built on transportable features it held on held-out data, on two external cohorts and without an expert outline. The tumour bed is central: residual enhancement where the cancer was is the most informative signal and the most transportable, whereas segmenting the tumour after treatment fails even with post-treatment training data.
+
+\paragraph{Why the yield is bounded} CRC sets the threshold by the residual cancers with the lowest scores, so the yield depends on the low tail of the residual-disease scores, not on average separation. This explains why AUROC gains from the CNN, pretraining~\cite{chen2019med3d}, trajectory features or diffusion MRI did not raise the yield robustly. The tail consists of cancers that look like complete responders: 6 of 14 missed cancers had no enhancing tissue at the pre-surgery scan, and the learning curve saturated at about 200 training patients. More yield is likelier to come from information outside the scan, such as a targeted biopsy, than from larger image models.
+
+\paragraph{Clinical role} With an NPV near 0.7, about a third of cleared patients still have some residual disease, and 6 of the 8 cleared residual cancers on I-SPY~1 were RCB~II--III. ANCHOR is therefore a triage to biopsy, not a replacement for surgery. Combined with a biopsy, the modelled pathway misses 2--4\% of residual cancers, and agreement with the radiologist gave the strongest MRI-only rule we found.
+
+\paragraph{Limitations} The data are retrospective, and both external cohorts come from the same US trial network, so transfer across health systems is untested. Subgroups are small, pCR includes nodal status that a breast region cannot see, and there is no reader, usability or prospective study.
+
+ANCHOR shows that a rule-out of residual breast cancer with a controlled miss rate can be built from public data and carried to a new site with few local labels. The next step is a prospective validation at a partner hospital following the protocol of Sec.~\ref{sec:shift}: mix weighting before any outcome, recertification after about 30 patients and continuous monitoring.
+
+\begin{credits}
+\subsubsection{\ackname} This work was done for the course Topics in AI for Healthcare at IIIT Hyderabad. We thank MNJ Institute of Oncology, Hyderabad, for clinical input, and the I-SPY, ACRIN, TCIA and MAMA-MIA teams for releasing their data.
+
+\subsubsection{\discintname} The authors have no competing interests to declare. ANCHOR is a research prototype and not for clinical use. Code, frozen predictions, pre-registrations and the access log are at \url{https://github.com/the-ronnie/anchor-breast-mri}.
+\end{credits}
+
+\IfFileExists{splncs04.bst}{\bibliographystyle{splncs04}}{\bibliographystyle{unsrt}}
+{\small\bibliography{../latex/refs}}
+\end{document}

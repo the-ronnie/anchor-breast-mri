@@ -94,8 +94,9 @@ def mri_panels():
 
 def flatten_copies():
     """Copy the report figures used in the deck as opaque RGB PNGs (some viewers grey out transparent ones)."""
-    src = {"segshift": "paper/figures/print/segshift.png", "evidence": "paper/figures/print/evidence.png",
-           "occlusion": "paper/figures/print/occlusion.png", "two_patients": "poster/fig/sol_flow.png"}
+    src = {"segshift": "paper/figures/print/segshift.png", "evidence": "paper/miccai/fig/evidence.png",
+           "occlusion": "paper/figures/print/occlusion.png", "two_patients": "poster/fig/sol_flow.png",
+           "demo": "paper/figures/fig_demo.png"}
     for name, rel in src.items():
         im = Image.open(ROOT / rel).convert("RGBA")
         bg = Image.new("RGB", im.size, (255, 255, 255))

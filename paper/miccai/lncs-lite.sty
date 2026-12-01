@@ -1,0 +1,49 @@
+% lncs-lite.sty: an approximation of the Springer LNCS layout (MICCAI format), used only when llncs.cls
+% is not installed. Text block 122 x 193 mm, 10 pt Times, LNCS heading and caption styles, and the llncs
+% front-matter commands (\institute, \inst, \email, \keywords, \titlerunning, \authorrunning).
+% For the official layout put llncs.cls and splncs04.bst (from Springer or CTAN) next to anchor_miccai.tex.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lncs-lite}[2026/12/01 LNCS-like layout]
+\RequirePackage[a4paper,textwidth=122mm,textheight=193mm,centering,headsep=10mm,footskip=12mm]{geometry}
+\RequirePackage{mathptmx}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{titlesec}
+\RequirePackage[font=small,labelfont=bf,labelsep=period,skip=4pt]{caption}
+
+\setlength{\parindent}{15pt}
+\renewcommand{\figurename}{Fig.}
+\captionsetup[table]{position=top}
+
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{14pt plus 4pt minus 2pt}{8pt plus 2pt minus 2pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{6pt plus 2pt minus 1pt}
+\titleformat{\subsubsection}[runin]{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}[.]
+\titlespacing*{\subsubsection}{0pt}{8pt plus 2pt minus 2pt}{0.5em}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt minus 1pt}{0.5em}
+
+\makeatletter
+\def\@institute{}
+\newcommand{\institute}[1]{\gdef\@institute{#1}}
+\newcommand{\inst}[1]{\unskip$^{#1}$}
+\newcommand{\email}[1]{\texttt{#1}}
+\newcommand{\titlerunning}[1]{}
+\newcommand{\authorrunning}[1]{}
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\Large\bfseries\@title\par}\vskip 1.3em
+    {\def\and{\unskip\enspace and\enspace}\normalsize\@author\par}\vskip 0.9em
+    {\small\@institute\par}
+  \end{center}\vskip 1.2em}
+\renewenvironment{abstract}{%
+  \list{}{\leftmargin=1cm\rightmargin=1cm\listparindent=0pt\itemindent=0pt}%
+  \item\relax\small\noindent\textbf{Abstract.}\enspace\ignorespaces}{\endlist\vskip 0.5em}
+\newcommand{\keywords}[1]{\par\addvspace{0.6em}\noindent{\def\and{\unskip\enspace\textperiodcentered\enspace}%
+  \textbf{Keywords:}\enspace\ignorespaces#1}}
+\makeatother
+\pagestyle{plain}
+\setcounter{secnumdepth}{2}
+\providecommand{\ackname}{Acknowledgments}
+\providecommand{\discintname}{Disclosure of Interests}
+\newenvironment{credits}{\par\small}{\par}
