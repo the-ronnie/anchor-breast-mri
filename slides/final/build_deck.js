@@ -1,4 +1,4 @@
-// Final presentation deck for ANCHOR (16:9, 22 slides, speaker notes on every slide).
+// Final presentation deck for ANCHOR (16:9, 21 main slides + 10 appendix slides, speaker notes on every slide).
 // Story: motivation -> use case -> approach -> results as four questions (each with an insight) -> impact and deployment.
 //
 // Build:
@@ -17,6 +17,9 @@ const fa = require("react-icons/fa");
 
 const FIG = path.join(__dirname, "fig");
 const OUT = path.join(__dirname, "ANCHOR_presentation.pptx");
+// Public demo link; empty until the Hugging Face Space (deploy/build_hf_space.sh) is deployed.
+const DEMO_URL = "";
+const DEMO_TEXT = DEMO_URL || "python app/anchor_demo.py (Hugging Face Space ready in deploy/)";
 
 // ---------- palette and type ----------
 const INK = "1F2A37", DARK = "0E3B36", TINT = "EEF4F3", TEAL = "157A6E", RED = "B03A2E",
@@ -115,6 +118,12 @@ async function insight(slide, text, label = "Insight", y = 6.22) {
   txt(slide, [{ text: label + ":  ", options: { bold: true, color: "F2C14E" } }, { text, options: { color: WHITE } }],
     { x: MX + 0.72, y, w: CW - 0.95, h: 0.66, fontSize: 15, valign: "middle" });
 }
+// a simple striped table: first row is the header
+function table(slide, rows, { x = MX, y = 1.5, w = CW, colW, fontSize = 14, rowH = 0.5 } = {}) {
+  const data = rows.map((r, i) => r.map((c) => ({ text: String(c), options: i === 0
+    ? { bold: true, color: WHITE, fill: { color: DARK } } : { color: INK, fill: { color: i % 2 ? WHITE : TINT } } })));
+  slide.addTable(data, { x, y, w, colW, rowH, fontFace: BODY, fontSize, valign: "middle", border: { type: "solid", pt: 0.5, color: "D5DADF" } });
+}
 const chartText = { catAxisLabelFontFace: BODY, valAxisLabelFontFace: BODY, dataLabelFontFace: BODY,
   titleFontFace: BODY, catAxisLabelColor: INK, valAxisLabelColor: MUTED, catAxisLabelFontSize: 13,
   valAxisLabelFontSize: 11, dataLabelFontSize: 13, dataLabelColor: INK, titleFontSize: 15, titleColor: INK };
@@ -125,7 +134,8 @@ async function build() {
   const F = (f) => path.join(FIG, f);
   const [MRI0, MRI1, MRI2, CRC, RECERT, SEG, EVID, OCC, SOL, DEMO] = ["mri_0.png", "mri_1.png", "mri_2.png",
     "crc_threshold.png", "recertify_simple.png", "segshift.png", "evidence.png", "occlusion.png", "two_patients.png", "demo.png"].map(F);
-  await loadSizes([MRI0, MRI1, MRI2, CRC, RECERT, SEG, EVID, OCC, SOL, DEMO]);
+  const TRAJ = F("trajectories.png"), CONSORT = F("consort.png");
+  await loadSizes([MRI0, MRI1, MRI2, CRC, RECERT, SEG, EVID, OCC, SOL, DEMO, TRAJ, CONSORT]);
 
   // ======================================================= MOTIVATION
   pres.addSection({ title: "Motivation" });
@@ -360,27 +370,6 @@ async function build() {
 
   // ======================================================= RESULTS
   pres.addSection({ title: "Results" });
-  // ----- 10. Results roadmap -----
-  {
-    const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Results" });
-    txt(s, "RESULTS", { x: MX + 0.1, y: 0.6, w: 6, h: 0.3, fontSize: 13, bold: true, color: PALE, charSpacing: 2 });
-    txt(s, "Four questions, four answers", { x: MX + 0.1, y: 0.95, w: 11, h: 0.8, fontFace: HEAD, fontSize: 36, bold: true, color: WHITE });
-    const qs = [
-      ["Q1", "Is the miss rate controlled?", "Yes: 5.2% on 175 held-out patients, against a 10% target."],
-      ["Q2", "Does it hold on other cohorts?", "Yes, at the target: 8 of 82 on I-SPY 1, 0 of 41 on NACT-Pilot."],
-      ["Q3", "Is it as good as the radiologist?", "As good, and the two miss different patients. Together: 2 of 82."],
-      ["Q4", "Where does it fall short?", "Yield is bounded, and protection is uneven across subgroups."],
-    ];
-    qs.forEach(([q, h, a], i) => {
-      const x = MX + (i % 2) * 6.15, y = 2.2 + Math.floor(i / 2) * 2.2;
-      card(s, x, y, 5.95, 1.95, "174C45");
-      txt(s, q, { x: x + 0.3, y: y + 0.25, w: 0.9, h: 0.7, fontFace: HEAD, fontSize: 34, bold: true, color: "F2C14E" });
-      txt(s, h, { x: x + 1.25, y: y + 0.27, w: 4.45, h: 0.7, fontSize: 18, bold: true, color: WHITE });
-      txt(s, a, { x: x + 1.25, y: y + 0.85, w: 4.45, h: 0.8, fontSize: 15, color: PALE });
-    });
-    s.addNotes("The results answer four questions. First, is the miss rate controlled on patients the model has never seen? Second, does it hold on cohorts from another era and protocol? Third, how does ANCHOR compare with what the radiologist does today? And fourth, where does it fall short? Here are the short answers; the next slides show the evidence for each.");
-  }
-
   // ----- 11. Q1 held-out -----
   {
     const s = content("5% of residual cancers missed on held-out patients", "Results", "Q1 · Is the miss rate controlled?");
@@ -444,22 +433,30 @@ async function build() {
     s.addNotes("I-SPY 1 records the radiologist's tumour diameter, so we could compare with current practice. This is descriptive, after the one-shot test. A radiologic complete response missed 6 of 82 and cleared 45 per cent. ANCHOR, with its threshold set to the same yield, did exactly the same, automatically and with a threshold from another cohort. But they miss different patients: requiring both to agree missed only 2 of 82, with a negative predictive value of 0.82. So ANCHOR is best seen as a second reader.");
   }
 
-  // ----- 14. Q4a AUROC vs yield -----
+  // ----- 14. Q4a: against baselines and published methods -----
   {
-    const s = content("Higher AUROC did not mean more patients cleared", "Results", "Q4 · Where does it fall short?");
-    const labels = ["Clinical only", "Multi-feature (published style)", "Tumour-bed tabular", "Siamese CNN only", "ANCHOR (fused)"];
-    s.addChart(pres.charts.BAR, [{ name: "AUROC", labels, values: [0.704, 0.734, 0.774, 0.708, 0.786] }], {
-      ...barCommon, x: MX, y: 1.45, w: 6.15, h: 4.6, chartColors: [MUTED], title: "AUROC (calibration set)", barGapWidthPct: 55,
-      valAxisMinVal: 0.5, valAxisMaxVal: 0.85, dataLabelFormatCode: "0.000", valAxisLabelFormatCode: "0.00", valGridLine: { color: "E3E7EB", size: 0.75 },
+    const s = content("Higher AUROC did not mean more patients cleared", "Results", "Q4 · Against baselines and published methods");
+    // reports/tier1_baselines.md, tier2_rule_out.md, h4_t3_segmenter.md, x6_deep_variants.md (calibration split, CRC at 10%)
+    const rows = [
+      ["Clinical variables", 0.704, 0.32], ["FTV, pre-surgery (Hylton 2012)", 0.662, 0.23], ["Multi-feature (Li 2020)", 0.734, 0.29],
+      ["Radiomics, L1 (Braman 2017)", 0.730, 0.31], ["nnU-Net volumes (MAMA-MIA)", 0.708, 0.25], ["nnU-Net, post-NAC label", 0.595, 0.12],
+      ["Siamese 3D CNN", 0.708, 0.19], ["Siamese CNN, MedicalNet init.", 0.709, 0.10], ["ANCHOR-tab (ours)", 0.774, 0.34], ["ANCHOR (ours)", 0.786, 0.33],
+    ];
+    const labels = rows.map((r) => r[0]), ours = rows.map((r) => r[0].includes("ours"));
+    s.addChart(pres.charts.BAR, [{ name: "AUROC", labels, values: rows.map((r) => r[1]) }], {
+      ...barCommon, x: MX, y: 1.4, w: 6.35, h: 4.7, chartColors: ours.map((o) => (o ? INK : "A7AFB8")), title: "AUROC (calibration set)",
+      barGapWidthPct: 40, valAxisMinVal: 0.5, valAxisMaxVal: 0.85, dataLabelFormatCode: "0.000", valAxisLabelFormatCode: "0.00",
+      valGridLine: { color: "E3E7EB", size: 0.75 }, catAxisLabelFontSize: 12, dataLabelFontSize: 11,
     });
-    s.addChart(pres.charts.BAR, [{ name: "Yield", labels, values: [0.32, 0.29, 0.34, 0.19, 0.33] }], {
-      ...barCommon, x: 6.75, y: 1.45, w: 6.0, h: 4.6, chartColors: [TEAL], title: "Cancer-free patients cleared at a 10% miss rate (mean of 200 splits)",
-      barGapWidthPct: 55, valAxisMinVal: 0, valAxisMaxVal: 0.45, dataLabelFormatCode: "0%", valAxisLabelFormatCode: "0%", catAxisHidden: true,
-      valGridLine: { color: "E3E7EB", size: 0.75 }, titleFontSize: 14,
+    s.addChart(pres.charts.BAR, [{ name: "Yield", labels, values: rows.map((r) => r[2]) }], {
+      ...barCommon, x: 6.95, y: 1.4, w: 5.8, h: 4.7, chartColors: ours.map((o) => (o ? TEAL : "A9CFC9")),
+      title: "pCR patients cleared at a 10% miss rate", barGapWidthPct: 40, valAxisMinVal: 0, valAxisMaxVal: 0.45,
+      dataLabelFormatCode: "0%", valAxisLabelFormatCode: "0%", catAxisHidden: true, valGridLine: { color: "E3E7EB", size: 0.75 }, dataLabelFontSize: 11,
     });
-    await insight(s, "The lowest-scoring cancers set the threshold. Better average separation helps only if it moves that tail.");
-    s.addNotes("This was the most surprising pattern. Adding the CNN raised AUROC from 0.774 to 0.786, a significant gain over the published-style model, but it cleared no more patients than the tabular model alone, and the CNN on its own was the worst at the target miss rate. The threshold is set by the few residual cancers with the lowest scores. A model can separate the groups better on average without changing that tail.");
+    await insight(s, "Best AUROC, but yield is set by the lowest-scoring cancers, so the gain over baselines is small.");
+    s.addNotes("Here ANCHOR is compared with re-implementations of the published approaches, all thresholded the same way at a 10 per cent miss rate on the calibration set: clinical variables, functional tumour volume as in Hylton, the multi-feature model of Li and colleagues, L1 radiomics, nnU-Net segmentation volumes from MAMA-MIA, an nnU-Net retrained on post-treatment scans, and our Siamese CNN with and without MedicalNet pretraining. ANCHOR has the highest AUROC, 0.786, and on the held-out test set 0.846 against 0.784 for the published multi-feature model. But the yield barely moves: the threshold is set by the lowest-scoring residual cancers, and a model can separate the groups better on average without changing that tail. Segmentation-based models are the weakest.");
   }
+
 
   // ----- 15. Q4b subgroups -----
   {
@@ -572,7 +569,7 @@ async function build() {
   {
     const s = content("What the clinician sees", "Impact and deployment", "Deployment, the tool");
     fit(s, DEMO, MX, 1.45, 7.7, 4.6, { align: "l", name: "Demo application" });
-    txt(s, "Local demo replaying the real pipeline on nine saved patients; the decision is computed live.",
+    txt(s, "Demo on nine saved patients; the decision is computed live. " + (DEMO_URL || "Run: python app/anchor_demo.py"),
       { x: MX, y: 5.98, w: 7.7, h: 0.25, fontSize: 11, color: MUTED });
     const pts = [
       ["FaTrafficLight", "Three answers, not a probability", "Clear, defer, or surgery. The score is under-confident, so it is shown as a band."],
@@ -642,29 +639,191 @@ async function build() {
     s.addNotes("The main limit is clinical: about one in three cleared patients still has some residual disease, so ANCHOR cannot by itself justify skipping surgery. The external evidence is narrow, both cohorts are from the I-SPY network in the US, and we have no Indian data yet. Subgroups are small. And all of this is retrospective; no clinician has used the tool.");
   }
 
-  // ----- 22. Conclusion -----
+  // ----- Closing -----
   {
     const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Impact and deployment" });
-    txt(s, "Summary", { x: MX + 0.1, y: 0.6, w: 6.0, h: 0.7, fontFace: HEAD, fontSize: 34, bold: true, color: WHITE });
-    const sum = [
-      "A miss-rate target can be set for MRI after chemotherapy: 5% on held-out data and within the 10% target on two external cohorts.",
-      "Follow the tumour bed, do not segment the tumour: segmenters find tumour in at least 90% of complete responders.",
-      "ANCHOR is a triage to biopsy. With the radiologist it missed 2 of 82; with a biopsy step the pathway misses 2–4%.",
-    ];
-    txt(s, sum.map((t, i) => ({ text: t, options: { bullet: { type: "number" }, breakLine: i < sum.length - 1 } })),
-      { x: MX + 0.1, y: 1.5, w: 6.1, h: 4.2, fontSize: 18, color: WHITE, paraSpaceAfter: 16 });
+    txt(s, "Thank you", { x: MX + 0.1, y: 1.3, w: 6.2, h: 1.1, fontFace: HEAD, fontSize: 54, bold: true, color: WHITE });
+    txt(s, "Questions?", { x: MX + 0.1, y: 2.45, w: 6.2, h: 0.7, fontSize: 28, color: PALE });
+    const links = [["FaPlayCircle", DEMO_URL ? "Live demo" : "Demo", DEMO_TEXT], ["FaGithub", "Code, reports, pre-registrations", "github.com/the-ronnie/anchor-breast-mri"],
+      ["FaFilePdf", "Paper (MICCAI format)", "paper/ANCHOR_paper_MICCAI.pdf in the repository"]];
+    for (let i = 0; i < links.length; i++) {
+      const y = 3.75 + i * 0.95;
+      await iconCircle(s, links[i][0], MX + 0.1, y, 0.6, "2A6B62");
+      txt(s, [{ text: links[i][1], options: { bold: true, color: WHITE, breakLine: true } }, { text: links[i][2], options: { color: PALE, fontSize: 14 } }],
+        { x: MX + 0.9, y: y - 0.05, w: 5.8, h: 0.75, fontSize: 16 });
+    }
     const nx = 7.35;
-    card(s, nx, 0.6, W - MX - nx, 4.6, "174C45");
-    txt(s, "Next steps with MNJ", { x: nx + 0.35, y: 0.85, w: 4.7, h: 0.5, fontFace: HEAD, fontSize: 22, bold: true, color: WHITE });
+    card(s, nx, 1.3, W - MX - nx, 4.9, "174C45");
+    txt(s, "Next steps with MNJ", { x: nx + 0.35, y: 1.55, w: 4.7, h: 0.5, fontFace: HEAD, fontSize: 22, bold: true, color: WHITE });
     txt(s, [
       { text: "De-identification tool built and tested, so MNJ can share scans without identifiers", options: { bullet: true, breakLine: true } },
       { text: "Validation protocol: weight by local mix, re-set after about 30 patients, monitor continuously", options: { bullet: true, breakLine: true } },
       { text: "About 62 residual cancers (80–90 patients) give an upper bound of 20% on the local miss rate", options: { bullet: true, breakLine: true } },
       { text: "Patient data only after ethics approval", options: { bullet: true } },
-    ], { x: nx + 0.35, y: 1.5, w: 4.75, h: 3.6, fontSize: 15, color: PALE, paraSpaceAfter: 12 });
-    txt(s, "Thank you. Questions?", { x: MX + 0.1, y: 6.05, w: 6.0, h: 0.5, fontSize: 22, bold: true, color: WHITE });
-    txt(s, "Code, reports and pre-registrations: github.com/the-ronnie/anchor-breast-mri", { x: MX + 0.1, y: 6.65, w: 9, h: 0.35, fontSize: 13, color: PALE });
-    s.addNotes("To sum up: a miss-rate target for post-chemotherapy MRI is achievable and held on two external cohorts. The key design choice is to follow the tumour bed instead of segmenting the tumour. And the right clinical role is triage to biopsy, ideally together with the radiologist. The next step is a local validation at MNJ. We have built a de-identification tool so the hospital can share scans safely, and written a validation protocol; patient data will only come after ethics approval.");
+    ], { x: nx + 0.35, y: 2.2, w: 4.75, h: 3.8, fontSize: 15, color: PALE, paraSpaceAfter: 12 });
+    s.addNotes("Thank you. The demo runs from the repository, and the code, every report and every pre-registration are on GitHub. The next step is a local validation at MNJ: we have built a de-identification tool so the hospital can share scans safely, and written a validation protocol; patient data will only come after ethics approval. The backup slides after this one cover the method details, the full tables and reproducibility, if questions go there.");
+  }
+
+  // ======================================================= APPENDIX (backup slides for questions)
+  pres.addSection({ title: "Appendix" });
+  {
+    const s = pres.addSlide({ masterName: "DARK", sectionTitle: "Appendix" });
+    txt(s, "APPENDIX", { x: MX + 0.1, y: 0.6, w: 6, h: 0.3, fontSize: 13, bold: true, color: PALE, charSpacing: 2 });
+    txt(s, "Backup slides for questions", { x: MX + 0.1, y: 0.95, w: 11, h: 0.8, fontFace: HEAD, fontSize: 36, bold: true, color: WHITE });
+    const items = ["A1  How the threshold is set and what it guarantees", "A2  Implementation details", "A3  The rule as a diagnostic test",
+      "A4  Ablation study", "A5  Robustness to shifts", "A6  The four-visit study", "A7  Cohort flow", "A8  Trustworthiness (FUTURE-AI)",
+      "A9  Reproducibility and data governance"];
+    items.forEach((t, i) => {
+      const x = MX + 0.1 + Math.floor(i / 5) * 6.1, y = 2.2 + (i % 5) * 0.85;
+      txt(s, t, { x, y, w: 5.9, h: 0.6, fontSize: 18, color: i % 2 ? PALE : WHITE, valign: "middle" });
+    });
+    s.addNotes("Backup slides, shown only if a question needs them.");
+  }
+
+  // ----- A1. CRC -----
+  {
+    const s = content("How the threshold is set, and what it guarantees", "Appendix", "A1 · Conformal risk control");
+    card(s, MX, 1.5, CW, 1.55, DARK);
+    txt(s, [
+      { text: "λ̂ = k-th lowest score among the n₁ calibration patients with residual cancer,  k = ⌊α (n₁ + 1)⌋", options: { bold: true, color: WHITE, breakLine: true } },
+      { text: "If a new patient with residual cancer is exchangeable with them:  E[ FNR ] ≤ α.   I-SPY 2: n₁ = 114, k = 11, λ̂ = 0.476.", options: { color: PALE } },
+    ], { x: MX + 0.35, y: 1.5, w: CW - 0.7, h: 1.55, fontSize: 18, valign: "middle", paraSpaceAfter: 8 });
+    const v = [
+      ["High-probability version", "Neyman–Pearson umbrella: largest k with Binom(n₁, α).cdf(k − 1) ≤ δ, so P(FNR > α) ≤ δ."],
+      ["Per-group (Mondrian)", "Same rule inside each subtype or vendor. Restores control, but clears only 14% of pCR patients."],
+      ["Mix-weighted", "Re-weight calibration positives by the hospital's subtype or age mix, known before any outcome."],
+      ["Anytime-valid monitor", "Mixture likelihood-ratio e-process; alarm at E ≥ 1/δ keeps false alarms ≤ δ at every look."],
+    ];
+    v.forEach(([h, b], i) => {
+      const x = MX + (i % 2) * 6.15, y = 3.35 + Math.floor(i / 2) * 1.6;
+      card(s, x, y, 5.95, 1.4, TINT);
+      txt(s, h, { x: x + 0.25, y: y + 0.15, w: 5.45, h: 0.4, fontSize: 16, bold: true, color: TEAL });
+      txt(s, b, { x: x + 0.25, y: y + 0.58, w: 5.45, h: 0.75, fontSize: 14 });
+    });
+    s.addNotes("The rule: sort the calibration patients with residual cancer by score and take the k-th lowest. Conformal risk control guarantees that the expected miss rate on a new exchangeable patient is at most alpha. The guarantee is in expectation; the Neyman-Pearson version bounds the probability that the realised miss rate exceeds alpha. Per-group thresholds, mix weighting and the e-process monitor handle subgroups and new hospitals.");
+  }
+
+  // ----- A2. Implementation -----
+  {
+    const s = content("Implementation details", "Appendix", "A2 · Implementation");
+    table(s, [
+      ["Component", "Setting"],
+      ["Registration", "ANTsPy: rigid → affine → SyN, on the early post-contrast phase; QC = Dice of warped vs pre-surgery VOI"],
+      ["Tumour bed", "Expert (or nnU-Net) pre-treatment mask warped to the pre-surgery scan, dilated by 5 mm"],
+      ["Tabular branch", "L2 logistic regression on 15 features + subtype; median imputation; penalty by 4-fold CV log loss"],
+      ["Siamese CNN", "Shared 3D ResNet-18 (MONAI); 96³ crops at 1 mm; 3 DCE phases + bed mask per visit; head on [f₃, f₃ − f₀]"],
+      ["Training", "AdamW, lr 3·10⁻⁴, weight decay 10⁻⁴, cosine, 40 epochs, batch 8, class-weighted BCE, mixed precision"],
+      ["Inference", "5 seeds × left–right flip; stacker on out-of-fold logits (weights 0.87 / 0.27)"],
+      ["Hardware, time", "NVIDIA RTX 2080 Ti 11 GB (IIIT Ada cluster); about 1 minute per patient with an automatic outline"],
+      ["Protocol", "Frozen at a git tag before external tests; 7 pre-registrations; 65 logged looks at held-out outcomes"],
+    ], { colW: [2.4, CW - 2.4], fontSize: 14, rowH: 0.56 });
+    s.addNotes("The implementation details, for questions about reproducibility. Everything runs on a single 11 GB GPU, and the whole pipeline takes about a minute per patient with an automatic outline.");
+  }
+
+  // ----- A3. Diagnostic test -----
+  {
+    const s = content("The frozen rule as a diagnostic test", "Appendix", "A3 · Sensitivity, specificity, NPV");
+    table(s, [
+      ["Cohort", "Residual / pCR", "Sensitivity (95% CI)", "Specificity (95% CI)", "NPV (95% CI)", "PPV"],
+      ["I-SPY 2 calibration", "114 / 59", "91.2% (84.5–95.7)", "32.2% (20.6–45.6)", "0.66 (0.46–0.82)", "0.72"],
+      ["I-SPY 2 held-out test", "115 / 60", "94.8% (89.0–98.1)", "31.7% (20.3–45.0)", "0.76 (0.55–0.91)", "0.73"],
+      ["I-SPY 1 (external)", "82 / 30", "90.2% (81.7–95.7)", "60.0% (40.6–77.3)", "0.69 (0.48–0.86)", "0.86"],
+      ["NACT-Pilot (external)", "41 / 5", "100% (91.4–100)", "20.0% (0.5–71.6)", "1.00 (0.03–1.00)", "0.91"],
+    ], { colW: [2.6, 1.6, 2.25, 2.25, 2.1, 1.33], fontSize: 15, rowH: 0.58 });
+    txt(s, "Positive = residual disease; cleared = test-negative. Sensitivity = 1 − FNR; specificity = yield. NACT-Pilot has only 5 pCR patients, so its specificity and NPV are not interpretable. A Youden cut-off on the test split reaches 81.7% specificity but only 71.3% sensitivity (33 of 115 cancers missed).",
+      { x: MX, y: 4.6, w: CW, h: 1.0, fontSize: 14, color: BODYC });
+    s.addNotes("Read as a diagnostic test with residual disease as positive: sensitivity is one minus the miss rate, specificity is the yield. The NPV of about 0.7 is why ANCHOR is a triage to biopsy and not a replacement for surgery.");
+  }
+
+  // ----- A4. Ablation -----
+  {
+    const s = content("Ablation: one component changed at a time", "Appendix", "A4 · Ablation study");
+    table(s, [
+      ["Component", "Variant", "Cal AUROC", "Cal FNR", "Cal yield", "I-SPY 1 missed", "I-SPY 1 yield"],
+      ["–", "ANCHOR (default)", "0.786", "0.097", "33%", "8/82", "60%"],
+      ["Threshold", "Youden cut-off", "0.786", "0.307", "75%", "–", "–"],
+      ["Outline", "automatic (nnU-Net)", "0.792", "0.097", "32%", "8/82", "60%"],
+      ["Protocol", "no late phase", "0.781", "0.097", "34%", "8/82", "47%"],
+      ["CNN init.", "MedicalNet", "0.784", "0.099", "33%", "10/82", "63%"],
+      ["Branch", "tabular only", "0.774", "0.098", "34%", "10/82", "70%"],
+      ["Branch", "tabular + BPE proxy", "0.774", "0.099", "36%", "18/82", "70%"],
+      ["Branch", "CNN only", "0.708", "0.094", "19%", "5/82", "13%"],
+      ["Bed margin", "0 mm / 10 mm", "0.769 / 0.756", "0.098", "35% / 31%", "10/82 / 11/82", "63% / 70%"],
+    ], { colW: [1.7, 2.6, 1.6, 1.3, 1.5, 1.8, 1.63], fontSize: 14, rowH: 0.47 });
+    s.addNotes("Changing one component at a time. The threshold matters most. The automatic outline, dropping the late phase, MedicalNet initialisation and the bed margin barely matter. Adding the site-dependent background-enhancement features changes nothing on calibration data but doubles the external miss rate.");
+  }
+
+  // ----- A5. Robustness -----
+  {
+    const s = content("Robustness to shifts a new hospital would bring", "Appendix", "A5 · Robustness");
+    table(s, [
+      ["Shift", "Result (FNR at α = 0.10)"],
+      ["Acquisition (13 synthetic shifts)", "Noise, blur, resolution, enhancement, late-phase timing, bias field: fused FNR ≤ 0.096"],
+      ["Late-phase kinetics + 0.2", "Tabular I-SPY 1 FNR 12.2% → 25.6%; recertification with 30 patients restored 8%"],
+      ["Subtype mix (more TN / HER2+)", "Pooled FNR 0.11–0.12; mix-weighted CRC restores ≤ 0.10 for ≤ 4 points of yield, also for an Indian mix"],
+      ["Age ≥ 60", "0.20 (fused); smaller residual tumours and lower BPE; age-mix weighting gives 0.093–0.095"],
+      ["Scanner vendor", "GE 0.05–0.06; Siemens and Philips 0.14–0.17, also with a vendor held out"],
+      ["Treatment arm", "HER2-targeted arms 0.16 (through HER2 status); immunotherapy arm 0 of 33"],
+      ["Registration failure", "Deferring Dice < 0.1 removes 2 of 8 I-SPY 1 misses, at the cost of one pCR patient"],
+    ], { colW: [3.4, CW - 3.4], fontSize: 14, rowH: 0.6 });
+    s.addNotes("These are the shifts a new hospital would bring. Image-level acquisition changes do not break the guarantee. Late-phase kinetic timing is the main weakness, and local recertification repairs it. The patient mix matters, and mix weighting handles it before any outcome is known.");
+  }
+
+  // ----- A6. Four visits -----
+  {
+    const s = content("The four-visit study", "Appendix", "A6 · Longitudinal MRI");
+    fit(s, TRAJ, MX, 1.45, 7.4, 4.75, { align: "l", name: "FTV trajectories" });
+    const pts = [["40× vs 17×", "median fall in tumour volume, pCR vs residual; the groups separate at 3 weeks in every subtype", TEAL],
+      ["10%", "of pCR patients cleared already at 12 weeks by a staged rule, total FNR 0.096 over 200 re-splits", TEAL],
+      ["+0.6 points", "of yield from 7 trajectory features (ANCHOR v2) over 200 re-splits: not worth the complexity", AMBER]];
+    pts.forEach(([b, l, c], i) => {
+      const y = 1.5 + i * 1.55;
+      txt(s, b, { x: 8.4, y, w: 4.35, h: 0.6, fontFace: HEAD, fontSize: 28, bold: true, color: c });
+      txt(s, l, { x: 8.4, y: y + 0.6, w: 4.35, h: 0.85, fontSize: 13 });
+    });
+    s.addNotes("I-SPY 2 has four MRI visits. Tumour volume falls far more in complete responders, and the groups separate already at three weeks. A staged rule can clear some patients at 12 weeks without raising the total miss rate. But adding trajectory features to ANCHOR gained only 0.6 points of yield over 200 re-splits.");
+  }
+
+  // ----- A7. Cohort flow -----
+  {
+    const s = content("Cohort flow", "Appendix", "A7 · Data");
+    fit(s, CONSORT, MX, 1.45, CW, 5.3, { name: "Cohort flow" });
+    s.addNotes("How we got from the public collections to the analysed cohorts, for questions about inclusion and exclusion.");
+  }
+
+  // ----- A8. FUTURE-AI -----
+  {
+    const s = content("Trustworthiness: FUTURE-AI status", "Appendix", "A8 · FUTURE-AI");
+    table(s, [
+      ["Principle", "Done / partial / not", "Main evidence and main gap"],
+      ["General (7)", "2 / 5 / 0", "Risk management and evaluation plan done; one clinical partner, no regulatory classification"],
+      ["Fairness (3)", "2 / 1 / 0", "Six attributes analysed; protection uneven across age, subtype and vendor"],
+      ["Universality (4)", "2 / 2 / 0", "Two external cohorts, but from the same US trial network"],
+      ["Traceability (6)", "3 / 3 / 0", "Risk file, documentation and QC done; logging never run in a hospital"],
+      ["Usability (5)", "0 / 3 / 2", "Requirements and user guide drafted; no usability or clinical utility study"],
+      ["Robustness (3)", "2 / 1 / 0", "13 image-level and several feature-level shifts tested; no scan–rescan study"],
+      ["Explainability (2)", "0 / 2 / 0", "Occlusion checked by a deletion test; no evaluation with clinicians"],
+    ], { colW: [2.3, 2.1, CW - 4.4], fontSize: 14, rowH: 0.58 });
+    s.addNotes("We mapped the work to the 30 FUTURE-AI recommendations: 11 done, 17 partly done, 2 not done. The gaps are mostly about clinical use: usability, clinical utility and evaluation with clinicians.");
+  }
+
+  // ----- A9. Reproducibility -----
+  {
+    const s = content("Reproducibility and data governance", "Appendix", "A9 · Reproducibility");
+    const rows = [
+      ["FaLock", "Held-out data protected", "Thresholds from calibration only; test split opened at logged gates; 65 access-log entries."],
+      ["FaClipboardCheck", "Pre-registered external tests", "Seven written pre-registrations; I-SPY 1 and NACT-Pilot each tested once."],
+      ["FaCodeBranch", "Frozen and public", "Models frozen at a git tag; code, frozen predictions and per-experiment reports on GitHub."],
+      ["FaDatabase", "Public data only", "TCIA (I-SPY 1, I-SPY 2, NACT-Pilot) and MAMA-MIA masks (CC BY-NC 4.0)."],
+      ["FaUserShield", "Ready for MNJ, safely", "DICOM de-identification tool built and self-tested; no patient data before ethics approval."],
+    ];
+    for (let i = 0; i < rows.length; i++) {
+      const y = 1.5 + i * 0.98;
+      await iconCircle(s, rows[i][0], MX, y, 0.6);
+      txt(s, rows[i][1], { x: MX + 0.85, y: y - 0.02, w: 11, h: 0.38, fontSize: 17, bold: true });
+      txt(s, rows[i][2], { x: MX + 0.85, y: y + 0.38, w: 11, h: 0.5, fontSize: 14, color: BODYC });
+    }
+    s.addNotes("For questions about how much to trust the numbers: held-out data were protected and every look was logged, external tests were pre-registered and run once, the models were frozen before testing, and everything is public except the MNJ work, which waits for ethics approval.");
   }
 
   await pres.writeFile({ fileName: OUT });

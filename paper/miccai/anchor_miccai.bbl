@@ -1,206 +1,210 @@
 \begin{thebibliography}{10}
-
-\bibitem{cortazar2014ctneobc}
-Patricia Cortazar et~al.
-\newblock Pathological complete response and long-term clinical benefit in
-  breast cancer: the {CTNeoBC} pooled analysis.
-\newblock {\em The Lancet}, 384(9938):164--172, 2014.
-
-\bibitem{symmans2007rcb}
-W.~Fraser Symmans et~al.
-\newblock Measurement of residual breast cancer burden to predict survival
-  after neoadjuvant chemotherapy.
-\newblock {\em Journal of Clinical Oncology}, 25:4414--4422, 2007.
-
-\bibitem{kuerer2022}
-Henry~M. Kuerer et~al.
-\newblock Eliminating breast surgery for invasive breast cancer in exceptional
-  responders to neoadjuvant systemic therapy: a multicentre, single-arm, phase
-  2 trial.
-\newblock {\em The Lancet Oncology}, 23:1517--1524, 2022.
-
-\bibitem{heil2018responder}
-J{\"o}rg Heil et~al.
-\newblock {RESPONDER} -- diagnosis of pathological complete response by
-  vacuum-assisted biopsy after neoadjuvant chemotherapy in breast cancer: a
-  multicenter, confirmative, one-armed, intra-individually-controlled, open,
-  diagnostic trial.
-\newblock {\em BMC Cancer}, 18, 2018.
-
-\bibitem{vanloevezijn2020micra}
-Ariane~A. van Loevezijn et~al.
-\newblock Minimally invasive complete response assessment of the breast after
-  neoadjuvant systemic therapy for early breast cancer ({MICRA} trial): Interim
-  analysis of a multicenter observational cohort study.
-\newblock {\em Annals of Surgical Oncology}, 28:3243--3253, 2020.
-
-\bibitem{basik2025nrg}
-Mark Basik et~al.
-\newblock Breast tumor-bed biopsy for pathological complete response
-  prediction.
-\newblock {\em JAMA Surgery}, 160:723, 2025.
-
-\bibitem{pfob2022}
-Andr{\'e} Pfob et~al.
-\newblock Intelligent vacuum-assisted biopsy to identify breast cancer patients
-  with pathologic complete response ({ypT0} and {ypN0}) after neoadjuvant
-  systemic treatment for omission of breast and axillary surgery.
-\newblock {\em Journal of Clinical Oncology}, 40:1903--1915, 2022.
-
-\bibitem{marinovich2013mri}
-M.~Luke Marinovich et~al.
-\newblock Meta-analysis of magnetic resonance imaging in detecting residual
-  breast cancer after neoadjuvant therapy.
-\newblock {\em Journal of the National Cancer Institute}, 105:321--333, 2013.
-
-\bibitem{hylton2012}
-Nola~M. Hylton et~al.
-\newblock Locally advanced breast cancer: {MR} imaging for prediction of
-  response to neoadjuvant chemotherapy---results from {ACRIN} 6657/{I-SPY
-  TRIAL}.
-\newblock {\em Radiology}, 263(3):663--672, 2012.
-
-\bibitem{li2020multifeature}
-Wen Li et~al.
-\newblock Predicting breast cancer response to neoadjuvant treatment using
-  multi-feature {MRI}: results from the {I-SPY 2 TRIAL}.
-\newblock {\em npj Breast Cancer}, 6:63, 2020.
-
-\bibitem{braman2017radiomics}
-Nathaniel~M. Braman et~al.
-\newblock Intratumoral and peritumoral radiomics for the pretreatment
-  prediction of pathological complete response to neoadjuvant chemotherapy
-  based on breast {DCE-MRI}.
-\newblock {\em Breast Cancer Research}, 19, 2017.
-
-\bibitem{ha2019cnn}
-Richard Ha et~al.
-\newblock Prior to initiation of chemotherapy, can we predict breast tumor
-  response? deep learning convolutional neural networks approach using a breast
-  {MRI} tumor dataset.
-\newblock {\em Journal of Digital Imaging}, 32:693--701, 2019.
-
-\bibitem{jing2024}
-X.~Jing et~al.
-\newblock Prediction of pathological complete response to chemotherapy for
-  breast cancer using deep neural network with uncertainty quantification.
-\newblock {\em Medical Physics}, 51:9385--9393, 2024.
-
-\bibitem{janse2025lima}
-Markus H.~A. Janse et~al.
-\newblock Deep learning-based radiomics does not improve residual cancer burden
-  prediction post-chemotherapy in {LIMA} breast {MRI} trial.
-\newblock {\em European Radiology}, 36:850--862, 2025.
-
-\bibitem{garrucho2025mamamia}
-Lidia Garrucho et~al.
-\newblock A large-scale multicenter breast cancer {DCE-MRI} benchmark dataset
-  with expert segmentations.
-\newblock {\em Scientific Data}, 12:453, 2025.
-
-\bibitem{isensee2021nnunet}
-Fabian Isensee, Paul~F. Jaeger, Simon A.~A. Kohl, Jens Petersen, and Klaus~H.
-  Maier-Hein.
-\newblock {nnU-Net}: a self-configuring method for deep learning-based
-  biomedical image segmentation.
-\newblock {\em Nature Methods}, 18(2):203--211, 2021.
-
-\bibitem{angelopoulos2024crc}
-Anastasios~N. Angelopoulos, Stephen Bates, Adam Fisch, Lihua Lei, and Tal
-  Schuster.
-\newblock Conformal risk control.
-\newblock In {\em International Conference on Learning Representations (ICLR)},
-  2024.
-
-\bibitem{avants2008syn}
-Brian~B. Avants, C.~L. Epstein, M.~Grossman, and J.~C. Gee.
-\newblock Symmetric diffeomorphic image registration with cross-correlation:
-  Evaluating automated labeling of elderly and neurodegenerative brain.
-\newblock {\em Medical Image Analysis}, 12:26--41, 2008.
-
-\bibitem{he2016resnet}
-Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun.
-\newblock Deep residual learning for image recognition.
-\newblock In {\em IEEE Conference on Computer Vision and Pattern Recognition
-  (CVPR)}, pages 770--778, 2016.
-
-\bibitem{cardoso2022monai}
-M.~Jorge Cardoso et~al.
-\newblock {MONAI}: An open-source framework for deep learning in healthcare.
-\newblock {\em arXiv preprint arXiv:2211.02701}, 2022.
-
-\bibitem{tibshirani2019weighted}
-Ryan~J. Tibshirani, Rina~Foygel Barber, Emmanuel~J. Cand{\`e}s, and Aaditya
-  Ramdas.
-\newblock Conformal prediction under covariate shift.
-\newblock {\em Advances in Neural Information Processing Systems (NeurIPS)},
-  2019.
-
-\bibitem{shafer2021betting}
-Glenn Shafer.
-\newblock Testing by betting: A strategy for statistical and scientific
-  communication.
-\newblock {\em Journal of the Royal Statistical Society Series A},
-  184:407--431, 2021.
-
-\bibitem{ramdas2023savi}
-Aaditya Ramdas, Peter Gr{\"u}nwald, Vladimir Vovk, and Glenn Shafer.
-\newblock Game-theoretic statistics and safe anytime-valid inference.
-\newblock {\em Statistical Science}, 38:576--601, 2023.
-
-\bibitem{barker2009ispy2}
-Anna~D. Barker et~al.
-\newblock {I-SPY} 2: An adaptive breast cancer trial design in the setting of
-  neoadjuvant chemotherapy.
-\newblock {\em Clinical Pharmacology \& Therapeutics}, 86:97--100, 2009.
-
-\bibitem{delong1988}
-Elizabeth~R. DeLong, David~M. DeLong, and Daniel~L. Clarke-Pearson.
-\newblock Comparing the areas under two or more correlated receiver operating
-  characteristic curves: A nonparametric approach.
-\newblock {\em Biometrics}, 44:837--845, 1988.
-
-\bibitem{clopper1934}
-C.~J. Clopper and E.~S. Pearson.
-\newblock The use of confidence or fiducial limits illustrated in the case of
-  the binomial.
-\newblock {\em Biometrika}, 26:404--413, 1934.
-
-\bibitem{collins2024tripodai}
-Gary~S. Collins et~al.
-\newblock {TRIPOD+AI} statement: updated guidance for reporting clinical
-  prediction models that use regression or machine learning methods.
-\newblock {\em BMJ}, 385:e078378, 2024.
-
-\bibitem{mongan2020claim}
-John Mongan, Linda Moy, and Charles~E. Kahn.
-\newblock Checklist for artificial intelligence in medical imaging ({CLAIM}): A
-  guide for authors and reviewers.
-\newblock {\em Radiology: Artificial Intelligence}, 2:e200029, 2020.
-
-\bibitem{zeiler2014visualizing}
-Matthew~D. Zeiler and Rob Fergus.
-\newblock Visualizing and understanding convolutional networks.
-\newblock In {\em European Conference on Computer Vision (ECCV)}, Lecture Notes
-  in Computer Science, pages 818--833, 2014.
-
-\bibitem{selvaraju2017gradcam}
-Ramprasaath~R. Selvaraju et~al.
-\newblock {Grad-CAM}: Visual explanations from deep networks via gradient-based
-  localization.
-\newblock In {\em IEEE International Conference on Computer Vision (ICCV)},
-  pages 618--626, 2017.
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
 
 \bibitem{adebayo2018sanity}
-Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt,
-  and Been Kim.
-\newblock Sanity checks for saliency maps.
-\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
-  2018.
+Adebayo, J., Gilmer, J., Muelly, M., Goodfellow, I., Hardt, M., Kim, B.: Sanity
+  checks for saliency maps. In: Advances in Neural Information Processing
+  Systems (NeurIPS) (2018)
+
+\bibitem{angelopoulos2023gentle}
+Angelopoulos, A.N., Bates, S.: Conformal prediction: A gentle introduction.
+  Foundations and Trends in Machine Learning  \textbf{16},  494--591 (2023).
+  \doi{10.1561/2200000101}
+
+\bibitem{angelopoulos2025ltt}
+Angelopoulos, A.N., Bates, S., Cand{\`e}s, E.J., Jordan, M.I., Lei, L.: Learn
+  then test: Calibrating predictive algorithms to achieve risk control. The
+  Annals of Applied Statistics  \textbf{19},  1641--1662 (2025).
+  \doi{10.1214/24-AOAS1998}
+
+\bibitem{angelopoulos2024crc}
+Angelopoulos, A.N., Bates, S., Fisch, A., Lei, L., Schuster, T.: Conformal risk
+  control. In: International Conference on Learning Representations (ICLR)
+  (2024)
+
+\bibitem{avants2008syn}
+Avants, B.B., Epstein, C.L., Grossman, M., Gee, J.C.: Symmetric diffeomorphic
+  image registration with cross-correlation: Evaluating automated labeling of
+  elderly and neurodegenerative brain. Medical Image Analysis  \textbf{12},
+  26--41 (2008). \doi{10.1016/j.media.2007.06.004}
+
+\bibitem{barker2009ispy2}
+Barker, A.D., et~al.: {I-SPY} 2: An adaptive breast cancer trial design in the
+  setting of neoadjuvant chemotherapy. Clinical Pharmacology \& Therapeutics
+  \textbf{86},  97--100 (2009). \doi{10.1038/clpt.2009.68}
+
+\bibitem{basik2025nrg}
+Basik, M., et~al.: Breast tumor-bed biopsy for pathological complete response
+  prediction. JAMA Surgery  \textbf{160}, ~723 (2025).
+  \doi{10.1001/jamasurg.2025.1072}
+
+\bibitem{braman2017radiomics}
+Braman, N.M., et~al.: Intratumoral and peritumoral radiomics for the
+  pretreatment prediction of pathological complete response to neoadjuvant
+  chemotherapy based on breast {DCE-MRI}. Breast Cancer Research  \textbf{19}
+  (2017). \doi{10.1186/s13058-017-0846-1}
+
+\bibitem{cardoso2022monai}
+Cardoso, M.J., et~al.: {MONAI}: An open-source framework for deep learning in
+  healthcare. arXiv preprint arXiv:2211.02701  (2022)
 
 \bibitem{chen2019med3d}
-Sihong Chen, Kai Ma, and Yefeng Zheng.
-\newblock {Med3D}: Transfer learning for {3D} medical image analysis.
-\newblock {\em arXiv preprint arXiv:1904.00625}, 2019.
+Chen, S., Ma, K., Zheng, Y.: {Med3D}: Transfer learning for {3D} medical image
+  analysis. arXiv preprint arXiv:1904.00625  (2019)
+
+\bibitem{clopper1934}
+Clopper, C.J., Pearson, E.S.: The use of confidence or fiducial limits
+  illustrated in the case of the binomial. Biometrika  \textbf{26},  404--413
+  (1934). \doi{10.1093/biomet/26.4.404}
+
+\bibitem{collins2024tripodai}
+Collins, G.S., et~al.: {TRIPOD+AI} statement: updated guidance for reporting
+  clinical prediction models that use regression or machine learning methods.
+  BMJ  \textbf{385},  e078378 (2024). \doi{10.1136/bmj-2023-078378}
+
+\bibitem{cortazar2014ctneobc}
+Cortazar, P., et~al.: Pathological complete response and long-term clinical
+  benefit in breast cancer: the {CTNeoBC} pooled analysis. The Lancet
+  \textbf{384}(9938),  164--172 (2014)
+
+\bibitem{delong1988}
+DeLong, E.R., DeLong, D.M., Clarke-Pearson, D.L.: Comparing the areas under two
+  or more correlated receiver operating characteristic curves: A nonparametric
+  approach. Biometrics  \textbf{44},  837--845 (1988). \doi{10.2307/2531595}
+
+\bibitem{garrucho2025mamamia}
+Garrucho, L., et~al.: A large-scale multicenter breast cancer {DCE-MRI}
+  benchmark dataset with expert segmentations. Scientific Data  \textbf{12},
+  ~453 (2025)
+
+\bibitem{ha2019cnn}
+Ha, R., et~al.: Prior to initiation of chemotherapy, can we predict breast
+  tumor response? deep learning convolutional neural networks approach using a
+  breast {MRI} tumor dataset. Journal of Digital Imaging  \textbf{32},
+  693--701 (2019). \doi{10.1007/s10278-018-0144-1}
+
+\bibitem{he2016resnet}
+He, K., Zhang, X., Ren, S., Sun, J.: Deep residual learning for image
+  recognition. In: IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR). pp. 770--778 (2016). \doi{10.1109/CVPR.2016.90}
+
+\bibitem{heil2018responder}
+Heil, J., et~al.: {RESPONDER} -- diagnosis of pathological complete response by
+  vacuum-assisted biopsy after neoadjuvant chemotherapy in breast cancer: a
+  multicenter, confirmative, one-armed, intra-individually-controlled, open,
+  diagnostic trial. BMC Cancer  \textbf{18} (2018).
+  \doi{10.1186/s12885-018-4760-4}
+
+\bibitem{hylton2012}
+Hylton, N.M., et~al.: Locally advanced breast cancer: {MR} imaging for
+  prediction of response to neoadjuvant chemotherapy---results from {ACRIN}
+  6657/{I-SPY TRIAL}. Radiology  \textbf{263}(3),  663--672 (2012)
+
+\bibitem{isensee2021nnunet}
+Isensee, F., Jaeger, P.F., Kohl, S.A.A., Petersen, J., Maier-Hein, K.H.:
+  {nnU-Net}: a self-configuring method for deep learning-based biomedical image
+  segmentation. Nature Methods  \textbf{18}(2),  203--211 (2021)
+
+\bibitem{janse2025lima}
+Janse, M.H.A., et~al.: Deep learning-based radiomics does not improve residual
+  cancer burden prediction post-chemotherapy in {LIMA} breast {MRI} trial.
+  European Radiology  \textbf{36},  850--862 (2025).
+  \doi{10.1007/s00330-025-11801-z}
+
+\bibitem{jin2023selection}
+Jin, Y., Cand{\`e}s, E.J.: Selection by prediction with conformal p-values.
+  Journal of Machine Learning Research  \textbf{24}(244),  1--41 (2023)
+
+\bibitem{jing2024}
+Jing, X., et~al.: Prediction of pathological complete response to chemotherapy
+  for breast cancer using deep neural network with uncertainty quantification.
+  Medical Physics  \textbf{51},  9385--9393 (2024). \doi{10.1002/mp.17451}
+
+\bibitem{jonnada2021india}
+Jonnada, P.K., et~al.: Prevalence of molecular subtypes of breast cancer in
+  {India}: a systematic review and meta-analysis. Indian Journal of Surgical
+  Oncology  \textbf{12},  152--163 (2021). \doi{10.1007/s13193-020-01253-w}
+
+\bibitem{kuerer2022}
+Kuerer, H.M., et~al.: Eliminating breast surgery for invasive breast cancer in
+  exceptional responders to neoadjuvant systemic therapy: a multicentre,
+  single-arm, phase 2 trial. The Lancet Oncology  \textbf{23},  1517--1524
+  (2022). \doi{10.1016/S1470-2045(22)00613-1}
+
+\bibitem{lekadir2025futureai}
+Lekadir, K., Frangi, A.F., Porras, A.R., et~al.: {FUTURE-AI}: international
+  consensus guideline for trustworthy and deployable artificial intelligence in
+  healthcare. BMJ  \textbf{388},  e081554 (2025). \doi{10.1136/bmj-2024-081554}
+
+\bibitem{li2020multifeature}
+Li, W., et~al.: Predicting breast cancer response to neoadjuvant treatment
+  using multi-feature {MRI}: results from the {I-SPY 2 TRIAL}. npj Breast
+  Cancer  \textbf{6}, ~63 (2020). \doi{10.1038/s41523-020-00203-7}
+
+\bibitem{vanloevezijn2020micra}
+van Loevezijn, A.A., et~al.: Minimally invasive complete response assessment of
+  the breast after neoadjuvant systemic therapy for early breast cancer
+  ({MICRA} trial): Interim analysis of a multicenter observational cohort
+  study. Annals of Surgical Oncology  \textbf{28},  3243--3253 (2020).
+  \doi{10.1245/s10434-020-09273-0}
+
+\bibitem{marinovich2013mri}
+Marinovich, M.L., et~al.: Meta-analysis of magnetic resonance imaging in
+  detecting residual breast cancer after neoadjuvant therapy. Journal of the
+  National Cancer Institute  \textbf{105},  321--333 (2013).
+  \doi{10.1093/jnci/djs528}
+
+\bibitem{mongan2020claim}
+Mongan, J., Moy, L., Kahn, C.E.: Checklist for artificial intelligence in
+  medical imaging ({CLAIM}): A guide for authors and reviewers. Radiology:
+  Artificial Intelligence  \textbf{2},  e200029 (2020).
+  \doi{10.1148/ryai.2020200029}
+
+\bibitem{pfob2022}
+Pfob, A., et~al.: Intelligent vacuum-assisted biopsy to identify breast cancer
+  patients with pathologic complete response ({ypT0} and {ypN0}) after
+  neoadjuvant systemic treatment for omission of breast and axillary surgery.
+  Journal of Clinical Oncology  \textbf{40},  1903--1915 (2022).
+  \doi{10.1200/JCO.21.02439}
+
+\bibitem{ramdas2023savi}
+Ramdas, A., Gr{\"u}nwald, P., Vovk, V., Shafer, G.: Game-theoretic statistics
+  and safe anytime-valid inference. Statistical Science  \textbf{38},  576--601
+  (2023). \doi{10.1214/23-STS894}
+
+\bibitem{selvaraju2017gradcam}
+Selvaraju, R.R., et~al.: {Grad-CAM}: Visual explanations from deep networks via
+  gradient-based localization. In: IEEE International Conference on Computer
+  Vision (ICCV). pp. 618--626 (2017). \doi{10.1109/ICCV.2017.74}
+
+\bibitem{shafer2021betting}
+Shafer, G.: Testing by betting: A strategy for statistical and scientific
+  communication. Journal of the Royal Statistical Society Series A
+  \textbf{184},  407--431 (2021). \doi{10.1111/rssa.12647}
+
+\bibitem{symmans2007rcb}
+Symmans, W.F., et~al.: Measurement of residual breast cancer burden to predict
+  survival after neoadjuvant chemotherapy. Journal of Clinical Oncology
+  \textbf{25},  4414--4422 (2007). \doi{10.1200/JCO.2007.10.6823}
+
+\bibitem{tibshirani2019weighted}
+Tibshirani, R.J., Barber, R.F., Cand{\`e}s, E.J., Ramdas, A.: Conformal
+  prediction under covariate shift. Advances in Neural Information Processing
+  Systems (NeurIPS)  (2019)
+
+\bibitem{tong2018np}
+Tong, X., Feng, Y., Li, J.J.: {Neyman-Pearson} classification algorithms and
+  {NP} receiver operating characteristics. Science Advances  (2018)
+
+\bibitem{vovk2005alrw}
+Vovk, V., Gammerman, A., Shafer, G.: Algorithmic Learning in a Random World.
+  Springer (2005). \doi{10.1007/b106715}
+
+\bibitem{zeiler2014visualizing}
+Zeiler, M.D., Fergus, R.: Visualizing and understanding convolutional networks.
+  In: European Conference on Computer Vision (ECCV). pp. 818--833. Lecture
+  Notes in Computer Science (2014). \doi{10.1007/978-3-319-10590-1_53}
 
 \end{thebibliography}
