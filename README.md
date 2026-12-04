@@ -3,7 +3,7 @@
 
 After chemotherapy, many breast-cancer patients have no cancer left (a third in the I-SPY 2 trial), yet all of them have surgery. ANCHOR reads the before- and after-treatment MRI and picks out patients who could go to a biopsy instead, with the threshold set so that the **expected share of missed residual cancers stays at a pre-set 10% target**, checked on separate cohorts.
 
-*Course project, Topics in AI for Healthcare, IIIT Hyderabad.* **Full report: [paper/ANCHOR_report.pdf](paper/ANCHOR_report.pdf).**
+*Course project, Topics in AI for Healthcare, IIIT Hyderabad. Authors: Ekansh Goyal and Rohan Agarwal.* **Full report: [paper/ANCHOR_report.pdf](paper/ANCHOR_report.pdf).**
 
 ## Key results
 - **5% of residual cancers missed** on the held-out test set (target: 10%), while clearing 32% of cancer-free patients. A standard (Youden) cut-off misses **31%**.

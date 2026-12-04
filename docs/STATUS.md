@@ -43,7 +43,7 @@
 5. **Public release (user, later):** make the GitHub repo and both HF repos public (HF data repo preferably gated); then update the "private … on request" wording in README ("Data and weights") and REPRODUCE.md.
 6. **Small fixes:** the 14 images in `reports/failures/` carry a misleading "nnU-Net red" title (crops have no nnU-Net mask); `scripts/render_failures.py` is fixed, but re-rendering needs the crops (on Ada: `tar xf` `crops_ispy2.tar` / `crops_ispy1.tar` from `/share1`). The local branch `backup/pre-msg-rewrite` (old commit messages) can be deleted.
 
-**Done since 19 Oct (for the record):** H1 (automation acceptable), H4 (post-treatment segmenter fails), repo tidy (`docs/`, `scripts/cluster/`, `reports/archive/`, `report/` → `paper/`), reproducibility files and fresh-clone test, simple README, Claude mentions removed from files (history rewrite of old blobs left to the user), storage moves on Ada.
+**Done since 19 Oct (for the record):** H1 (automation acceptable), H4 (post-treatment segmenter fails), repo tidy (`docs/`, `scripts/cluster/`, `reports/archive/`, `report/` → `paper/`), reproducibility files and fresh-clone test, simple README, storage moves on Ada.
 
 **Where things live.**
 - **Code:** GitHub `the-ronnie/anchor-breast-mri` (private for now), branch `master`. Clone with `gh repo clone the-ronnie/anchor-breast-mri`; restore `data/` from `data_small.tar` + `data_extra.tar` (HF or `/share1`) to rerun analyses.
